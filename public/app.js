@@ -3,6 +3,11 @@
    ========================================================================== */
 
 // 1. CONSTANTES E ESTADOS GLOBAIS
+if (typeof lucide === 'undefined') {
+  window.lucide = {
+    createIcons: () => console.warn('Lucide não foi carregado corretamente.')
+  };
+}
 const PROMPT_MESTRE_TEXT = `Você é um especialista em desenvolvimento web e design de materiais de estudo. Vou te fornecer um assunto ou anotações brutas, e você deve transformá-las em um arquivo HTML completo, pronto para ser convertido em PDF pelo wkhtmltopdf.
 
 Siga RIGOROSAMENTE as seguintes regras de design e estrutura:
@@ -238,6 +243,11 @@ const state = {
 
 // 2. INICIALIZAÇÃO DA PÁGINA
 document.addEventListener('DOMContentLoaded', () => {
+  // Alerta caso abra o arquivo diretamente pelo navegador (file://)
+  if (window.location.protocol === 'file:') {
+    alert('ATENÇÃO: Você abriu o arquivo HTML diretamente como um arquivo local (file://). Para que as requisições de cadastro, login e histórico funcionem, você DEVE acessar o site digitando o endereço http://localhost:3000 no seu navegador!');
+  }
+
   // Cria os ícones do Lucide
   lucide.createIcons();
 
@@ -690,12 +700,12 @@ function copyPromptText() {
   
   try {
     navigator.clipboard.writeText(textarea.value).then(() => {
-      showToast('Prompt Mestre copiado!', 'success');
+      showToast('Prompt copiado!', 'success');
       closePromptModal();
     });
   } catch (err) {
     document.execCommand('copy');
-    showToast('Prompt Mestre copiado!', 'success');
+    showToast('Prompt copiado!', 'success');
     closePromptModal();
   }
 }

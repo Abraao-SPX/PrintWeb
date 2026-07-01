@@ -55,6 +55,12 @@ app.use(cors({
 // Protege contra poluição de parâmetros HTTP (HPP)
 app.use(hpp());
 
+// Middleware de log de requisições para depuração
+app.use((req, res, next) => {
+	console.log(`[HTTP] ${req.method} ${req.url} - IP: ${req.ip}`);
+	next();
+});
+
 app.use(generalLimiter);
 
 // Middleware para realizar o parse automático de corpos de requisição em formato JSON (limite de 5mb contra ataques DoS)

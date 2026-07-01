@@ -3,6 +3,17 @@ const router = express.Router();
 const authController = require('../controllers/authController');
 const pdfController = require('../controllers/pdfController');
 const { authenticateToken } = require('../middlewares/auth');
+const sequelize = require('../config/db');
+
+// Rota de Health Check para AWS ALB / ECS
+router.get('/health', async (req, res) => {
+  try {
+    await sequelize.authenticate();
+    res.status(200).json({ status: 'UP', database: 'CONNECTED' });
+  } catch (error) {
+    res.status(500).json({ status: 'DOWN', error: error.message });
+  }
+});
 
 // Rotas públicas
 router.post('/register', authController.register);

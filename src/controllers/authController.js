@@ -8,8 +8,10 @@ const { TOKEN_EXPIRATION } = require('../config/jwt');
 async function register(req, res) {
   try {
     const { username, password } = req.body;
+    console.log(`[AUTH] Nova tentativa de registro para o usuário: ${username}`);
     const result = await authService.register(username, password);
 
+    console.log(`[AUTH] Usuário registrado com sucesso: ${username}`);
     return res.status(201).json({
       message: 'Usuário registrado com sucesso!',
       accessToken: result.token,
@@ -35,8 +37,10 @@ async function register(req, res) {
 async function login(req, res) {
   try {
     const { username, password } = req.body;
+    console.log(`[AUTH] Nova tentativa de login para o usuário: ${username}`);
     const result = await authService.login(username, password);
 
+    console.log(`[AUTH] Login realizado com sucesso para o usuário: ${username}`);
     return res.status(200).json({
       message: 'Login realizado com sucesso!',
       accessToken: result.token,

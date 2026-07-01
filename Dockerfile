@@ -17,5 +17,5 @@ COPY . .
 # Expõe a porta 3000
 EXPOSE 3000
 
-# Executa em modo de desenvolvimento
-CMD ["npm", "run", "dev"]
+# Executa em modo de produção por padrão
+CMD ["npm", "start"]

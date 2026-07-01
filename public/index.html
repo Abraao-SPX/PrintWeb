@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Fábrica de PDFs de Estudo</title>
+  <title>PrintWeb</title>
   
   <!-- Fontes do Google -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,26 +17,29 @@
   <script src="https://unpkg.com/lucide@latest"></script>
   
   <!-- Estilos Customizados -->
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=1.2">
 </head>
-<body>
-
-  <!-- ==========================================
+<body>  <!-- ==========================================
        TELA PRINCIPAL: FÁBRICA DE PDFs (PROTEGIDA)
        ========================================== -->
   <div id="appContainer" class="app-container hidden">
     <!-- Cabeçalho -->
     <header>
       <div class="logo">
-        <div class="logo-icon">PDF</div>
+        <div class="logo-icon">
+          <i data-lucide="file-text" style="width: 20px; height: 20px;"></i>
+        </div>
         <div class="logo-text">
-          <h1>Fábrica de Fichas</h1>
-          <p>Conversor de PDF de Estudos</p>
+          <h1>PrintWeb</h1>
+          <p>Editor & Conversor de PDFs</p>
         </div>
       </div>
       <div class="nav-actions">
+        <button class="btn btn-secondary" onclick="document.getElementById('historyPanel').classList.toggle('active')">
+          <i data-lucide="history"></i> Histórico
+        </button>
         <button class="btn btn-secondary" onclick="openPromptModal()">
-          <i data-lucide="sparkles"></i> Prompt Mestre
+          <i data-lucide="help-circle"></i> Instruções do Prompt
         </button>
         <button class="btn btn-danger" onclick="handleLogout()">
           <i data-lucide="log-out"></i> Sair
@@ -44,20 +47,33 @@
       </div>
     </header>
 
+    <!-- Histórico de PDFs Deslizante (Drawer) -->
+    <div id="historyPanel" class="history-panel">
+      <div class="history-header">
+        <h3><i data-lucide="history"></i> Histórico</h3>
+        <button class="btn-close-history" onclick="document.getElementById('historyPanel').classList.remove('active')" style="background: transparent; border: none; color: var(--text-muted); cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 4px; border-radius: 4px; transition: var(--transition-smooth); margin-left: auto;">
+          <i data-lucide="x" style="width: 18px; height: 18px;"></i>
+        </button>
+      </div>
+      <div id="historyList" class="history-list">
+        <p class="history-empty">Carregando histórico...</p>
+      </div>
+    </div>
+
     <div class="container">
       <!-- Hero -->
       <div class="hero">
-        <h2>Fábrica de PDF Inteligente</h2>
-        <p>Cole o código HTML gerado pela inteligência artificial abaixo, visualize em tempo real e salve em PDF instantaneamente.</p>
+        <h2>Editor de Fichas de Estudo</h2>
+        <p>Edite o código HTML das suas fichas de estudo, visualize a formatação de impressão em tempo real e salve o arquivo final em PDF.</p>
       </div>
 
       <!-- Botões de Ação -->
       <div class="editor-actions">
         <button class="btn btn-secondary" onclick="loadSampleToEditor()">
-          <i data-lucide="file-text"></i> Carregar Exemplo
+          <i data-lucide="file-code"></i> Carregar Exemplo
         </button>
         <button class="btn btn-secondary" onclick="clearEditor()">
-          <i data-lucide="trash-2"></i> Limpar Tudo
+          <i data-lucide="trash-2"></i> Limpar Editor
         </button>
         
         <button class="btn btn-primary" onclick="downloadPDFDirectly()" style="margin-left: auto;">
@@ -70,26 +86,16 @@
 
       <!-- Área do Editor -->
       <div class="editor-layout">
-        <!-- Histórico de PDFs -->
-        <div class="history-panel">
-          <div class="history-header">
-            <h3><i data-lucide="history"></i> Histórico</h3>
-          </div>
-          <div id="historyList" class="history-list">
-            <p class="history-empty">Carregando histórico...</p>
-          </div>
-        </div>
-
         <!-- Entrada -->
         <div class="editor-panel">
-          <textarea id="htmlInput" class="editor-textarea" placeholder="Cole aqui o código HTML gerado pelo Gemini/ChatGPT..." oninput="updatePreview(); triggerAutosave()"></textarea>
+          <textarea id="htmlInput" class="editor-textarea" placeholder="Insira ou edite o código HTML da sua ficha de estudos aqui..." oninput="updatePreview(); triggerAutosave()"></textarea>
         </div>
 
         <!-- Preview -->
         <div class="preview-container">
           <div class="preview-header">
-            <span>Visualização de Impressão (Preview)</span>
-            <span style="color: var(--accent);">PDF Live View</span>
+            <span>Visualização de Impressão (A4)</span>
+            <span style="color: var(--primary-light);">PDF Live View</span>
           </div>
           <iframe id="previewFrame" class="preview-iframe" sandbox="allow-same-origin"></iframe>
         </div>
@@ -100,10 +106,10 @@
   <!-- MODAL DO PROMPT MESTRE -->
   <div id="promptModal" class="modal-overlay" onclick="closePromptModal()">
     <div class="modal" onclick="event.stopPropagation()">
-      <h4 class="modal-title">✨ Prompt Mestre para Inteligência Artificial</h4>
+      <h4 class="modal-title">Instruções do Prompt</h4>
       <div class="modal-body">
-        <p style="margin-bottom: 12px; color: #ffffff;">Copie o prompt abaixo para que o Gemini/ChatGPT gere novas fichas de estudo diretamente formatadas para o seu sistema:</p>
-        <textarea id="promptTextarea" readonly class="form-control" style="height: 250px; font-family: monospace; font-size: 11px; background: #030a10; color: #81c784; resize: none;"></textarea>
+        <p style="margin-bottom: 12px; color: #ffffff;">Copie o prompt estruturado abaixo para gerar novas fichas de estudo diretamente formatadas para o visualizador do sistema:</p>
+        <textarea id="promptTextarea" readonly class="form-control" style="height: 250px; font-family: monospace; font-size: 11px; background: var(--bg-input); color: var(--text-muted); border-color: var(--border-color); resize: none;"></textarea>
       </div>
       <div class="modal-footer">
         <button class="btn btn-secondary" onclick="closePromptModal()">Fechar</button>
@@ -116,21 +122,14 @@
        TELA DE OVERLAY: LOGIN / CADASTRO (PÚBLICA)
        ========================================== -->
   <div id="authOverlay" class="auth-overlay">
-    
-    <!-- Elementos de Glow de Fundo -->
-    <div class="bg-glow">
-      <div class="orb orb-1"></div>
-      <div class="orb orb-2"></div>
-    </div>
-
     <div class="auth-card fade-in">
       <!-- Cabeçalho -->
       <div class="auth-header">
         <div class="brand-logo">
           <i data-lucide="shield-check" class="icon-brand"></i>
         </div>
-        <h1 class="brand-title">Portal Seguro</h1>
-        <p class="brand-subtitle">Identifique-se para acessar a Fábrica de PDFs</p>
+        <h1 class="brand-title">PrintWeb</h1>
+        <p class="brand-subtitle">Identifique-se para acessar o editor de fichas</p>
       </div>
 
       <!-- Abas de Navegação -->
@@ -163,8 +162,8 @@
             </div>
           </div>
 
-          <button type="submit" id="btnLoginSubmit" class="btn btn-primary">
-            <span>Acessar Fábrica</span>
+          <button type="submit" id="btnLoginSubmit" class="btn btn-primary" style="margin-top: 10px; width: 100%;">
+            <span>Acessar Painel</span>
             <i data-lucide="arrow-right"></i>
           </button>
         </form>
@@ -175,7 +174,7 @@
             <label for="registerUsername">Nome de Usuário</label>
             <div class="input-wrapper">
               <i data-lucide="user" class="input-icon"></i>
-              <input type="text" id="registerUsername" placeholder="Como deseja ser chamado?" required autocomplete="username">
+              <input type="text" id="registerUsername" placeholder="Escolha um nome de usuário" required autocomplete="username">
             </div>
             <span class="input-hint">Deve ser único e sem espaços.</span>
           </div>
@@ -195,8 +194,8 @@
             </div>
           </div>
 
-          <button type="submit" id="btnRegisterSubmit" class="btn btn-success">
-            <span>Criar Conta & Entrar</span>
+          <button type="submit" id="btnRegisterSubmit" class="btn btn-success" style="margin-top: 10px; width: 100%;">
+            <span>Criar Conta</span>
             <i data-lucide="user-plus"></i>
           </button>
         </form>
@@ -372,6 +371,6 @@
   <div id="toastContainer" class="toast-container"></div>
 
   <!-- Scripts -->
-  <script src="app.js"></script>
+  <script src="app.js?v=1.2"></script>
 </body>
 </html>
