@@ -1,0 +1,97 @@
+const authService = require('../services/authService');
+const User = require('../models/User');
+const { TOKEN_EXPIRATION } = require('../config/jwt');
+
+/**
+ * Controller para tratar requisições de registro de usuários
+ */
+async function register(req, res) {
+  try {
+    const { username, password } = req.body;
+    const result = await authService.register(username, password);
+
+    return res.status(201).json({
+      message: 'Usuário registrado com sucesso!',
+      accessToken: result.token,
+      tokenType: 'Bearer',
+      expiresIn: TOKEN_EXPIRATION
+    });
+  } catch (error) {
+    if (error.message.startsWith('VALIDATION_ERROR:')) {
+      return res.status(400).json({ error: error.message.replace('VALIDATION_ERROR: ', '') });
+    }
+    if (error.message.startsWith('UNIQUE_CONSTRAINT_ERROR:')) {
+      return res.status(409).json({ error: error.message.replace('UNIQUE_CONSTRAINT_ERROR: ', '') });
+    }
+    
+    console.error('Erro no registro do usuário (Controller):', error);
+    return res.status(500).json({ error: 'Erro interno no servidor ao processar o cadastro.' });
+  }
+}
+
+/**
+ * Controller para tratar requisições de login
+ */
+async function login(req, res) {
+  try {
+    const { username, password } = req.body;
+    const result = await authService.login(username, password);
+
+    return res.status(200).json({
+      message: 'Login realizado com sucesso!',
+      accessToken: result.token,
+      tokenType: 'Bearer',
+      expiresIn: TOKEN_EXPIRATION
+    });
+  } catch (error) {
+    if (error.message.startsWith('VALIDATION_ERROR:')) {
+      return res.status(400).json({ error: error.message.replace('VALIDATION_ERROR: ', '') });
+    }
+    if (error.message.startsWith('AUTH_ERROR:')) {
+      return res.status(401).json({ error: error.message.replace('AUTH_ERROR: ', '') });
+    }
+
+    console.error('Erro no login do usuário (Controller):', error);
+    return res.status(500).json({ error: 'Erro interno no servidor ao processar a autenticação.' });
+  }
+}
+
+/**
+ * Controller para tratar visualização de dados protegidos
+ */
+async function getProtectedData(req, res) {
+  try {
+    const user = await User.findByPk(req.user.id);
+    if (!user) {
+      return res.status(401).json({ error: 'Sessão inválida. Usuário não encontrado no banco de dados.' });
+    }
+    return res.status(200).json({
+      message: `Acesso autorizado! Bem-vindo ao painel seguro, ${req.user.username}.`,
+      session: {
+        userId: req.user.id,
+        username: req.user.username,
+        role: req.user.role
+      }
+    });
+  } catch (error) {
+    console.error('Erro na validação de sessão protegida:', error);
+    return res.status(500).json({ error: 'Erro interno ao validar a sessão.' });
+  }
+}
+
+/**
+ * Controller para tratar requisição de logout (simulação)
+ */
+function logout(req, res) {
+  return res.status(200).json({
+    message: 'Logout sinalizado com sucesso no servidor.',
+    guidance: 'Como o sistema utiliza tokens stateless (JWT), certifique-se de descartar e deletar o token do lado do cliente (ex: localStorage, sessionStorage ou cookies de sessão) para garantir o encerramento completo da sessão.'
+  });
+}
+
+module.exports = {
+  register,
+  login,
+  getProtectedData,
+  logout
+};
