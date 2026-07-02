@@ -16,6 +16,7 @@ const generalLimiter = rateLimit({
 	limit: 300,
 	standardHeaders: true,
 	legacyHeaders: false,
+	keyGenerator: (req) => req.headers['cf-connecting-ip'] || req.ip,
 	message: {
 		error: 'Muitas requisições detectadas. Tente novamente em alguns minutos.'
 	}
@@ -26,6 +27,7 @@ const authLimiter = rateLimit({
 	limit: 10,
 	standardHeaders: true,
 	legacyHeaders: false,
+	keyGenerator: (req) => req.headers['cf-connecting-ip'] || req.ip,
 	message: {
 		error: 'Muitas tentativas de autenticação. Aguarde alguns minutos e tente novamente.'
 	}
@@ -58,7 +60,8 @@ app.use(hpp());
 
 // Middleware de log de requisições para depuração
 app.use((req, res, next) => {
-	console.log(`[HTTP] ${req.method} ${req.url} - IP: ${req.ip}`);
+	const clientIp = req.headers['cf-connecting-ip'] || req.ip;
+	console.log(`[HTTP] ${req.method} ${req.url} - IP: ${clientIp}`);
 	next();
 });
 
