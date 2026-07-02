@@ -40,7 +40,7 @@ async function login(req, res) {
     console.log(`[AUTH] Nova tentativa de login para o e-mail: ${email}`);
     const result = await authService.login(email, password);
 
-    console.log(`[AUTH] Login realizado com sucesso para o usuário: ${username}`);
+    console.log(`[AUTH] Login realizado com sucesso para o usuário: ${result.user.username}`);
     return res.status(200).json({
       message: 'Login realizado com sucesso!',
       accessToken: result.token,

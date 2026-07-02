@@ -261,14 +261,6 @@ document.addEventListener('DOMContentLoaded', () => {
     tabRegister.addEventListener('click', () => switchTab('register'));
   }
 
-  if (loginForm) {
-    loginForm.addEventListener('submit', handleLogin);
-  }
-
-  if (registerForm) {
-    registerForm.addEventListener('submit', handleRegister);
-  }
-
   // Cria os ícones do Lucide
   lucide.createIcons();
 

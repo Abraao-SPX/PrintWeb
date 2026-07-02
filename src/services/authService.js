@@ -68,23 +68,7 @@ async function register(username, email, password) {
     };
   } catch (error) {
     if (error.name === 'SequelizeUniqueConstraintError') {
-      let existingUser = await User.findOne({ where: { username: username.trim() } });
-      if (!existingUser) {
-        existingUser = await User.findOne({ where: { email: email.trim().toLowerCase() } });
-      }
-      
-      if (existingUser) {
-        const token = generateAccessToken(existingUser);
-        return {
-          user: {
-            id: existingUser.id,
-            username: existingUser.username,
-            email: existingUser.email,
-            role: existingUser.role
-          },
-          token
-        };
-      }
+      throw new Error('UNIQUE_CONSTRAINT_ERROR: Este e-mail já está cadastrado.');
     }
     throw error;
   }
