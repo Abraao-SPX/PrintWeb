@@ -97,14 +97,35 @@
           <i data-lucide="file-code"></i> Carregar Exemplo
         </button>
         <button class="btn btn-secondary" onclick="clearEditor()">
-          <i data-lucide="trash-2"></i> Limpar Editor
+          <i data-lucide="trash-2"></i> Limpar
         </button>
         
+        <!-- Seletor de Formato -->
+        <div class="theme-selector-container">
+          <label for="formatSelect">
+            <i data-lucide="layout"></i> Formato:
+          </label>
+          <select id="formatSelect" onchange="changeDocumentFormat(this.value)">
+            <option value="pdf">Ficha (PDF)</option>
+            <option value="mindmap">Mapa Mental</option>
+          </select>
+        </div>
+        
+        <!-- Seletor de Design / Tema -->
+        <div class="theme-selector-container">
+          <label for="themeSelect">
+            <i data-lucide="palette"></i> Design:
+          </label>
+          <select id="themeSelect" onchange="changePDFTheme(this.value)">
+            <!-- Opções populadas via JS -->
+          </select>
+        </div>
+        
         <button class="btn btn-primary" onclick="downloadPDFDirectly()" style="margin-left: auto;">
-          <i data-lucide="download"></i> Baixar PDF Direto (Automático)
+          <i data-lucide="download"></i> Baixar PDF
         </button>
         <button class="btn btn-success" onclick="generateDirectPDF()">
-          <i data-lucide="printer"></i> Salvar via Impressão (Alta Qualidade)
+          <i data-lucide="printer"></i> Imprimir / Salvar
         </button>
       </div>
 

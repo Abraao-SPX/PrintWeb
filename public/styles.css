@@ -242,11 +242,45 @@ header {
 .editor-actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 10px;
   padding: 12px 16px;
   background: var(--bg-card);
   border: 1px solid var(--border-color);
   border-radius: 8px;
+}
+
+.theme-selector-container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.theme-selector-container label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.theme-selector-container select {
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-family: var(--font-family-sans);
+  font-size: 13px;
+  color: #ffffff;
+  outline: none;
+  cursor: pointer;
+  height: 36px;
+  transition: var(--transition-smooth);
+}
+
+.theme-selector-container select:focus {
+  border-color: var(--border-focus);
 }
 
 /* 6. ÁREA DE TRABALHO CENTRALIZADA (EDITOR E PREVIEW) */
@@ -331,6 +365,17 @@ header {
     width: 100%;
     margin-left: 0 !important;
     justify-content: center;
+  }
+
+  .editor-actions .theme-selector-container {
+    width: 100%;
+    justify-content: space-between;
+    margin: 4px 0;
+  }
+
+  .editor-actions .theme-selector-container select {
+    flex-grow: 1;
+    width: auto;
   }
   
   /* Prevent automatic iOS zooming on text input focus */
