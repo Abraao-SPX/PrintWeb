@@ -1,5 +1,19 @@
 require('dotenv').config();
 
+const getSSLConfig = () => {
+  if (process.env.DB_SSL !== 'true') return false;
+  
+  const sslOpts = {
+    rejectUnauthorized: process.env.DB_SSL_REJECT_UNAUTHORIZED !== 'false'
+  };
+  
+  if (process.env.DB_CA_CERT) {
+    sslOpts.ca = Buffer.from(process.env.DB_CA_CERT, 'base64').toString('utf-8');
+  }
+  
+  return sslOpts;
+};
+
 module.exports = {
   development: {
     username: process.env.DB_USER || 'root',
@@ -9,7 +23,7 @@ module.exports = {
     port: process.env.DB_PORT || 3306,
     dialect: 'mysql',
     dialectOptions: {
-      ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: true } : false
+      ssl: getSSLConfig()
     }
   },
   production: {
@@ -20,7 +34,7 @@ module.exports = {
     port: process.env.DB_PORT,
     dialect: 'mysql',
     dialectOptions: {
-      ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: true } : false
+      ssl: getSSLConfig()
     }
   }
 };

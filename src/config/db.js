@@ -1,5 +1,19 @@
 const { Sequelize } = require('sequelize');
 
+const getSSLConfig = () => {
+  if (process.env.DB_SSL !== 'true') return false;
+  
+  const sslOpts = {
+    rejectUnauthorized: process.env.DB_SSL_REJECT_UNAUTHORIZED !== 'false'
+  };
+  
+  if (process.env.DB_CA_CERT) {
+    sslOpts.ca = Buffer.from(process.env.DB_CA_CERT, 'base64').toString('utf-8');
+  }
+  
+  return sslOpts;
+};
+
 const sequelize = new Sequelize(
   process.env.DB_NAME || 'secure_auth_db',
   process.env.DB_USER || 'root',
@@ -10,7 +24,7 @@ const sequelize = new Sequelize(
     dialect: 'mysql',
     logging: false, // Desabilita logs de SQL no console para evitar vazamento de dados sensíveis
     dialectOptions: {
-      ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: true } : false
+      ssl: getSSLConfig()
     }
   }
 );
