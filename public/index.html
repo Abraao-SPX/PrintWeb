@@ -38,8 +38,11 @@
         <button class="btn btn-secondary" onclick="document.getElementById('historyPanel').classList.toggle('active')">
           <i data-lucide="history"></i> Histórico
         </button>
+        <button class="btn btn-secondary" onclick="openHowToUseModal()">
+          <i data-lucide="help-circle"></i> Como Usar
+        </button>
         <button class="btn btn-secondary" onclick="openPromptModal()">
-          <i data-lucide="help-circle"></i> Instruções do Prompt
+          <i data-lucide="terminal"></i> Instruções do Prompt
         </button>
         <button class="btn btn-danger" onclick="handleLogout()">
           <i data-lucide="log-out"></i> Sair
@@ -99,6 +102,45 @@
           </div>
           <iframe id="previewFrame" class="preview-iframe" sandbox="allow-same-origin"></iframe>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL COMO USAR -->
+  <div id="howToUseModal" class="modal-overlay" onclick="closeHowToUseModal()">
+    <div class="modal" onclick="event.stopPropagation()" style="max-width: 500px;">
+      <h4 class="modal-title" style="display: flex; align-items: center; gap: 8px;">
+        <i data-lucide="help-circle" style="color: var(--primary-light);"></i>
+        Como Usar o PrintWeb
+      </h4>
+      <div class="modal-body" style="color: #ffffff; line-height: 1.6; display: flex; flex-direction: column; gap: 14px;">
+        <div style="display: flex; gap: 12px; align-items: flex-start;">
+          <span style="background: var(--primary-light); color: #0b0f19; font-weight: bold; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 13px;">1</span>
+          <p style="margin: 0; font-size: 13px;">
+            Vá no botão <strong>"Instruções do Prompt"</strong> no topo da página e clique em <strong>"Copiar Prompt"</strong> para obter as diretrizes de IA.
+          </p>
+        </div>
+        <div style="display: flex; gap: 12px; align-items: flex-start;">
+          <span style="background: var(--primary-light); color: #0b0f19; font-weight: bold; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 13px;">2</span>
+          <p style="margin: 0; font-size: 13px;">
+            Abra o chat da sua Inteligência Artificial favorita (como <strong>ChatGPT, Gemini, Claude, etc.</strong>) na conversa onde está o assunto ou resumo que deseja transformar em PDF.
+          </p>
+        </div>
+        <div style="display: flex; gap: 12px; align-items: flex-start;">
+          <span style="background: var(--primary-light); color: #0b0f19; font-weight: bold; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 13px;">3</span>
+          <p style="margin: 0; font-size: 13px;">
+            Cole o prompt copiado e envie. Aguarde a IA concluir a geração do código da sua ficha.
+          </p>
+        </div>
+        <div style="display: flex; gap: 12px; align-items: flex-start;">
+          <span style="background: var(--primary-light); color: #0b0f19; font-weight: bold; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 13px;">4</span>
+          <p style="margin: 0; font-size: 13px;">
+            Copie o código gerado pela IA, cole no <strong>campo inicial do editor do PrintWeb</strong> e a sua ficha de estudos em PDF será criada automaticamente, com visual profissional e pronta para impressão!
+          </p>
+        </div>
+      </div>
+      <div class="modal-footer" style="margin-top: 10px; padding-top: 15px; border-top: 1px solid var(--border-color);">
+        <button class="btn btn-primary" onclick="closeHowToUseModal()" style="width: 100%;">Entendi!</button>
       </div>
     </div>
   </div>

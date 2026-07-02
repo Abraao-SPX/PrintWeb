@@ -857,6 +857,16 @@ function downloadPDFDirectly() {
     });
 }
 
+function openHowToUseModal() {
+  const modal = document.getElementById('howToUseModal');
+  if (modal) modal.classList.add('active');
+}
+
+function closeHowToUseModal() {
+  const modal = document.getElementById('howToUseModal');
+  if (modal) modal.classList.remove('active');
+}
+
 function openPromptModal() {
   const modal = document.getElementById('promptModal');
   modal.classList.add('active');
