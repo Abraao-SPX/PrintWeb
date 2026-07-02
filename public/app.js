@@ -248,6 +248,27 @@ document.addEventListener('DOMContentLoaded', () => {
     alert('ATENÇÃO: Você abriu o arquivo HTML diretamente como um arquivo local (file://). Para que as requisições de cadastro, login e histórico funcionem, você DEVE acessar o site digitando o endereço http://localhost:3000 no seu navegador!');
   }
 
+  const tabLogin = document.getElementById('tabLogin');
+  const tabRegister = document.getElementById('tabRegister');
+  const loginForm = document.getElementById('loginForm');
+  const registerForm = document.getElementById('registerForm');
+
+  if (tabLogin) {
+    tabLogin.addEventListener('click', () => switchTab('login'));
+  }
+
+  if (tabRegister) {
+    tabRegister.addEventListener('click', () => switchTab('register'));
+  }
+
+  if (loginForm) {
+    loginForm.addEventListener('submit', handleLogin);
+  }
+
+  if (registerForm) {
+    registerForm.addEventListener('submit', handleRegister);
+  }
+
   // Cria os ícones do Lucide
   lucide.createIcons();
 
@@ -271,7 +292,7 @@ document.addEventListener('DOMContentLoaded', () => {
 function switchTab(tab) {
   if (state.activeTab === tab) return;
   state.activeTab = tab;
-  
+
   const tabLogin = document.getElementById('tabLogin');
   const tabRegister = document.getElementById('tabRegister');
   const indicator = document.querySelector('.tab-indicator');
@@ -281,15 +302,35 @@ function switchTab(tab) {
   if (tab === 'login') {
     tabLogin.classList.add('active');
     tabRegister.classList.remove('active');
-    indicator.style.transform = 'translateX(0)';
-    loginForm.classList.add('active');
-    registerForm.classList.remove('active');
+    if (indicator) indicator.style.transform = 'translateX(0)';
+    
+    // Suporte robusto a cache de CSS: força a exibição do formulário de login
+    if (loginForm) {
+      loginForm.style.display = 'flex';
+      loginForm.style.opacity = '1';
+      loginForm.classList.add('active');
+    }
+    if (registerForm) {
+      registerForm.style.display = 'none';
+      registerForm.style.opacity = '0';
+      registerForm.classList.remove('active');
+    }
   } else {
     tabLogin.classList.remove('active');
     tabRegister.classList.add('active');
-    indicator.style.transform = 'translateX(100%)';
-    loginForm.classList.remove('active');
-    registerForm.classList.add('active');
+    if (indicator) indicator.style.transform = 'translateX(100%)';
+    
+    // Suporte robusto a cache de CSS: força a exibição do formulário de cadastro
+    if (loginForm) {
+      loginForm.style.display = 'none';
+      loginForm.style.opacity = '0';
+      loginForm.classList.remove('active');
+    }
+    if (registerForm) {
+      registerForm.style.display = 'flex';
+      registerForm.style.opacity = '1';
+      registerForm.classList.add('active');
+    }
   }
 }
 

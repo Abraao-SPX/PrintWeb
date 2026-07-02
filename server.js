@@ -27,7 +27,22 @@ async function startServer() {
       // Executa as migrações usando o sequelize-cli de forma automática
       console.log('Executando as migrações do banco de dados...');
       const { execSync } = require('child_process');
-      execSync('npx sequelize-cli db:migrate', { stdio: 'inherit' });
+      const path = require('path');
+      
+      let migrateSuccess = false;
+      const localSequelizeCli = path.join('node_modules', 'sequelize-cli', 'lib', 'sequelize');
+      
+      try {
+        console.log('Tentando executar migrações com Node local...');
+        execSync(`"${process.execPath}" "${localSequelizeCli}" db:migrate`, { stdio: 'inherit' });
+        migrateSuccess = true;
+      } catch (err) {
+        console.warn('Aviso: Falha ao rodar com Node local. Tentando com npx...', err.message);
+      }
+      
+      if (!migrateSuccess) {
+        execSync('npx sequelize-cli db:migrate', { stdio: 'inherit' });
+      }
       console.log('Migrações aplicadas com sucesso.');
 
       // Inicia a escuta das requisições na porta especificada

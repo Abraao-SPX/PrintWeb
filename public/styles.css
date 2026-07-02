@@ -619,6 +619,7 @@ header {
   font-weight: 500;
   padding: 8px 0;
   cursor: pointer;
+  position: relative;
   z-index: 2;
   border-radius: 6px;
   transition: var(--transition-smooth);
@@ -637,6 +638,7 @@ header {
   border-radius: 6px;
   transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   z-index: 1;
+  pointer-events: none;
 }
 
 .form-viewport {
