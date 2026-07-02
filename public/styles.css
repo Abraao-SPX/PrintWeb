@@ -263,9 +263,129 @@ header {
   .editor-layout {
     grid-template-columns: 1fr;
     height: auto;
+    min-height: auto;
+    gap: 16px;
+  }
+  .editor-panel {
+    height: 450px;
   }
   .preview-container {
     height: 600px;
+  }
+}
+
+@media (max-width: 768px) {
+  /* Header adjustments */
+  header {
+    padding: 10px 16px;
+  }
+  
+  .logo-icon {
+    width: 32px;
+    height: 32px;
+  }
+  
+  .logo-text h1 {
+    font-size: 16px;
+  }
+  
+  .logo-text p {
+    font-size: 9px;
+  }
+
+  .nav-actions {
+    gap: 6px;
+  }
+
+  .nav-actions .btn {
+    padding: 8px 10px;
+  }
+
+  .nav-actions .btn-text {
+    display: none;
+  }
+
+  /* Main layout & typography */
+  .container {
+    padding: 16px 12px;
+    gap: 16px;
+  }
+
+  .hero h2 {
+    font-size: 22px;
+  }
+
+  .hero p {
+    font-size: 13px;
+  }
+
+  /* Action buttons wrapping */
+  .editor-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .editor-actions .btn {
+    width: 100%;
+    margin-left: 0 !important;
+    justify-content: center;
+  }
+  
+  /* Prevent automatic iOS zooming on text input focus */
+  .input-wrapper input,
+  .form-control,
+  .editor-textarea {
+    font-size: 16px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  /* Hide logo description on very small screens */
+  .logo-text p {
+    display: none;
+  }
+  
+  /* Auth Overlay & Form */
+  .auth-overlay {
+    padding: 12px;
+    align-items: flex-start;
+    overflow-y: auto;
+  }
+
+  .auth-card {
+    padding: 24px 16px;
+    margin-top: 20px;
+    margin-bottom: 20px;
+    max-width: 100%;
+  }
+
+  .tab-btn {
+    font-size: 12px;
+    padding: 6px 0;
+  }
+  
+  /* History Panel drawer width */
+  .history-panel {
+    width: 290px;
+    max-width: 85%;
+  }
+
+  /* Compact Toast notification */
+  .toast-container {
+    bottom: 16px;
+    right: 16px;
+    left: 16px;
+    width: auto;
+  }
+}
+
+/* Scroll support inside modals on small landscape devices */
+@media (max-height: 600px) {
+  .modal-overlay {
+    align-items: flex-start;
+    padding: 20px;
   }
 }
 
@@ -473,6 +593,8 @@ header {
   justify-content: center;
   opacity: 0;
   transition: opacity 0.2s ease;
+  overflow-y: auto;
+  padding: 16px;
 }
 
 .modal-overlay.active {

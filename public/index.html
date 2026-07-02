@@ -56,17 +56,17 @@
         </div>
       </div>
       <div class="nav-actions">
-        <button class="btn btn-secondary" onclick="document.getElementById('historyPanel').classList.toggle('active')">
-          <i data-lucide="history"></i> Histórico
+        <button class="btn btn-secondary" onclick="document.getElementById('historyPanel').classList.toggle('active')" title="Histórico">
+          <i data-lucide="history"></i> <span class="btn-text">Histórico</span>
         </button>
-        <button class="btn btn-secondary" onclick="openHowToUseModal()">
-          <i data-lucide="help-circle"></i> Como Usar
+        <button class="btn btn-secondary" onclick="openHowToUseModal()" title="Como Usar">
+          <i data-lucide="help-circle"></i> <span class="btn-text">Como Usar</span>
         </button>
-        <button class="btn btn-secondary" onclick="openPromptModal()">
-          <i data-lucide="terminal"></i> Instruções do Prompt
+        <button class="btn btn-secondary" onclick="openPromptModal()" title="Instruções do Prompt">
+          <i data-lucide="terminal"></i> <span class="btn-text">Instruções do Prompt</span>
         </button>
-        <button class="btn btn-danger" onclick="handleLogout()">
-          <i data-lucide="log-out"></i> Sair
+        <button class="btn btn-danger" onclick="handleLogout()" title="Sair">
+          <i data-lucide="log-out"></i> <span class="btn-text">Sair</span>
         </button>
       </div>
     </header>
