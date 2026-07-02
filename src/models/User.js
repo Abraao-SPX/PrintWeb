@@ -16,6 +16,15 @@ const User = sequelize.define('User', {
       notEmpty: true
     }
   },
+  email: {
+    type: DataTypes.STRING,
+    allowNull: false,
+    unique: true,
+    validate: {
+      isEmail: true,
+      notEmpty: true
+    }
+  },
   password: {
     type: DataTypes.STRING,
     allowNull: false
@@ -24,6 +33,14 @@ const User = sequelize.define('User', {
     type: DataTypes.STRING,
     defaultValue: 'user',
     allowNull: false
+  },
+  resetCode: {
+    type: DataTypes.STRING,
+    allowNull: true
+  },
+  resetExpires: {
+    type: DataTypes.DATE,
+    allowNull: true
   }
 }, {
   hooks: {

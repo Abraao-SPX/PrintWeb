@@ -142,16 +142,16 @@
       <!-- Formulários -->
       <div class="form-viewport">
         <!-- Formulário de Login -->
-        <form id="loginForm" class="auth-form active">
+        <form id="loginForm" class="auth-form active" onsubmit="handleLogin(event)">
           <div class="input-group">
-            <label for="loginUsername">Nome de Usuário</label>
+            <label for="loginEmail">E-mail</label>
             <div class="input-wrapper">
-              <i data-lucide="user" class="input-icon"></i>
-              <input type="text" id="loginUsername" placeholder="Digite seu usuário" required autocomplete="username">
+              <i data-lucide="mail" class="input-icon"></i>
+              <input type="email" id="loginEmail" placeholder="Digite seu e-mail" required autocomplete="email">
             </div>
           </div>
 
-          <div class="input-group">
+          <div class="input-group" style="margin-bottom: 5px;">
             <label for="loginPassword">Senha</label>
             <div class="input-wrapper">
               <i data-lucide="lock" class="input-icon"></i>
@@ -162,6 +162,10 @@
             </div>
           </div>
 
+          <div style="text-align: right; margin-top: -5px; margin-bottom: 15px;">
+            <a href="#" onclick="event.preventDefault(); switchTab('forgot')" style="font-size: 11.5px; color: var(--text-muted); border-bottom: none;">Esqueci minha senha</a>
+          </div>
+
           <button type="submit" id="btnLoginSubmit" class="btn btn-primary" style="margin-top: 10px; width: 100%;">
             <span>Acessar Painel</span>
             <i data-lucide="arrow-right"></i>
@@ -169,14 +173,21 @@
         </form>
 
         <!-- Formulário de Cadastro -->
-        <form id="registerForm" class="auth-form">
+        <form id="registerForm" class="auth-form" onsubmit="handleRegister(event)">
           <div class="input-group">
             <label for="registerUsername">Nome de Usuário</label>
             <div class="input-wrapper">
               <i data-lucide="user" class="input-icon"></i>
               <input type="text" id="registerUsername" placeholder="Escolha um nome de usuário" required autocomplete="username">
             </div>
-            <span class="input-hint">Deve ser único e sem espaços.</span>
+          </div>
+
+          <div class="input-group">
+            <label for="registerEmail">E-mail</label>
+            <div class="input-wrapper">
+              <i data-lucide="mail" class="input-icon"></i>
+              <input type="email" id="registerEmail" placeholder="Digite seu e-mail" required autocomplete="email">
+            </div>
           </div>
 
           <div class="input-group">
@@ -197,6 +208,72 @@
           <button type="submit" id="btnRegisterSubmit" class="btn btn-success" style="margin-top: 10px; width: 100%;">
             <span>Criar Conta</span>
             <i data-lucide="user-plus"></i>
+          </button>
+        </form>
+
+        <!-- Formulário de Esqueci Senha (OTP e Redefinição) -->
+        <form id="forgotForm" class="auth-form" onsubmit="handleForgotPasswordSubmit(event)">
+          <!-- Etapa 1: Solicitar Código -->
+          <div id="forgotStep1" style="display: flex; flex-direction: column; gap: 16px; width: 100%;">
+            <div class="input-group">
+              <label for="forgotEmail">E-mail Cadastrado</label>
+              <div class="input-wrapper">
+                <i data-lucide="mail" class="input-icon"></i>
+                <input type="email" id="forgotEmail" placeholder="Digite seu e-mail cadastrado" required autocomplete="email">
+              </div>
+            </div>
+            
+            <button type="button" id="btnRequestCode" class="btn btn-primary" onclick="handleRequestCode(event)" style="width: 100%; margin-top: 5px;">
+              <span>Enviar Código de Verificação</span>
+              <i data-lucide="send"></i>
+            </button>
+          </div>
+
+          <!-- Etapa 2: Confirmar Código e Senha -->
+          <div id="forgotStep2" style="display: none; flex-direction: column; gap: 16px; width: 100%;">
+            <div class="info" style="margin: 0 0 10px 0; padding: 10px; border-radius: 6px; font-size: 11.5px; border-left-width: 3px; background: rgba(99, 102, 241, 0.1); border-left-color: var(--primary-light); color: #ffffff;">
+              <span class="tag" style="padding: 2px 4px; margin-right: 6px; background: var(--primary-light); color: #0b0f19;">Info</span>
+              Enviamos um código de 6 dígitos para seu e-mail. Caso esteja rodando localmente, consulte o terminal do Docker/servidor para copiar o código.
+            </div>
+
+            <div class="input-group">
+              <label for="forgotCode">Código de 6 Dígitos</label>
+              <div class="input-wrapper">
+                <i data-lucide="hash" class="input-icon"></i>
+                <input type="text" id="forgotCode" placeholder="Digite o código recebido" maxlength="6" pattern="[0-9]{6}" autocomplete="one-time-code">
+              </div>
+            </div>
+
+            <div class="input-group">
+              <label for="forgotNewPassword">Nova Senha</label>
+              <div class="input-wrapper">
+                <i data-lucide="lock" class="input-icon"></i>
+                <input type="password" id="forgotNewPassword" placeholder="Mínimo de 8 caracteres" autocomplete="new-password">
+                <button type="button" class="btn-toggle-password" onclick="togglePasswordVisibility('forgotNewPassword')">
+                  <i data-lucide="eye" class="eye-icon"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="input-group">
+              <label for="forgotConfirmPassword">Confirmar Nova Senha</label>
+              <div class="input-wrapper">
+                <i data-lucide="lock" class="input-icon"></i>
+                <input type="password" id="forgotConfirmPassword" placeholder="Confirme a nova senha" autocomplete="new-password">
+                <button type="button" class="btn-toggle-password" onclick="togglePasswordVisibility('forgotConfirmPassword')">
+                  <i data-lucide="eye" class="eye-icon"></i>
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" id="btnForgotSubmit" class="btn btn-success" style="width: 100%;">
+              <span>Confirmar Redefinição</span>
+              <i data-lucide="check"></i>
+            </button>
+          </div>
+
+          <button type="button" class="btn btn-secondary" onclick="resetForgotFormSteps(); switchTab('login')" style="margin-top: 10px; width: 100%;">
+            Voltar para o Login
           </button>
         </form>
       </div>

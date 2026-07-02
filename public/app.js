@@ -292,45 +292,59 @@ document.addEventListener('DOMContentLoaded', () => {
 function switchTab(tab) {
   if (state.activeTab === tab) return;
   state.activeTab = tab;
-
+  
   const tabLogin = document.getElementById('tabLogin');
   const tabRegister = document.getElementById('tabRegister');
   const indicator = document.querySelector('.tab-indicator');
   const loginForm = document.getElementById('loginForm');
   const registerForm = document.getElementById('registerForm');
+  const forgotForm = document.getElementById('forgotForm');
+
+  const hideForm = (form) => {
+    if (form) {
+      form.style.display = 'none';
+      form.style.opacity = '0';
+      form.classList.remove('active');
+    }
+  };
+
+  const showForm = (form) => {
+    if (form) {
+      form.style.display = 'flex';
+      form.style.opacity = '1';
+      form.classList.add('active');
+    }
+  };
 
   if (tab === 'login') {
-    tabLogin.classList.add('active');
-    tabRegister.classList.remove('active');
-    if (indicator) indicator.style.transform = 'translateX(0)';
-    
-    // Suporte robusto a cache de CSS: força a exibição do formulário de login
-    if (loginForm) {
-      loginForm.style.display = 'flex';
-      loginForm.style.opacity = '1';
-      loginForm.classList.add('active');
+    if (tabLogin) tabLogin.classList.add('active');
+    if (tabRegister) tabRegister.classList.remove('active');
+    if (indicator) {
+      indicator.style.opacity = '1';
+      indicator.style.transform = 'translateX(0)';
     }
-    if (registerForm) {
-      registerForm.style.display = 'none';
-      registerForm.style.opacity = '0';
-      registerForm.classList.remove('active');
+    showForm(loginForm);
+    hideForm(registerForm);
+    hideForm(forgotForm);
+  } else if (tab === 'register') {
+    if (tabLogin) tabLogin.classList.remove('active');
+    if (tabRegister) tabRegister.classList.add('active');
+    if (indicator) {
+      indicator.style.opacity = '1';
+      indicator.style.transform = 'translateX(100%)';
     }
-  } else {
-    tabLogin.classList.remove('active');
-    tabRegister.classList.add('active');
-    if (indicator) indicator.style.transform = 'translateX(100%)';
-    
-    // Suporte robusto a cache de CSS: força a exibição do formulário de cadastro
-    if (loginForm) {
-      loginForm.style.display = 'none';
-      loginForm.style.opacity = '0';
-      loginForm.classList.remove('active');
+    hideForm(loginForm);
+    showForm(registerForm);
+    hideForm(forgotForm);
+  } else if (tab === 'forgot') {
+    if (tabLogin) tabLogin.classList.remove('active');
+    if (tabRegister) tabRegister.classList.remove('active');
+    if (indicator) {
+      indicator.style.opacity = '0';
     }
-    if (registerForm) {
-      registerForm.style.display = 'flex';
-      registerForm.style.opacity = '1';
-      registerForm.classList.add('active');
-    }
+    hideForm(loginForm);
+    hideForm(registerForm);
+    showForm(forgotForm);
   }
 }
 
@@ -392,11 +406,11 @@ function checkPasswordStrength() {
 async function handleLogin(event) {
   event.preventDefault();
   
-  const usernameInput = document.getElementById('loginUsername');
+  const emailInput = document.getElementById('loginEmail');
   const passwordInput = document.getElementById('loginPassword');
   const submitBtn = document.getElementById('btnLoginSubmit');
   
-  const username = usernameInput.value;
+  const email = emailInput.value;
   const password = passwordInput.value;
 
   submitBtn.classList.add('btn-loading');
@@ -405,7 +419,7 @@ async function handleLogin(event) {
     const response = await fetch('/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username, password })
+      body: JSON.stringify({ email, password })
     });
 
     const data = await response.json();
@@ -420,8 +434,8 @@ async function handleLogin(event) {
     showToast('Login realizado com sucesso!', 'success');
     
     // Limpa os campos
-    usernameInput.value = '';
-    passwordInput.value = '';
+    if (emailInput) emailInput.value = '';
+    if (passwordInput) passwordInput.value = '';
     
     // Libera a tela principal da Fábrica de PDFs
     initializePDFMaker();
@@ -437,10 +451,12 @@ async function handleRegister(event) {
   event.preventDefault();
 
   const usernameInput = document.getElementById('registerUsername');
+  const emailInput = document.getElementById('registerEmail');
   const passwordInput = document.getElementById('registerPassword');
   const submitBtn = document.getElementById('btnRegisterSubmit');
 
   const username = usernameInput.value;
+  const email = emailInput.value;
   const password = passwordInput.value;
 
   submitBtn.classList.add('btn-loading');
@@ -449,7 +465,7 @@ async function handleRegister(event) {
     const response = await fetch('/register', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username, password })
+      body: JSON.stringify({ username, email, password })
     });
 
     const data = await response.json();
@@ -465,6 +481,7 @@ async function handleRegister(event) {
 
     // Limpa campos
     usernameInput.value = '';
+    emailInput.value = '';
     passwordInput.value = '';
     document.getElementById('strengthFill').style.width = '0%';
     
@@ -474,6 +491,130 @@ async function handleRegister(event) {
     showToast(error.message, 'error');
   } finally {
     submitBtn.classList.remove('btn-loading');
+  }
+}
+
+async function handleRequestCode(event) {
+  if (event) event.preventDefault();
+
+  const emailInput = document.getElementById('forgotEmail');
+  const btn = document.getElementById('btnRequestCode');
+  
+  const email = emailInput.value;
+  if (!email || !email.includes('@')) {
+    showToast('Por favor, informe um e-mail válido.', 'error');
+    return;
+  }
+
+  btn.classList.add('btn-loading');
+
+  try {
+    const response = await fetch('/forgot-password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || 'Erro ao solicitar código de recuperação.');
+    }
+
+    showToast('Código de verificação enviado! Verifique seu e-mail.', 'success');
+
+    // Transiciona para a Etapa 2
+    document.getElementById('forgotStep1').style.display = 'none';
+    const step2 = document.getElementById('forgotStep2');
+    step2.style.display = 'flex';
+    
+    // Adiciona required nos novos campos
+    document.getElementById('forgotCode').required = true;
+    document.getElementById('forgotNewPassword').required = true;
+    document.getElementById('forgotConfirmPassword').required = true;
+
+  } catch (error) {
+    showToast(error.message, 'error');
+  } finally {
+    btn.classList.remove('btn-loading');
+  }
+}
+
+async function handleForgotPasswordSubmit(event) {
+  event.preventDefault();
+
+  const email = document.getElementById('forgotEmail').value;
+  const code = document.getElementById('forgotCode').value;
+  const newPassword = document.getElementById('forgotNewPassword').value;
+  const confirmPassword = document.getElementById('forgotConfirmPassword').value;
+  const submitBtn = document.getElementById('btnForgotSubmit');
+
+  if (newPassword !== confirmPassword) {
+    showToast('A confirmação da senha não coincide com a nova senha.', 'error');
+    return;
+  }
+
+  if (newPassword.length < 8) {
+    showToast('A senha deve conter no mínimo 8 caracteres.', 'error');
+    return;
+  }
+
+  submitBtn.classList.add('btn-loading');
+
+  try {
+    const response = await fetch('/reset-password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, code, newPassword, confirmPassword })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || 'Erro ao redefinir a senha.');
+    }
+
+    showToast('Senha redefinida com sucesso! Você já pode entrar.', 'success');
+
+    // Reseta formulários e redireciona
+    resetForgotFormSteps();
+    switchTab('login');
+
+  } catch (error) {
+    showToast(error.message, 'error');
+  } finally {
+    submitBtn.classList.remove('btn-loading');
+  }
+}
+
+function resetForgotFormSteps() {
+  const step1 = document.getElementById('forgotStep1');
+  const step2 = document.getElementById('forgotStep2');
+
+  if (step1) step1.style.display = 'flex';
+  if (step2) step2.style.display = 'none';
+
+  // Limpa inputs
+  const emailInput = document.getElementById('forgotEmail');
+  const codeInput = document.getElementById('forgotCode');
+  const newPassInput = document.getElementById('forgotNewPassword');
+  const confirmPassInput = document.getElementById('forgotConfirmPassword');
+
+  if (emailInput) {
+    emailInput.value = '';
+    emailInput.required = true;
+  }
+  if (codeInput) {
+    codeInput.value = '';
+    codeInput.required = false;
+  }
+  if (newPassInput) {
+    newPassInput.value = '';
+    newPassInput.required = false;
+  }
+  if (confirmPassInput) {
+    confirmPassInput.value = '';
+    confirmPassInput.required = false;
   }
 }
 

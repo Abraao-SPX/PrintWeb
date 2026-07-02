@@ -18,6 +18,8 @@ router.get('/health', async (req, res) => {
 // Rotas públicas
 router.post('/register', authController.register);
 router.post('/login', authController.login);
+router.post('/forgot-password', authController.forgotPassword);
+router.post('/reset-password', authController.resetPassword);
 
 // Rotas protegidas (Autenticação JWT obrigatória)
 router.get('/protected', authenticateToken, authController.getProtectedData);

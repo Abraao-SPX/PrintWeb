@@ -7,9 +7,9 @@ const { TOKEN_EXPIRATION } = require('../config/jwt');
  */
 async function register(req, res) {
   try {
-    const { username, password } = req.body;
+    const { username, email, password } = req.body;
     console.log(`[AUTH] Nova tentativa de registro para o usuário: ${username}`);
-    const result = await authService.register(username, password);
+    const result = await authService.register(username, email, password);
 
     console.log(`[AUTH] Usuário registrado com sucesso: ${username}`);
     return res.status(201).json({
@@ -36,9 +36,9 @@ async function register(req, res) {
  */
 async function login(req, res) {
   try {
-    const { username, password } = req.body;
-    console.log(`[AUTH] Nova tentativa de login para o usuário: ${username}`);
-    const result = await authService.login(username, password);
+    const { email, password } = req.body;
+    console.log(`[AUTH] Nova tentativa de login para o e-mail: ${email}`);
+    const result = await authService.login(email, password);
 
     console.log(`[AUTH] Login realizado com sucesso para o usuário: ${username}`);
     return res.status(200).json({
@@ -93,9 +93,47 @@ function logout(req, res) {
   });
 }
 
+async function forgotPassword(req, res) {
+  try {
+    const { email } = req.body;
+    console.log(`[AUTH] Nova solicitação de redefinição de senha para o e-mail: ${email}`);
+    const result = await authService.requestPasswordReset(email);
+
+    console.log(`[AUTH] Código de redefinição gerado para o e-mail: ${email}`);
+    return res.status(200).json(result);
+  } catch (error) {
+    if (error.message.startsWith('VALIDATION_ERROR:')) {
+      return res.status(400).json({ error: error.message.replace('VALIDATION_ERROR: ', '') });
+    }
+    
+    console.error('Erro ao processar solicitação de senha (Controller):', error);
+    return res.status(500).json({ error: 'Erro interno no servidor ao processar a solicitação de redefinição de senha.' });
+  }
+}
+
+async function resetPassword(req, res) {
+  try {
+    const { email, code, newPassword, confirmPassword } = req.body;
+    console.log(`[AUTH] Tentativa de redefinição de senha com código para o e-mail: ${email}`);
+    const result = await authService.verifyAndResetPassword(email, code, newPassword, confirmPassword);
+
+    console.log(`[AUTH] Senha redefinida com sucesso para o e-mail: ${email}`);
+    return res.status(200).json(result);
+  } catch (error) {
+    if (error.message.startsWith('VALIDATION_ERROR:')) {
+      return res.status(400).json({ error: error.message.replace('VALIDATION_ERROR: ', '') });
+    }
+    
+    console.error('Erro ao redefinir a senha (Controller):', error);
+    return res.status(500).json({ error: 'Erro interno no servidor ao processar a redefinição de senha.' });
+  }
+}
+
 module.exports = {
   register,
   login,
   getProtectedData,
-  logout
+  logout,
+  forgotPassword,
+  resetPassword
 };
