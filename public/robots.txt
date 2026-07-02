@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://printweb.mw/sitemap.xml
+Sitemap: https://printweb.me/sitemap.xml
