@@ -1,41 +1,16 @@
 version: '3.8'
 
 services:
-  db:
+  mysql:
     image: mysql:8.0
-    container_name: auth-mysql-db
-    restart: always
+    container_name: printweb-mysql
     environment:
-      MYSQL_ROOT_PASSWORD: ${DB_PASS}
-      MYSQL_DATABASE: secure_auth_db
+      MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+      MYSQL_DATABASE: 'secure_auth_db'
     ports:
       - "3306:3306"
     volumes:
       - mysql_data:/var/lib/mysql
-    healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_PASS}"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-
-  web:
-    build: .
-    container_name: auth-node-app
-    restart: always
-    command: npm run dev
-    ports:
-      - "3000:3000"
-    env_file:
-      - .env
-    environment:
-      - DB_HOST=db
-      - NODE_ENV=development
-    volumes:
-      - .:/app
-      - /app/node_modules
-    depends_on:
-      db:
-        condition: service_healthy
 
 volumes:
   mysql_data:

@@ -1,0 +1,62 @@
+package me.printweb.service;
+
+import me.printweb.dto.PdfRequest;
+import me.printweb.model.PdfHistory;
+import me.printweb.model.User;
+import me.printweb.repository.PdfHistoryRepository;
+import me.printweb.repository.UserRepository;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public class PdfService {
+
+    private final PdfHistoryRepository pdfRepository;
+    private final UserRepository userRepository;
+
+    public PdfService(PdfHistoryRepository pdfRepository, UserRepository userRepository) {
+        this.pdfRepository = pdfRepository;
+        this.userRepository = userRepository;
+    }
+
+    public PdfHistory createPdf(Long userId, PdfRequest request) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("NOT_FOUND: Usuário não encontrado"));
+
+        PdfHistory newPdf = new PdfHistory(request.title(), request.htmlContent(), user);
+        return pdfRepository.save(newPdf);
+    }
+
+    public List<PdfHistory> getPdfsByUser(Long userId) {
+        return pdfRepository.findByUserId(userId);
+    }
+
+    public PdfHistory getPdfById(Long userId, Long pdfId) {
+        PdfHistory pdf = pdfRepository.findById(pdfId)
+                .orElseThrow(() -> new RuntimeException("NOT_FOUND: PDF não encontrado"));
+
+        if (!pdf.getUser().getId().equals(userId)) {
+            throw new RuntimeException("NOT_FOUND: PDF não encontrado no histórico deste usuário.");
+        }
+        return pdf;
+    }
+
+    public void deletePdf(Long userId, Long pdfId) {
+        PdfHistory pdf = getPdfById(userId, pdfId);
+        pdfRepository.delete(pdf);
+    }
+
+    public PdfHistory updatePdf(Long userId, Long pdfId, PdfRequest request) {
+        PdfHistory pdf = getPdfById(userId, pdfId);
+
+        if (request.title() != null && !request.title().isBlank()) {
+            pdf.setTitle(request.title());
+        }
+        if (request.htmlContent() != null) {
+            pdf.setHtmlContent(request.htmlContent());
+        }
+
+        return pdfRepository.save(pdf);
+    }
+}

@@ -1,8 +1,0 @@
-node_modules
-node-portable
-.git
-.env
-.env.example
-docker-compose.yml
-Dockerfile
-.dockerignore
