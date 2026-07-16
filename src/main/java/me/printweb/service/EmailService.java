@@ -12,6 +12,9 @@ public class EmailService {
     @Autowired(required = false)
     private JavaMailSender mailSender;
 
+    @org.springframework.beans.factory.annotation.Value("${spring.mail.username:}")
+    private String senderEmail;
+
     public boolean sendResetEmail(String email, String code) {
         if (mailSender == null) {
             simulateEmail(email, code);
@@ -21,6 +24,9 @@ public class EmailService {
         try {
             MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+            if (senderEmail != null && !senderEmail.isEmpty()) {
+                helper.setFrom(senderEmail);
+            }
             helper.setTo(email);
             helper.setSubject("Código de Redefinição de Senha - PrintWeb");
 
