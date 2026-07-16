@@ -10,10 +10,10 @@ import me.printweb.security.JwtUtils;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Random;
 
 @Service
 public class AuthService {
@@ -52,10 +52,23 @@ public class AuthService {
     }
 
     public Map<String, Object> requestPasswordReset(String email) {
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("VALIDATION_ERROR: Nenhum usuário cadastrado com este e-mail."));
+        // Resposta genérica para prevenir enumeração de usuários
+        Map<String, Object> genericResponse = Map.of(
+            "message", "Se o e-mail estiver cadastrado, um código de redefinição será enviado.",
+            "simulation", false
+        );
 
-        String code = String.format("%06d", new Random().nextInt(999999));
+        if (email == null || email.isBlank()) {
+            return genericResponse;
+        }
+
+        Optional<User> userOpt = userRepository.findByEmail(email);
+        if (userOpt.isEmpty()) {
+            return genericResponse;
+        }
+
+        User user = userOpt.get();
+        String code = String.format("%06d", new SecureRandom().nextInt(1_000_000));
         user.setResetCode(code);
         user.setResetExpires(LocalDateTime.now().plusMinutes(15));
         userRepository.save(user);
@@ -63,7 +76,7 @@ public class AuthService {
         boolean emailSent = emailService.sendResetEmail(email, code);
 
         return Map.of(
-            "message", "Código de redefinição enviado com sucesso para o seu e-mail.",
+            "message", "Se o e-mail estiver cadastrado, um código de redefinição será enviado.",
             "simulation", !emailSent
         );
     }

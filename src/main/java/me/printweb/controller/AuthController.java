@@ -1,7 +1,9 @@
 package me.printweb.controller;
 
+import jakarta.validation.Valid;
 import me.printweb.dto.AuthRequest;
 import me.printweb.dto.AuthResponse;
+import me.printweb.dto.ForgotPasswordRequest;
 import me.printweb.dto.RegisterRequest;
 import me.printweb.dto.ResetPasswordRequest;
 import me.printweb.service.AuthService;
@@ -14,7 +16,6 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/")
 public class AuthController {
 
     private final AuthService authService;
@@ -24,24 +25,24 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<?> register(@RequestBody RegisterRequest request) {
+    public ResponseEntity<?> register(@Valid @RequestBody RegisterRequest request) {
         AuthResponse response = authService.register(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody AuthRequest request) {
+    public ResponseEntity<?> login(@Valid @RequestBody AuthRequest request) {
         AuthResponse response = authService.login(request);
         return ResponseEntity.ok(response);
     }
 
     @PostMapping("/forgot-password")
-    public ResponseEntity<?> forgotPassword(@RequestBody Map<String, String> request) {
-        return ResponseEntity.ok(authService.requestPasswordReset(request.get("email")));
+    public ResponseEntity<?> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
+        return ResponseEntity.ok(authService.requestPasswordReset(request.email()));
     }
 
     @PostMapping("/reset-password")
-    public ResponseEntity<?> resetPassword(@RequestBody ResetPasswordRequest request) {
+    public ResponseEntity<?> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
         return ResponseEntity.ok(authService.verifyAndResetPassword(request));
     }
 
@@ -66,6 +67,5 @@ public class AuthController {
     public ResponseEntity<?> health() {
         return ResponseEntity.ok(Map.of("status", "UP", "database", "CONNECTED"));
     }
-
 
 }

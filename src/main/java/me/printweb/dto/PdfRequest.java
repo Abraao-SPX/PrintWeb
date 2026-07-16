@@ -1,3 +1,11 @@
 package me.printweb.dto;
 
-public record PdfRequest(String title, String htmlContent) {}
+import jakarta.validation.constraints.NotBlank;
+
+public record PdfRequest(
+        @NotBlank(message = "O título é obrigatório.")
+        String title,
+
+        @NotBlank(message = "O conteúdo HTML é obrigatório.")
+        String htmlContent
+) {}

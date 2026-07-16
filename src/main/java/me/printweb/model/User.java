@@ -1,5 +1,6 @@
 package me.printweb.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -19,18 +20,22 @@ public class User {
     @Column(nullable = false, unique = true)
     private String email;
 
+    @JsonIgnore
     @Column(nullable = false)
     private String password;
 
     @Column(nullable = false)
     private String role = "user";
 
+    @JsonIgnore
     @Column(name = "reset_code")
     private String resetCode;
 
+    @JsonIgnore
     @Column(name = "reset_expires")
     private LocalDateTime resetExpires;
 
+    @JsonIgnore
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<PdfHistory> pdfs = new ArrayList<>();
 
@@ -106,6 +111,9 @@ public class User {
     }
 
     public void setPdfs(List<PdfHistory> pdfs) {
-        this.pdfs = pdfs;
+        this.pdfs.clear();
+        if (pdfs != null) {
+            this.pdfs.addAll(pdfs);
+        }
     }
 }

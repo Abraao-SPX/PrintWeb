@@ -1,7 +1,10 @@
 package me.printweb.service;
 
 import jakarta.mail.internet.MimeMessage;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
@@ -9,15 +12,23 @@ import org.springframework.stereotype.Service;
 @Service
 public class EmailService {
 
-    @Autowired(required = false)
-    private JavaMailSender mailSender;
+    private static final Logger log = LoggerFactory.getLogger(EmailService.class);
 
-    @org.springframework.beans.factory.annotation.Value("${spring.mail.username:}")
+    private final JavaMailSender mailSender;
+
+    @Value("${spring.mail.username:}")
     private String senderEmail;
+
+    @Value("${app.admin.email:}")
+    private String adminEmail;
+
+    public EmailService(@Autowired(required = false) JavaMailSender mailSender) {
+        this.mailSender = mailSender;
+    }
 
     public boolean sendResetEmail(String email, String code) {
         if (mailSender == null) {
-            simulateEmail(email, code);
+            log.warn("[EMAIL] JavaMailSender não configurado. E-mail simulado para: {}", email);
             return false;
         }
 
@@ -42,18 +53,11 @@ public class EmailService {
 
             helper.setText("Seu código de redefinição de senha é: " + code, htmlContent);
             mailSender.send(message);
-            System.out.println("[EMAIL] E-mail de redefinição enviado com sucesso para: " + email);
+            log.info("[EMAIL] E-mail de redefinição enviado com sucesso para: {}", email);
             return true;
         } catch (Exception e) {
-            System.err.println("[EMAIL] Falha ao enviar e-mail de redefinição via SMTP: " + e.getMessage());
-            simulateEmail(email, code);
+            log.error("[EMAIL] Falha ao enviar e-mail de redefinição via SMTP para: {}", email, e);
             return false;
         }
-    }
-
-    private void simulateEmail(String email, String code) {
-        System.out.println("========================================================================");
-        System.out.println("[EMAIL SIMULATION] Código de redefinição para " + email + ": " + code);
-        System.out.println("========================================================================");
     }
 }

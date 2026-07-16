@@ -7,28 +7,28 @@
   --font-family-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-family-display: 'Outfit', sans-serif;
 
-  /* Cores Modernas e Premium (Slate & Indigo) */
-  --bg-page: #0b0f19;
-  --bg-card: #151d30;
-  --bg-input: #090d16;
-  --bg-header: #101626;
+  /* Cores Modernas e Premium (Gray, White & Blue) */
+  --bg-page: #f3f4f6;       /* Gray-100 */
+  --bg-card: #ffffff;       /* White */
+  --bg-input: #f9fafb;      /* Gray-50 */
+  --bg-header: #ffffff;     /* White */
   
-  --primary: #4f46e5;      /* Indigo-600 */
-  --primary-light: #6366f1; /* Indigo-500 */
-  --primary-hover: #4338ca; /* Indigo-700 */
+  --primary: #2563eb;       /* Blue-600 */
+  --primary-light: #3b82f6; /* Blue-500 */
+  --primary-hover: #1d4ed8; /* Blue-700 */
   
-  --text-main: #f8fafc;     /* Slate-50 */
-  --text-muted: #94a3b8;    /* Slate-400 */
-  --text-dark: #0f172a;     /* Slate-900 */
+  --text-main: #1f2937;     /* Gray-800 */
+  --text-muted: #6b7280;    /* Gray-500 */
+  --text-dark: #111827;     /* Gray-900 */
   
-  --border-color: rgba(255, 255, 255, 0.06);
-  --border-hover: rgba(255, 255, 255, 0.12);
-  --border-focus: #6366f1;
+  --border-color: rgba(0, 0, 0, 0.08);
+  --border-hover: rgba(0, 0, 0, 0.15);
+  --border-focus: #3b82f6;
   
   --success-color: #10b981; /* Emerald-500 */
   --success-hover: #059669;
-  --danger-color: #f43f5e;  /* Rose-500 */
-  --danger-hover: #e11d48;
+  --danger-color: #ef4444;  /* Red-500 */
+  --danger-hover: #dc2626;
   
   --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
@@ -94,7 +94,7 @@ header {
 .logo-text h1 {
   font-family: var(--font-family-display);
   font-size: 18px;
-  color: #ffffff;
+  color: var(--text-dark);
   font-weight: 700;
   letter-spacing: -0.3px;
   margin: 0;
@@ -150,13 +150,13 @@ header {
 }
 
 .btn-secondary {
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(0, 0, 0, 0.03);
   color: var(--text-main);
   border-color: var(--border-color);
 }
 
 .btn-secondary:hover {
-  background: rgba(255, 255, 255, 0.07);
+  background: rgba(0, 0, 0, 0.07);
   border-color: var(--border-hover);
 }
 
@@ -230,7 +230,7 @@ header {
   font-size: 28px;
   font-weight: 700;
   letter-spacing: -0.5px;
-  color: #ffffff;
+  color: var(--text-dark);
   margin-bottom: 6px;
 }
 
@@ -272,7 +272,7 @@ header {
   padding: 6px 12px;
   font-family: var(--font-family-sans);
   font-size: 13px;
-  color: #ffffff;
+  color: var(--text-dark);
   outline: none;
   cursor: pointer;
   height: 36px;
@@ -443,7 +443,7 @@ header {
 .editor-textarea {
   flex-grow: 1;
   background: var(--bg-input);
-  color: #e2e8f0;
+  color: #000000;
   border: 1px solid var(--border-color);
   border-radius: 8px;
   padding: 20px;
@@ -525,7 +525,7 @@ header {
   font-family: var(--font-family-display);
   font-size: 15px;
   font-weight: 700;
-  color: #ffffff;
+  color: var(--text-dark);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -549,7 +549,7 @@ header {
 }
 
 .history-item {
-  background: rgba(255, 255, 255, 0.02);
+  background: rgba(0, 0, 0, 0.02);
   border: 1px solid var(--border-color);
   border-radius: 6px;
   padding: 12px;
@@ -560,7 +560,7 @@ header {
 }
 
 .history-item:hover {
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(0, 0, 0, 0.04);
   border-color: var(--border-hover);
 }
 
@@ -573,7 +573,7 @@ header {
 .history-item-title {
   font-size: 13px;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--text-dark);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -600,13 +600,13 @@ header {
   align-items: center;
   gap: 4px;
   border: 1px solid var(--border-color);
-  background: rgba(255, 255, 255, 0.02);
-  color: #ffffff;
+  background: rgba(0, 0, 0, 0.02);
+  color: var(--text-dark);
   transition: var(--transition-smooth);
 }
 
 .btn-history:hover {
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(0, 0, 0, 0.06);
   border-color: var(--border-hover);
 }
 
@@ -668,7 +668,7 @@ header {
   font-size: 18px;
   font-weight: 700;
   margin-bottom: 12px;
-  color: #ffffff;
+  color: var(--text-dark);
 }
 
 .modal-body {
@@ -690,7 +690,7 @@ header {
   border: 1px solid var(--border-color);
   border-radius: 6px;
   padding: 10px 14px;
-  color: #ffffff;
+  color: var(--text-dark);
   font-size: 13.5px;
   outline: none;
   transition: var(--transition-smooth);
@@ -757,7 +757,7 @@ header {
   font-weight: 700;
   letter-spacing: -0.3px;
   margin-bottom: 4px;
-  color: #ffffff;
+  color: var(--text-dark);
 }
 
 .brand-subtitle {
@@ -767,7 +767,7 @@ header {
 
 /* CONTROLE DE ABAS AUTH */
 .tab-control {
-  background: rgba(255, 255, 255, 0.02);
+  background: rgba(0, 0, 0, 0.02);
   border: 1px solid var(--border-color);
   border-radius: 8px;
   padding: 2px;
@@ -792,8 +792,8 @@ header {
   transition: var(--transition-smooth);
 }
 
-.tab-btn:hover { color: #ffffff; }
-.tab-btn.active { color: #ffffff; font-weight: 600; }
+.tab-btn:hover { color: var(--text-dark); }
+.tab-btn.active { color: var(--text-dark); font-weight: 600; }
 
 .tab-indicator {
   position: absolute;
@@ -801,7 +801,7 @@ header {
   left: 2px;
   width: calc(50% - 2px);
   height: calc(100% - 4px);
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(0, 0, 0, 0.06);
   border-radius: 6px;
   transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   z-index: 1;
@@ -833,7 +833,7 @@ header {
 }
 
 .input-group label {
-  color: #ffffff;
+  color: var(--text-dark);
   font-size: 12px;
   font-weight: 500;
 }
@@ -848,7 +848,7 @@ header {
   border: 1px solid var(--border-color);
   border-radius: 6px;
   padding: 10px 12px 10px 36px;
-  color: #ffffff;
+  color: var(--text-dark);
   font-family: var(--font-family-sans);
   font-size: 13.5px;
   outline: none;
@@ -890,7 +890,7 @@ header {
   padding: 4px;
 }
 
-.btn-toggle-password:hover { color: #ffffff; }
+.btn-toggle-password:hover { color: var(--text-dark); }
 .eye-icon { width: 15px; height: 15px; }
 
 .input-hint {
@@ -908,7 +908,7 @@ header {
 .strength-bar {
   width: 100%;
   height: 3px;
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(0, 0, 0, 0.04);
   border-radius: 2px;
   overflow: hidden;
 }
@@ -948,7 +948,7 @@ header {
   display: flex;
   align-items: center;
   gap: 12px;
-  color: #ffffff;
+  color: var(--text-dark);
   font-size: 13px;
   box-shadow: var(--shadow-xl);
   animation: slide-in 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
