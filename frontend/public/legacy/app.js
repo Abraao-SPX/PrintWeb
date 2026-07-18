@@ -1997,7 +1997,7 @@ function getFinalHTML() {
   const themeSelect = document.getElementById('themeSelect');
   const selectedTheme = themeSelect ? themeSelect.value : 'classic';
 
-  if (selectedTheme === 'mindmap') {
+  if (selectedTheme === 'mindmap' && !inputCode.includes('mindmap-container')) {
     inputCode = formatMindMapHTML(inputCode);
   }
 
@@ -2045,6 +2045,38 @@ function updatePreview() {
   iframeDoc.open();
   iframeDoc.write(finalHTML);
   iframeDoc.close();
+
+  // Habilita edição direta no iframe
+  if (iframeDoc.body) {
+    iframeDoc.body.setAttribute("contenteditable", "true");
+    // Adiciona um CSS simples para melhorar a UX ao editar (remove o outline padrão)
+    const style = iframeDoc.createElement('style');
+    style.innerHTML = `body[contenteditable="true"] { outline: 2px dashed rgba(99, 102, 241, 0.3) !important; outline-offset: -4px; transition: outline 0.3s; } body[contenteditable="true"]:focus { outline: 2px dashed rgba(99, 102, 241, 0.8) !important; }`;
+    iframeDoc.head.appendChild(style);
+
+    iframeDoc.body.addEventListener('input', function() {
+      // Pega o conteúdo modificado do iframe
+      let editedHTML = iframeDoc.body.innerHTML;
+      
+      // Sincroniza com o textarea
+      const htmlInput = document.getElementById('htmlInput');
+      if (htmlInput) {
+        // Se o usuário digitou HTML completo antes, tentamos manter
+        if (htmlInput.value.includes('<body')) {
+           // Substitui apenas o conteúdo do body na string original
+           const bodyRegex = /<body[^>]*>([\s\S]*?)<\/body>/i;
+           htmlInput.value = htmlInput.value.replace(bodyRegex, `<body>${editedHTML}</body>`);
+        } else {
+           htmlInput.value = editedHTML;
+        }
+        
+        // Aciona o salvamento automático (autosave) sem recarregar o iframe
+        if (typeof window.triggerAutosave === 'function') {
+          window.triggerAutosave();
+        }
+      }
+    });
+  }
 }
 
 function loadSampleToEditor() {
