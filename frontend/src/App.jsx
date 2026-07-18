@@ -1,35 +1,94 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import Editor, { loader } from '@monaco-editor/react';
 import './index.css';
+
+loader.config({ paths: { vs: 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.43.0/min/vs' } });
 
 function App() {
   const [authTab, setAuthTab] = useState('login');
+  const [isDarkMode, setIsDarkMode] = useState(false); // Default light
+  const [code, setCode] = useState('');
+  const [activeFormat, setActiveFormat] = useState('pdf');
+  const [activeTheme, setActiveTheme] = useState('classic');
+  const editorRef = useRef(null);
 
   useEffect(() => {
-    // 🚀 O pulo do gato!
-    // Como o app.js legado espera que a tela já exista antes de iniciar, 
-    // nós esperamos o React desenhar a tela, e então "fingimos" pro app.js
-    // que a página acabou de carregar! Assim ele amarra todos os botões e checa as sessões sem quebrar.
+    // Aplica o modo escuro no início
+    if (isDarkMode) {
+      document.body.classList.add('dark-mode');
+    } else {
+      document.body.classList.remove('dark-mode');
+    }
+  }, [isDarkMode]);
+
+  const toggleDarkMode = () => {
+    setIsDarkMode(!isDarkMode);
+  };
+
+  useEffect(() => {
     setTimeout(() => {
-      window.document.dispatchEvent(new Event("DOMContentLoaded", {
-        bubbles: true,
-        cancelable: true
-      }));
-      // Renderiza ícones dinâmicos injetados pelo React
+      window.document.dispatchEvent(new Event("DOMContentLoaded", { bubbles: true, cancelable: true }));
       if (window.lucide && window.lucide.createIcons) {
         window.lucide.createIcons();
       }
-      // E chamamos a checagem de sessão manualmente para garantir
       if (typeof window.checkSession === 'function') {
         window.checkSession();
       }
+      
+      // Inicializa os selects legados baseados nos states padrão
+      const formatSelect = document.getElementById('formatSelect');
+      if (formatSelect) { formatSelect.value = activeFormat; }
+      const themeSelect = document.getElementById('themeSelect');
+      if (themeSelect) { themeSelect.value = activeTheme; }
+      
+      // Pega o código inicial se houver
+      const htmlInput = document.getElementById('htmlInput');
+      if (htmlInput && htmlInput.value) {
+        setCode(htmlInput.value);
+      }
     }, 100);
+
+    // Expõe função para o app.js sincronizar de volta
+    window.syncMonaco = (newCode) => {
+      setCode(newCode);
+    };
   }, []);
+
+  const handleEditorChange = (value) => {
+    setCode(value);
+    const htmlInput = document.getElementById('htmlInput');
+    if (htmlInput) {
+      // Atualiza o textarea oculto sem disparar eventos em loop
+      window.isSyncingFromIframe = true;
+      htmlInput.value = value;
+      window.isSyncingFromIframe = false;
+    }
+    
+    if (window.updatePreview) window.updatePreview();
+    if (window.triggerAutosave) window.triggerAutosave();
+  };
+
+  const selectFormat = (format) => {
+    setActiveFormat(format);
+    const formatSelect = document.getElementById('formatSelect');
+    if (formatSelect) {
+      formatSelect.value = format;
+      if (window.changeDocumentFormat) window.changeDocumentFormat(format);
+    }
+  };
+
+  const selectTheme = (theme) => {
+    setActiveTheme(theme);
+    const themeSelect = document.getElementById('themeSelect');
+    if (themeSelect) {
+      themeSelect.value = theme;
+      if (window.changePDFTheme) window.changePDFTheme(theme);
+    }
+  };
 
   return (
     <>
-      {/* TELA PRINCIPAL: FÁBRICA DE PDFs */}
       <div id="appContainer" className="app-container hidden">
-        {/* Cabeçalho */}
         <header>
           <div className="logo">
             <div className="logo-icon">
@@ -41,6 +100,10 @@ function App() {
             </div>
           </div>
           <div className="nav-actions">
+            <button className="btn btn-secondary" onClick={toggleDarkMode} title="Modo Escuro / Claro">
+              {isDarkMode ? <i data-lucide="sun"></i> : <i data-lucide="moon"></i>}
+              <span className="btn-text">{isDarkMode ? 'Modo Claro' : 'Modo Escuro'}</span>
+            </button>
             <button className="btn btn-secondary" onClick={() => document.getElementById('historyPanel').classList.toggle('active')} title="Histórico">
               <i data-lucide="history"></i> <span className="btn-text">Histórico</span>
             </button>
@@ -56,7 +119,7 @@ function App() {
           </div>
         </header>
 
-        {/* Histórico */}
+        {/* ... history panel omitted for brevity ... */}
         <div id="historyPanel" className="history-panel">
           <div className="history-header">
             <h3><i data-lucide="history"></i> Histórico</h3>
@@ -76,51 +139,80 @@ function App() {
           </div>
 
           <div className="editor-actions">
-            <button className="btn btn-secondary" onClick={() => window.loadSampleToEditor && window.loadSampleToEditor()}>
-              <i data-lucide="file-code"></i> Carregar Exemplo
-            </button>
-            <button className="btn btn-secondary" onClick={() => window.clearEditor && window.clearEditor()}>
-              <i data-lucide="trash-2"></i> Limpar
-            </button>
-            
-            <div className="theme-selector-container">
-              <label htmlFor="formatSelect">
-                <i data-lucide="layout"></i> Formato:
-              </label>
-              <select id="formatSelect" onChange={(e) => window.changeDocumentFormat && window.changeDocumentFormat(e.target.value)}>
-                <option value="pdf">Ficha (PDF)</option>
-                <option value="mindmap">Mapa Mental</option>
-              </select>
+            <div className="editor-buttons-row">
+              <div className="editor-buttons-group">
+                <button className="btn btn-secondary" onClick={() => { if(window.loadSampleToEditor) window.loadSampleToEditor(); setTimeout(() => setCode(document.getElementById('htmlInput').value), 100); }}>
+                  <i data-lucide="file-code"></i> Carregar Exemplo
+                </button>
+                <button className="btn btn-secondary" onClick={() => { if(window.clearEditor) window.clearEditor(); setCode(''); }}>
+                  <i data-lucide="trash-2"></i> Limpar
+                </button>
+              </div>
+              <div className="editor-buttons-group">
+                <button className="btn btn-primary" onClick={() => window.downloadPDFDirectly && window.downloadPDFDirectly()}>
+                  <i data-lucide="download"></i> Baixar PDF
+                </button>
+                <button className="btn btn-success" onClick={() => window.generateDirectPDF && window.generateDirectPDF()}>
+                  <i data-lucide="printer"></i> Imprimir / Salvar
+                </button>
+              </div>
             </div>
-            
-            <div className="theme-selector-container">
-              <label htmlFor="themeSelect">
-                <i data-lucide="palette"></i> Design:
-              </label>
-              <select id="themeSelect" onChange={(e) => window.changePDFTheme && window.changePDFTheme(e.target.value)}>
-                {/* Opções populadas via JS */}
-              </select>
+
+            <div className="controls-group">
+              <div className="control-item">
+                <label htmlFor="formatSelect" style={{ display: 'block', marginBottom: 5, fontWeight: 500, color: 'var(--text-color)' }}>Formato do Documento</label>
+                <select 
+                  id="formatSelect" 
+                  value={activeFormat}
+                  onChange={(e) => selectFormat(e.target.value)}
+                  style={{ width: '100%', padding: '8px 12px', borderRadius: '6px', border: '1px solid var(--border-color)', backgroundColor: 'var(--bg-card)', color: 'var(--text-color)' }}
+                >
+                  <option value="pdf">Ficha (PDF)</option>
+                  <option value="mindmap">Mapa Mental</option>
+                </select>
+              </div>
+              <div className="control-item">
+                <label htmlFor="themeSelect" style={{ display: 'block', marginBottom: 5, fontWeight: 500, color: 'var(--text-color)' }}>Tema Visual</label>
+                <select 
+                  id="themeSelect" 
+                  value={activeTheme}
+                  onChange={(e) => selectTheme(e.target.value)}
+                  style={{ width: '100%', padding: '8px 12px', borderRadius: '6px', border: '1px solid var(--border-color)', backgroundColor: 'var(--bg-card)', color: 'var(--text-color)' }}
+                >
+                  <option value="classic">Classic</option>
+                  <option value="modern">Modern</option>
+                  <option value="dark">Dark</option>
+                  <option value="pastel">Pastel</option>
+                  <option value="mindmap">Mindmap</option>
+                </select>
+              </div>
             </div>
-            
-            <button className="btn btn-primary" onClick={() => window.downloadPDFDirectly && window.downloadPDFDirectly()} style={{ marginLeft: 'auto' }}>
-              <i data-lucide="download"></i> Baixar PDF
-            </button>
-            <button className="btn btn-success" onClick={() => window.generateDirectPDF && window.generateDirectPDF()}>
-              <i data-lucide="printer"></i> Imprimir / Salvar
-            </button>
           </div>
 
           <div className="editor-layout">
-            <div className="editor-panel">
+            <div className="editor-panel" style={{ padding: 0, overflow: 'hidden' }}>
+              {/* O textarea legado oculto para o app.js ler e gravar */}
               <textarea 
                 id="htmlInput" 
-                className="editor-textarea" 
-                placeholder="Insira ou edite o código HTML da sua ficha de estudos aqui..." 
-                onInput={() => {
-                  if (window.updatePreview) window.updatePreview();
-                  if (window.triggerAutosave) window.triggerAutosave();
-                }}
+                style={{ display: 'none' }}
+                value={code}
+                readOnly
               ></textarea>
+              
+              {/* Monaco Editor */}
+              <Editor
+                height="100%"
+                defaultLanguage="html"
+                theme={isDarkMode ? "vs-dark" : "light"}
+                value={code}
+                onChange={handleEditorChange}
+                options={{
+                  minimap: { enabled: false },
+                  fontSize: 14,
+                  wordWrap: 'on',
+                  padding: { top: 16 }
+                }}
+              />
             </div>
 
             <div className="preview-container">

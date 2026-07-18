@@ -2070,6 +2070,11 @@ function updatePreview() {
            htmlInput.value = editedHTML;
         }
         
+        // Sincroniza com o Monaco Editor no React
+        if (typeof window.syncMonaco === 'function') {
+           window.syncMonaco(htmlInput.value);
+        }
+        
         // Aciona o salvamento automático (autosave) sem recarregar o iframe
         if (typeof window.triggerAutosave === 'function') {
           window.triggerAutosave();
