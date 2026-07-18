@@ -1,4 +1,4 @@
-﻿/* ==========================================================================
+/* ==========================================================================
    LÓGICA DO FRONT-END - FÁBRICA DE PDFs COM AUTENTICAÇÃO INTEGRADA
    ========================================================================== */
 
@@ -2004,9 +2004,8 @@ function getFinalHTML() {
   const cssStyles = document.getElementById('templateStyles').innerText;
 
   // Substitui qualquer tag <style> existente no código pelo CSS do tema selecionado
-  const styleRegex = /<style[^>]*>([\s\S]*?)<\/style>/gi;
-  if (styleRegex.test(inputCode)) {
-    inputCode = inputCode.replace(styleRegex, `<style>${cssStyles}</style>`);
+  if (/<style[^>]*>([\s\S]*?)<\/style>/gi.test(inputCode)) {
+    inputCode = inputCode.replace(/<style[^>]*>([\s\S]*?)<\/style>/gi, `<style>${cssStyles}</style>`);
   }
 
   let finalHTML = "";
