@@ -21,6 +21,11 @@
   
   --border-color: rgba(226, 232, 240, 0.8);
   
+  /* Botões Variáveis */
+  --btn-sec-bg: rgba(255, 255, 255, 0.8);
+  --btn-sec-hover: #F1F5F9;
+  --btn-primary-text: #FFFFFF;
+  
   /* Sombras e Efeitos Premium */
   --shadow-float: 0 25px 50px -12px rgba(15, 23, 42, 0.1);
   --shadow-sm: 0 4px 6px -1px rgba(15, 23, 42, 0.05);
@@ -43,6 +48,11 @@ body.dark-mode {
   --primary-hover: #E2E8F0;
   
   --border-color: rgba(51, 65, 85, 0.8);
+  
+  /* Botões Variáveis Modo Escuro */
+  --btn-sec-bg: rgba(30, 41, 59, 0.9);
+  --btn-sec-hover: rgba(51, 65, 85, 0.9);
+  --btn-primary-text: #0F172A;
   
   --shadow-float: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
   --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
@@ -73,13 +83,17 @@ h1, h2, h3, h4, h5, h6, .brand-title {
 }
 
 /* 2. Efeito Glassmorphism nos Cards Principais */
-.auth-card, .editor-layout, .app-container header, .history-panel, .modal {
+.auth-card, .editor-layout, .app-container header, .history-panel, .modal, .editor-actions {
   background: var(--bg-panel) !important;
   backdrop-filter: var(--glass-blur) !important;
   -webkit-backdrop-filter: var(--glass-blur) !important;
   border: 1px solid var(--border-color) !important;
   box-shadow: var(--shadow-float) !important;
   border-radius: var(--radius-lg);
+}
+
+.editor-actions {
+  padding: 20px !important;
 }
 
 .auth-card {
@@ -111,7 +125,7 @@ h1, h2, h3, h4, h5, h6, .brand-title {
 /* Botão Primário (Ocean) */
 .btn-primary {
   background: var(--primary) !important;
-  color: #FFFFFF !important;
+  color: var(--btn-primary-text) !important;
   box-shadow: 0 4px 14px rgba(15, 23, 42, 0.25) !important;
 }
 .btn-primary:hover {
@@ -122,13 +136,12 @@ h1, h2, h3, h4, h5, h6, .brand-title {
 
 /* Botão Secundário (Ghost/Light) */
 .btn-secondary {
-  background: rgba(255, 255, 255, 0.8) !important;
+  background: var(--btn-sec-bg) !important;
   color: var(--text-main) !important;
   border: 1px solid var(--border-color) !important;
 }
 .btn-secondary:hover {
-  background: #F1F5F9 !important;
-  border-color: #CBD5E1 !important;
+  background: var(--btn-sec-hover) !important;
   transform: translateY(-2px);
 }
 
@@ -218,6 +231,7 @@ select {
   flex-direction: column;
   align-items: stretch;
   margin-bottom: 20px;
+  /* paddings defined above */
 }
 .editor-buttons-row {
   display: flex;
@@ -278,6 +292,7 @@ select {
 
 body.dark-mode .preview-header {
   background: var(--bg-input) !important;
+  border-bottom-color: var(--border-color) !important;
 }
 
 /* Theme Gallery */

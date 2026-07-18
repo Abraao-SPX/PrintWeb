@@ -2037,6 +2037,8 @@ function getFinalHTML() {
 }
 
 function updatePreview() {
+  if (window.isSyncingFromIframe) return;
+
   const finalHTML = getFinalHTML();
   const iframe = document.getElementById('previewFrame');
   if (!iframe) return;
@@ -2045,6 +2047,43 @@ function updatePreview() {
   iframeDoc.open();
   iframeDoc.write(finalHTML);
   iframeDoc.close();
+
+  // Ativar edição WYSIWYG
+  if (iframeDoc.body) {
+    iframeDoc.body.setAttribute('contenteditable', 'true');
+    iframeDoc.body.style.outline = 'none';
+
+    iframeDoc.body.addEventListener('input', function() {
+      if (window.syncMonaco) {
+        window.isSyncingFromIframe = true;
+        
+        let newHtml = iframeDoc.body.innerHTML;
+        
+        // Remove estilos injetados para não sujar o editor
+        const templateStyles = document.getElementById('templateStyles');
+        if (templateStyles) {
+          const cssString = `<style>${templateStyles.innerText}</style>`;
+          newHtml = newHtml.replace(cssString, '');
+        }
+
+        let originalCode = document.getElementById('htmlInput').value;
+        let finalCodeToSync = newHtml;
+
+        // Se o código original tinha <html>, atualiza apenas o conteúdo do <body>
+        if (originalCode.includes('<html') || originalCode.includes('<HTML')) {
+          finalCodeToSync = originalCode.replace(/(<body[^>]*>)([\s\S]*?)(<\/body>)/i, `$1\n${newHtml}\n$3`);
+        }
+
+        document.getElementById('htmlInput').value = finalCodeToSync;
+        window.syncMonaco(finalCodeToSync);
+        
+        clearTimeout(window.syncTimeout);
+        window.syncTimeout = setTimeout(() => {
+          window.isSyncingFromIframe = false;
+        }, 100);
+      }
+    });
+  }
 }
 
 function loadSampleToEditor() {

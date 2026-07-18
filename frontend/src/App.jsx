@@ -11,6 +11,7 @@ function App() {
   const [activeFormat, setActiveFormat] = useState('pdf');
   const [activeTheme, setActiveTheme] = useState('classic');
   const editorRef = useRef(null);
+  const isSyncingRef = useRef(false);
 
   useEffect(() => {
     // Aplica o modo escuro no início
@@ -50,11 +51,14 @@ function App() {
 
     // Expõe função para o app.js sincronizar de volta
     window.syncMonaco = (newCode) => {
+      isSyncingRef.current = true;
       setCode(newCode);
+      setTimeout(() => { isSyncingRef.current = false; }, 50);
     };
   }, []);
 
   const handleEditorChange = (value) => {
+    if (isSyncingRef.current) return;
     setCode(value);
     const htmlInput = document.getElementById('htmlInput');
     if (htmlInput) {
@@ -66,6 +70,21 @@ function App() {
     
     if (window.updatePreview) window.updatePreview();
     if (window.triggerAutosave) window.triggerAutosave();
+  };
+
+  const execIframeCommand = (command, value = null) => {
+    const iframe = document.getElementById('previewFrame');
+    if (iframe && iframe.contentWindow) {
+      iframe.contentWindow.document.execCommand(command, false, value);
+      iframe.contentWindow.document.body.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  };
+
+  const triggerImageUpload = () => {
+    const url = prompt("Cole a URL da imagem (ex: https://site.com/foto.jpg ou Base64):");
+    if (url) {
+      execIframeCommand('insertImage', url);
+    }
   };
 
   const selectFormat = (format) => {
@@ -217,8 +236,15 @@ function App() {
 
             <div className="preview-container">
               <div className="preview-header">
-                <span>Visualização de Impressão (A4)</span>
-                <span style={{ color: 'var(--primary-light)' }}>PDF Live View</span>
+                <span>Visualização (Edição Livre A4)</span>
+                <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                  <button onClick={() => execIframeCommand('bold')} style={{ padding: '2px 8px', fontWeight: 'bold', cursor: 'pointer', borderRadius: '4px', border: '1px solid var(--border-color)', background: 'var(--bg-card)' }} title="Negrito">N</button>
+                  <button onClick={() => execIframeCommand('italic')} style={{ padding: '2px 8px', fontStyle: 'italic', cursor: 'pointer', borderRadius: '4px', border: '1px solid var(--border-color)', background: 'var(--bg-card)' }} title="Itálico">I</button>
+                  <button onClick={() => execIframeCommand('underline')} style={{ padding: '2px 8px', textDecoration: 'underline', cursor: 'pointer', borderRadius: '4px', border: '1px solid var(--border-color)', background: 'var(--bg-card)' }} title="Sublinhado">S</button>
+                  <input type="color" onChange={(e) => execIframeCommand('foreColor', e.target.value)} title="Cor do Texto" style={{ cursor: 'pointer', width: '24px', height: '24px', padding: 0, border: 'none' }} />
+                  <input type="color" defaultValue="#ffff00" onChange={(e) => execIframeCommand('hiliteColor', e.target.value)} title="Cor de Fundo" style={{ cursor: 'pointer', width: '24px', height: '24px', padding: 0, border: 'none' }} />
+                  <button onClick={triggerImageUpload} style={{ padding: '2px 8px', cursor: 'pointer', borderRadius: '4px', border: '1px solid var(--border-color)', background: 'var(--bg-card)' }} title="Inserir Imagem">🖼️</button>
+                </div>
               </div>
               <iframe id="previewFrame" className="preview-iframe" sandbox="allow-same-origin"></iframe>
             </div>
