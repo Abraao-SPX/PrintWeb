@@ -36,6 +36,10 @@ public class User {
     private LocalDateTime resetExpires;
 
     @JsonIgnore
+    @Column(name = "reset_attempts")
+    private int resetAttempts = 0;
+
+    @JsonIgnore
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<PdfHistory> pdfs = new ArrayList<>();
 
@@ -104,6 +108,14 @@ public class User {
 
     public void setResetExpires(LocalDateTime resetExpires) {
         this.resetExpires = resetExpires;
+    }
+
+    public int getResetAttempts() {
+        return resetAttempts;
+    }
+
+    public void setResetAttempts(int resetAttempts) {
+        this.resetAttempts = resetAttempts;
     }
 
     public List<PdfHistory> getPdfs() {

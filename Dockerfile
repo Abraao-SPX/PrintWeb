@@ -1,36 +1,40 @@
+# Estágio 1: Build do Frontend (Vite)
+FROM node:20-alpine AS frontend-build
+WORKDIR /app/frontend
+# Copia o package.json e instala as dependências
+COPY frontend/package*.json ./
+RUN npm install
+# Copia o restante do código do frontend e faz o build
+COPY frontend/ ./
+RUN npm run build
 
-FROM eclipse-temurin:21-jdk AS build
+# Estágio 2: Build do Backend (Spring Boot)
+FROM eclipse-temurin:21-jdk AS backend-build
 WORKDIR /app
-
-# Copy maven executable to the image
 COPY mvnw .
 COPY .mvn .mvn
-
-# Copy the pom.xml file
 COPY pom.xml .
-
-# Build all the dependencies in preparation to go offline. 
-# This is a separate step so the dependencies will be cached unless 
-# the pom.xml file has changed.
-# Ensure mvnw has execution permission
 RUN chmod +x mvnw
+# Baixa as dependências do maven
 RUN ./mvnw dependency:go-offline -B
 
-# Copy the project source
+# Copia o código fonte do backend
 COPY src src
+# Copia os arquivos gerados pelo Vite (Estágio 1) para a pasta static do Spring Boot
+COPY --from=frontend-build /app/frontend/dist src/main/resources/static/
 
-# Package the application
+# Empacota a aplicação Java ignorando os testes
 RUN ./mvnw clean package -DskipTests
 
-# Stage 2: Run the application
+# Estágio 3: Imagem Final de Execução
 FROM eclipse-temurin:21-jre
 WORKDIR /app
 
-# Copy the jar from the build stage
-COPY --from=build /app/target/*.jar app.jar
+# Copia o JAR final gerado no estágio do backend
+COPY --from=backend-build /app/target/*.jar app.jar
 
-# Expose port 8080
+# Expõe a porta 3000
 EXPOSE 3000
 
-# Run the application
+# Executa a aplicação
 ENTRYPOINT ["java", "-jar", "app.jar"]

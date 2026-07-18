@@ -1,0 +1,350 @@
+/* ========================================================
+   Tema: Ocean Glass (Claro, Tecnológico e Flutuante)
+   ======================================================== */
+
+:root {
+  /* Cores Globais Ocean Glass */
+  --bg-color: #F8FAFC;
+  --bg-panel: rgba(255, 255, 255, 0.7);
+  --bg-input: #FFFFFF;
+  
+  --text-main: #0F172A;
+  --text-muted: #64748B;
+  
+  --primary: #0F172A;
+  --primary-light: #06B6D4;
+  --primary-hover: #1E293B;
+  
+  --success: #10B981;
+  --danger: #EF4444;
+  --warning: #F59E0B;
+  
+  --border-color: rgba(226, 232, 240, 0.8);
+  
+  /* Sombras e Efeitos Premium */
+  --shadow-float: 0 25px 50px -12px rgba(15, 23, 42, 0.1);
+  --shadow-sm: 0 4px 6px -1px rgba(15, 23, 42, 0.05);
+  --glass-blur: blur(12px);
+  --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  --radius-lg: 16px;
+  --radius-md: 10px;
+}
+
+/* 1. Base e Fundo */
+body {
+  background-color: var(--bg-color);
+  color: var(--text-main);
+  font-family: 'Inter', sans-serif;
+  margin: 0;
+  min-height: 100vh;
+  /* Gradiente moderno e super sutil */
+  background-image: 
+    radial-gradient(circle at top right, #E0F2FE 0%, transparent 40%),
+    radial-gradient(circle at bottom left, #CFFAFE 0%, transparent 50%);
+  background-attachment: fixed;
+}
+
+h1, h2, h3, h4, h5, h6, .brand-title {
+  font-family: 'Outfit', sans-serif !important;
+  color: var(--primary);
+  font-weight: 700;
+}
+
+/* 2. Efeito Glassmorphism nos Cards Principais */
+.auth-card, .editor-layout, .app-container header, .history-panel, .modal {
+  background: var(--bg-panel) !important;
+  backdrop-filter: var(--glass-blur) !important;
+  -webkit-backdrop-filter: var(--glass-blur) !important;
+  border: 1px solid var(--border-color) !important;
+  box-shadow: var(--shadow-float) !important;
+  border-radius: var(--radius-lg);
+}
+
+.auth-card {
+  padding: 40px !important;
+  max-width: 420px !important;
+}
+
+.auth-overlay {
+  background: rgba(15, 23, 42, 0.3) !important;
+  backdrop-filter: blur(8px) !important;
+}
+
+/* 3. Estilização de Botões Premium */
+.btn {
+  font-family: 'Inter', sans-serif;
+  font-weight: 600;
+  border-radius: var(--radius-md) !important;
+  padding: 10px 20px !important;
+  transition: var(--transition-smooth) !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: none;
+  cursor: pointer;
+  letter-spacing: 0.3px;
+}
+
+/* Botão Primário (Ocean) */
+.btn-primary {
+  background: var(--primary) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.25) !important;
+}
+.btn-primary:hover {
+  background: var(--primary-hover) !important;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.35) !important;
+}
+
+/* Botão Secundário (Ghost/Light) */
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.8) !important;
+  color: var(--text-main) !important;
+  border: 1px solid var(--border-color) !important;
+}
+.btn-secondary:hover {
+  background: #F1F5F9 !important;
+  border-color: #CBD5E1 !important;
+  transform: translateY(-2px);
+}
+
+/* Botão Success e Ciano */
+.btn-success {
+  background: linear-gradient(135deg, var(--primary-light), #0284C7) !important;
+  color: #FFF !important;
+  box-shadow: 0 4px 14px rgba(6, 182, 212, 0.3) !important;
+}
+.btn-success:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(6, 182, 212, 0.45) !important;
+}
+
+/* 4. Inputs com visual elegante */
+.input-wrapper input, .form-control, .editor-textarea, select {
+  background: var(--bg-input) !important;
+  border: 1px solid #CBD5E1 !important;
+  color: var(--text-main) !important;
+  border-radius: var(--radius-md) !important;
+  padding: 12px 16px 12px 40px !important;
+  transition: var(--transition-smooth) !important;
+  font-family: 'Inter', sans-serif;
+}
+.input-wrapper input:focus, .editor-textarea:focus, select:focus {
+  border-color: var(--primary-light) !important;
+  box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.15) !important;
+  outline: none;
+}
+.input-icon {
+  color: var(--text-muted) !important;
+  left: 14px !important;
+}
+
+/* 5. Estilos Específicos para a Home */
+.app-container header {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  margin-bottom: 30px;
+  padding: 15px 40px !important;
+}
+
+.nav-actions {
+  display: flex !important;
+  gap: 15px !important;
+  align-items: center !important;
+}
+.hero h2 {
+  font-size: 2.5rem;
+  background: linear-gradient(to right, var(--primary), var(--primary-light));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 10px;
+}
+.hero p {
+  color: var(--text-muted);
+  font-size: 1.1rem;
+}
+
+/* Área do Editor (Flutuante e limpa) */
+.editor-layout {
+  display: flex;
+  gap: 20px;
+  min-height: 75vh !important; /* Deixa o bloco gigante ocupando 75% da altura da tela */
+}
+
+.editor-panel, .preview-container {
+  background: rgba(255, 255, 255, 0.9) !important;
+  border: 1px solid var(--border-color) !important;
+  box-shadow: var(--shadow-sm) !important;
+  border-radius: var(--radius-lg) !important;
+  overflow: hidden;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.editor-textarea, .preview-iframe {
+  flex: 1;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 100% !important;
+  box-sizing: border-box;
+  padding: 20px !important;
+}
+
+.preview-iframe {
+  padding: 0 !important;
+}
+.preview-header {
+  background: #F8FAFC !important;
+  border-bottom: 1px solid var(--border-color) !important;
+  color: var(--text-main) !important;
+  font-weight: 600 !important;
+}
+
+/* Tabs de Autenticação */
+.tab-btn {
+  color: var(--text-muted) !important;
+}
+.tab-btn.active {
+  color: var(--primary) !important;
+  font-weight: 700 !important;
+}
+.tab-indicator {
+  background: var(--primary-light) !important;
+  height: 3px !important;
+  border-radius: 3px 3px 0 0 !important;
+}
+
+/* Labels */
+label {
+  color: var(--primary) !important;
+  font-weight: 600 !important;
+  font-size: 0.9rem !important;
+}
+
+/* Scrollbars polidos */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}
+
+/* ========================================================
+   6. Responsividade Absoluta (Mobile & Tablets)
+   ======================================================== */
+@media screen and (max-width: 1024px) {
+  /* O editor e o preview ficam empilhados em telas menores */
+  .editor-layout {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 20px !important;
+  }
+  
+  .editor-panel, .preview-container {
+    width: 100% !important;
+    min-height: 600px;
+    flex: none !important;
+  }
+
+  .editor-textarea, .preview-iframe {
+    min-height: 600px !important;
+    width: 100% !important;
+    box-sizing: border-box;
+    padding: 15px !important;
+  }
+  
+  /* Cabeçalho mais fluido */
+  .app-container header {
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 15px !important;
+    padding: 20px !important;
+  }
+  
+  .nav-actions {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    width: 100% !important;
+  }
+
+  .nav-actions .btn {
+    flex: 1 1 0 !important;
+    width: auto !important;
+    min-width: 0 !important;
+    font-size: 13px !important;
+    padding: 8px !important;
+    margin: 0 !important;
+  }
+
+  /* Botões e Seletor do editor-actions empilhados */
+  .editor-actions {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    gap: 12px !important;
+    padding: 15px !important;
+  }
+  
+  .editor-actions .btn {
+    flex: 1 1 calc(50% - 12px) !important; /* 2 botões por linha */
+    width: auto !important;
+    margin-left: 0 !important; /* Remove margin auto */
+  }
+
+  .theme-selector-container {
+    width: 100% !important;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  
+  .theme-selector-container select {
+    width: 70% !important;
+  }
+
+  .hero {
+    padding: 10px 20px !important;
+  }
+
+  .hero h2 {
+    font-size: 1.8rem;
+    text-align: center;
+  }
+  
+  .hero p {
+    text-align: center;
+    font-size: 1rem;
+  }
+
+  /* Autenticação e Modais */
+  .auth-card, .modal {
+    margin: 20px !important;
+    padding: 25px !important;
+    width: calc(100% - 40px) !important;
+    box-sizing: border-box;
+  }
+
+  .tab-btn {
+    font-size: 14px !important;
+    padding: 10px !important;
+  }
+}
+
+/* Media query 480px removida (botões superiores agora ficam em uma linha só) */
+

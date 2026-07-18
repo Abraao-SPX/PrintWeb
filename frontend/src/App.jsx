@@ -1,0 +1,336 @@
+import { useState, useEffect } from 'react';
+import './index.css';
+
+function App() {
+  const [authTab, setAuthTab] = useState('login');
+
+  useEffect(() => {
+    // 🚀 O pulo do gato!
+    // Como o app.js legado espera que a tela já exista antes de iniciar, 
+    // nós esperamos o React desenhar a tela, e então "fingimos" pro app.js
+    // que a página acabou de carregar! Assim ele amarra todos os botões e checa as sessões sem quebrar.
+    setTimeout(() => {
+      window.document.dispatchEvent(new Event("DOMContentLoaded", {
+        bubbles: true,
+        cancelable: true
+      }));
+      // Renderiza ícones dinâmicos injetados pelo React
+      if (window.lucide && window.lucide.createIcons) {
+        window.lucide.createIcons();
+      }
+      // E chamamos a checagem de sessão manualmente para garantir
+      if (typeof window.checkSession === 'function') {
+        window.checkSession();
+      }
+    }, 100);
+  }, []);
+
+  return (
+    <>
+      {/* TELA PRINCIPAL: FÁBRICA DE PDFs */}
+      <div id="appContainer" className="app-container hidden">
+        {/* Cabeçalho */}
+        <header>
+          <div className="logo">
+            <div className="logo-icon">
+              <i data-lucide="file-text" style={{ width: 20, height: 20 }}></i>
+            </div>
+            <div className="logo-text">
+              <h1>PrintWeb</h1>
+              <p>Editor & Conversor de PDFs</p>
+            </div>
+          </div>
+          <div className="nav-actions">
+            <button className="btn btn-secondary" onClick={() => document.getElementById('historyPanel').classList.toggle('active')} title="Histórico">
+              <i data-lucide="history"></i> <span className="btn-text">Histórico</span>
+            </button>
+            <button className="btn btn-secondary" onClick={() => window.openHowToUseModal && window.openHowToUseModal()} title="Como Usar">
+              <i data-lucide="help-circle"></i> <span className="btn-text">Como Usar</span>
+            </button>
+            <button className="btn btn-secondary" onClick={() => window.openPromptModal && window.openPromptModal()} title="Instruções do Prompt">
+              <i data-lucide="terminal"></i> <span className="btn-text">Instruções do Prompt</span>
+            </button>
+            <button className="btn btn-danger" onClick={() => window.handleLogout && window.handleLogout()} title="Sair">
+              <i data-lucide="log-out"></i> <span className="btn-text">Sair</span>
+            </button>
+          </div>
+        </header>
+
+        {/* Histórico */}
+        <div id="historyPanel" className="history-panel">
+          <div className="history-header">
+            <h3><i data-lucide="history"></i> Histórico</h3>
+            <button className="btn-close-history" onClick={() => document.getElementById('historyPanel').classList.remove('active')} style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '4px', borderRadius: '4px', marginLeft: 'auto' }}>
+              <i data-lucide="x" style={{ width: 18, height: 18 }}></i>
+            </button>
+          </div>
+          <div id="historyList" className="history-list">
+            <p className="history-empty">Carregando histórico...</p>
+          </div>
+        </div>
+
+        <div className="container">
+          <div className="hero">
+            <h2>Editor de Fichas de Estudo</h2>
+            <p>Edite o código HTML das suas fichas de estudo, visualize a formatação de impressão em tempo real e salve o arquivo final em PDF.</p>
+          </div>
+
+          <div className="editor-actions">
+            <button className="btn btn-secondary" onClick={() => window.loadSampleToEditor && window.loadSampleToEditor()}>
+              <i data-lucide="file-code"></i> Carregar Exemplo
+            </button>
+            <button className="btn btn-secondary" onClick={() => window.clearEditor && window.clearEditor()}>
+              <i data-lucide="trash-2"></i> Limpar
+            </button>
+            
+            <div className="theme-selector-container">
+              <label htmlFor="formatSelect">
+                <i data-lucide="layout"></i> Formato:
+              </label>
+              <select id="formatSelect" onChange={(e) => window.changeDocumentFormat && window.changeDocumentFormat(e.target.value)}>
+                <option value="pdf">Ficha (PDF)</option>
+                <option value="mindmap">Mapa Mental</option>
+              </select>
+            </div>
+            
+            <div className="theme-selector-container">
+              <label htmlFor="themeSelect">
+                <i data-lucide="palette"></i> Design:
+              </label>
+              <select id="themeSelect" onChange={(e) => window.changePDFTheme && window.changePDFTheme(e.target.value)}>
+                {/* Opções populadas via JS */}
+              </select>
+            </div>
+            
+            <button className="btn btn-primary" onClick={() => window.downloadPDFDirectly && window.downloadPDFDirectly()} style={{ marginLeft: 'auto' }}>
+              <i data-lucide="download"></i> Baixar PDF
+            </button>
+            <button className="btn btn-success" onClick={() => window.generateDirectPDF && window.generateDirectPDF()}>
+              <i data-lucide="printer"></i> Imprimir / Salvar
+            </button>
+          </div>
+
+          <div className="editor-layout">
+            <div className="editor-panel">
+              <textarea 
+                id="htmlInput" 
+                className="editor-textarea" 
+                placeholder="Insira ou edite o código HTML da sua ficha de estudos aqui..." 
+                onInput={() => {
+                  if (window.updatePreview) window.updatePreview();
+                  if (window.triggerAutosave) window.triggerAutosave();
+                }}
+              ></textarea>
+            </div>
+
+            <div className="preview-container">
+              <div className="preview-header">
+                <span>Visualização de Impressão (A4)</span>
+                <span style={{ color: 'var(--primary-light)' }}>PDF Live View</span>
+              </div>
+              <iframe id="previewFrame" className="preview-iframe" sandbox="allow-same-origin"></iframe>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* OVERLAY DE AUTHENTICAÇÃO */}
+      <div id="authOverlay" className="auth-overlay">
+        <div className="auth-card fade-in">
+          <div className="auth-header">
+            <div className="brand-logo">
+              <i data-lucide="shield-check" className="icon-brand"></i>
+            </div>
+            <h1 className="brand-title">PrintWeb</h1>
+            <p className="brand-subtitle">Identifique-se para acessar o editor de fichas</p>
+          </div>
+
+          <div className="tab-control">
+            <button id="tabLogin" type="button" className={`tab-btn ${authTab === 'login' ? 'active' : ''}`} onClick={() => { setAuthTab('login'); if(window.switchTab) window.switchTab('login'); }} style={{ position: 'relative', zIndex: 2 }}>Entrar</button>
+            <button id="tabRegister" type="button" className={`tab-btn ${authTab === 'register' ? 'active' : ''}`} onClick={() => { setAuthTab('register'); if(window.switchTab) window.switchTab('register'); }} style={{ position: 'relative', zIndex: 2 }}>Criar Conta</button>
+            <div className="tab-indicator" style={{ pointerEvents: 'none' }}></div>
+          </div>
+
+          <div className="form-viewport">
+            <form id="loginForm" className={`auth-form ${authTab === 'login' ? 'active' : ''}`} onSubmit={(e) => window.handleLogin && window.handleLogin(e)}>
+              <div className="input-group">
+                <label htmlFor="loginEmail">E-mail</label>
+                <div className="input-wrapper">
+                  <i data-lucide="mail" className="input-icon"></i>
+                  <input type="email" id="loginEmail" placeholder="Digite seu e-mail" required autoComplete="email" />
+                </div>
+              </div>
+
+              <div className="input-group" style={{ marginBottom: 5 }}>
+                <label htmlFor="loginPassword">Senha</label>
+                <div className="input-wrapper">
+                  <i data-lucide="lock" className="input-icon"></i>
+                  <input type="password" id="loginPassword" placeholder="Digite sua senha" required autoComplete="current-password" />
+                  <button type="button" className="btn-toggle-password" onClick={() => window.togglePasswordVisibility && window.togglePasswordVisibility('loginPassword')}>
+                    <i data-lucide="eye" className="eye-icon"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div style={{ textAlign: 'right', marginTop: -5, marginBottom: 15 }}>
+                <a href="#" onClick={(e) => { e.preventDefault(); setAuthTab('forgot'); if(window.switchTab) window.switchTab('forgot'); }} style={{ fontSize: 11.5, color: 'var(--text-muted)', borderBottom: 'none' }}>Esqueci minha senha</a>
+              </div>
+
+              <button type="submit" id="btnLoginSubmit" className="btn btn-primary" style={{ marginTop: 10, width: '100%' }}>
+                <span>Acessar Painel</span>
+                <i data-lucide="arrow-right"></i>
+              </button>
+            </form>
+
+            <form id="registerForm" className={`auth-form ${authTab === 'register' ? 'active' : ''}`} onSubmit={(e) => window.handleRegister && window.handleRegister(e)}>
+              <div className="input-group">
+                <label htmlFor="registerUsername">Nome de Usuário</label>
+                <div className="input-wrapper">
+                  <i data-lucide="user" className="input-icon"></i>
+                  <input type="text" id="registerUsername" placeholder="Escolha um nome de usuário" required autoComplete="username" />
+                </div>
+              </div>
+
+              <div className="input-group">
+                <label htmlFor="registerEmail">E-mail</label>
+                <div className="input-wrapper">
+                  <i data-lucide="mail" className="input-icon"></i>
+                  <input type="email" id="registerEmail" placeholder="Digite seu e-mail" required autoComplete="email" />
+                </div>
+              </div>
+
+              <div className="input-group">
+                <label htmlFor="registerPassword">Senha</label>
+                <div className="input-wrapper">
+                  <i data-lucide="lock" className="input-icon"></i>
+                  <input type="password" id="registerPassword" placeholder="Mínimo de 8 caracteres" required autoComplete="new-password" />
+                  <button type="button" className="btn-toggle-password" onClick={() => window.togglePasswordVisibility && window.togglePasswordVisibility('registerPassword')}>
+                    <i data-lucide="eye" className="eye-icon"></i>
+                  </button>
+                </div>
+                <div className="password-strength">
+                  <div className="strength-bar"><div className="strength-fill" id="strengthFill"></div></div>
+                  <span id="strengthText">Segurança da senha</span>
+                </div>
+              </div>
+
+              <button type="submit" id="btnRegisterSubmit" className="btn btn-success" style={{ marginTop: 10, width: '100%' }}>
+                <span>Criar Conta</span>
+                <i data-lucide="user-plus"></i>
+              </button>
+            </form>
+            <form id="forgotForm" className={`auth-form ${authTab === 'forgot' ? 'active' : ''}`} onSubmit={(e) => window.handleForgotPasswordSubmit && window.handleForgotPasswordSubmit(e)}>
+              <div id="forgotStep1" style={{ display: 'flex', flexDirection: 'column', gap: 16, width: '100%' }}>
+                <div className="input-group">
+                  <label htmlFor="forgotEmail">E-mail Cadastrado</label>
+                  <div className="input-wrapper">
+                    <i data-lucide="mail" className="input-icon"></i>
+                    <input type="email" id="forgotEmail" placeholder="Digite seu e-mail cadastrado" required autoComplete="email" />
+                  </div>
+                </div>
+                <button type="button" id="btnRequestCode" className="btn btn-primary" onClick={(e) => window.handleRequestCode && window.handleRequestCode(e)} style={{ width: '100%', marginTop: 5 }}>
+                  <span>Enviar Código de Verificação</span>
+                  <i data-lucide="send"></i>
+                </button>
+              </div>
+
+              <div id="forgotStep2" style={{ display: 'none', flexDirection: 'column', gap: 16, width: '100%' }}>
+                <div className="info" style={{ margin: '0 0 10px 0', padding: 10, borderRadius: 6, fontSize: 11.5, borderLeftWidth: 3, background: 'rgba(99, 102, 241, 0.1)', borderLeftColor: 'var(--primary-light)', color: '#ffffff' }}>
+                  <span className="tag" style={{ padding: '2px 4px', marginRight: 6, background: 'var(--primary-light)', color: '#0b0f19' }}>Info</span>
+                  Enviamos um código de 6 dígitos para seu e-mail.
+                </div>
+
+                <div className="input-group">
+                  <label htmlFor="forgotCode">Código de 6 Dígitos</label>
+                  <div className="input-wrapper">
+                    <i data-lucide="hash" className="input-icon"></i>
+                    <input type="text" id="forgotCode" placeholder="Digite o código recebido" maxLength="6" pattern="[0-9]{6}" autoComplete="one-time-code" />
+                  </div>
+                </div>
+
+                <div className="input-group">
+                  <label htmlFor="forgotNewPassword">Nova Senha</label>
+                  <div className="input-wrapper">
+                    <i data-lucide="lock" className="input-icon"></i>
+                    <input type="password" id="forgotNewPassword" placeholder="Mínimo de 8 caracteres" autoComplete="new-password" />
+                    <button type="button" className="btn-toggle-password" onClick={() => window.togglePasswordVisibility && window.togglePasswordVisibility('forgotNewPassword')}>
+                      <i data-lucide="eye" className="eye-icon"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div className="input-group">
+                  <label htmlFor="forgotConfirmPassword">Confirmar Nova Senha</label>
+                  <div className="input-wrapper">
+                    <i data-lucide="lock" className="input-icon"></i>
+                    <input type="password" id="forgotConfirmPassword" placeholder="Confirme a nova senha" autoComplete="new-password" />
+                    <button type="button" className="btn-toggle-password" onClick={() => window.togglePasswordVisibility && window.togglePasswordVisibility('forgotConfirmPassword')}>
+                      <i data-lucide="eye" className="eye-icon"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <button type="submit" id="btnForgotSubmit" className="btn btn-success" style={{ width: '100%' }}>
+                  <span>Confirmar Redefinição</span>
+                  <i data-lucide="check"></i>
+                </button>
+              </div>
+
+              <button type="button" className="btn btn-secondary" onClick={() => { if(window.resetForgotFormSteps) window.resetForgotFormSteps(); setAuthTab('login'); if(window.switchTab) window.switchTab('login'); }} style={{ marginTop: 10, width: '100%' }}>
+                Voltar para o Login
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      {/* MODAL COMO USAR */}
+      <div id="howToUseModal" className="modal-overlay" onClick={() => window.closeHowToUseModal && window.closeHowToUseModal()}>
+        <div className="modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 500 }}>
+          <h4 className="modal-title" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <i data-lucide="help-circle" style={{ color: 'var(--primary-light)' }}></i>
+            Como Usar o PrintWeb
+          </h4>
+          <div className="modal-body" style={{ color: 'var(--text-main)', lineHeight: 1.6, display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+              <span style={{ background: 'var(--primary-light)', color: '#0b0f19', fontWeight: 'bold', width: 24, height: 24, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, fontSize: 13 }}>1</span>
+              <p style={{ margin: 0, fontSize: 13 }}>Vá no botão <strong>"Instruções do Prompt"</strong> no topo da página e clique em <strong>"Copiar Prompt"</strong> para obter as diretrizes de IA.</p>
+            </div>
+            <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+              <span style={{ background: 'var(--primary-light)', color: '#0b0f19', fontWeight: 'bold', width: 24, height: 24, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, fontSize: 13 }}>2</span>
+              <p style={{ margin: 0, fontSize: 13 }}>Abra o chat da sua Inteligência Artificial favorita na conversa onde está o assunto ou resumo que deseja transformar em PDF.</p>
+            </div>
+            <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+              <span style={{ background: 'var(--primary-light)', color: '#0b0f19', fontWeight: 'bold', width: 24, height: 24, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, fontSize: 13 }}>3</span>
+              <p style={{ margin: 0, fontSize: 13 }}>Cole o prompt copiado e envie. Aguarde a IA concluir a geração do código da sua ficha.</p>
+            </div>
+            <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+              <span style={{ background: 'var(--primary-light)', color: '#0b0f19', fontWeight: 'bold', width: 24, height: 24, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, fontSize: 13 }}>4</span>
+              <p style={{ margin: 0, fontSize: 13 }}>Copie o código gerado pela IA, cole no <strong>campo inicial do editor</strong> e a sua ficha de estudos em PDF será criada automaticamente!</p>
+            </div>
+          </div>
+          <div className="modal-footer" style={{ marginTop: 10, paddingTop: 15, borderTop: '1px solid var(--border-color)' }}>
+            <button className="btn btn-primary" onClick={() => window.closeHowToUseModal && window.closeHowToUseModal()} style={{ width: '100%' }}>Entendi!</button>
+          </div>
+        </div>
+      </div>
+
+      {/* MODAL DO PROMPT MESTRE */}
+      <div id="promptModal" className="modal-overlay" onClick={() => window.closePromptModal && window.closePromptModal()}>
+        <div className="modal" onClick={(e) => e.stopPropagation()}>
+          <h4 className="modal-title">Instruções do Prompt</h4>
+          <div className="modal-body">
+            <p style={{ marginBottom: 12, color: 'var(--text-main)' }}>Copie o prompt estruturado abaixo para gerar novas fichas de estudo diretamente formatadas para o visualizador do sistema:</p>
+            <textarea id="promptTextarea" readOnly className="form-control" style={{ width: '100%', boxSizing: 'border-box', height: 250, fontFamily: 'monospace', fontSize: 11, background: 'var(--bg-input)', color: 'var(--text-muted)', borderColor: 'var(--border-color)', resize: 'none' }}></textarea>
+          </div>
+          <div className="modal-footer">
+            <button className="btn btn-secondary" onClick={() => window.closePromptModal && window.closePromptModal()}>Fechar</button>
+            <button className="btn btn-primary" onClick={() => window.copyPromptText && window.copyPromptText()}>📋 Copiar Prompt</button>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+
+export default App;
