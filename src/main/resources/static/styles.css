@@ -294,7 +294,8 @@ header {
   color: var(--text-dark);
   outline: none;
   cursor: pointer;
-  height: 36px;
+  height: 38px;
+  box-sizing: border-box;
   transition: var(--transition-smooth);
 }
 
