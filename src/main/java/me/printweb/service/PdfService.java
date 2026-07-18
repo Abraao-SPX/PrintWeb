@@ -25,6 +25,8 @@ public class PdfService {
                 .orElseThrow(() -> new RuntimeException("NOT_FOUND: Usuário não encontrado"));
 
         PdfHistory newPdf = new PdfHistory(request.title(), request.htmlContent(), user);
+        newPdf.setTheme(request.theme());
+        newPdf.setFormat(request.format());
         return pdfRepository.save(newPdf);
     }
 
@@ -55,6 +57,12 @@ public class PdfService {
         }
         if (request.htmlContent() != null) {
             pdf.setHtmlContent(request.htmlContent());
+        }
+        if (request.theme() != null) {
+            pdf.setTheme(request.theme());
+        }
+        if (request.format() != null) {
+            pdf.setFormat(request.format());
         }
 
         return pdfRepository.save(pdf);

@@ -58,6 +58,8 @@ public class PdfController {
         response.put("id", pdf.getId());
         response.put("title", pdf.getTitle());
         response.put("htmlContent", pdf.getHtmlContent());
+        response.put("theme", pdf.getTheme());
+        response.put("format", pdf.getFormat());
         return ResponseEntity.ok(response);
     }
 

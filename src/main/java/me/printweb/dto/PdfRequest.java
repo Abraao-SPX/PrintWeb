@@ -7,5 +7,8 @@ public record PdfRequest(
         String title,
 
         @NotBlank(message = "O conteúdo HTML é obrigatório.")
-        String htmlContent
+        String htmlContent,
+        
+        String theme,
+        String format
 ) {}

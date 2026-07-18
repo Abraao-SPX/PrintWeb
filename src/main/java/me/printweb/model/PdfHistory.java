@@ -23,6 +23,12 @@ public class PdfHistory {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
+    @Column(name = "theme", length = 50)
+    private String theme;
+
+    @Column(name = "format", length = 50)
+    private String format;
+
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
 
@@ -81,6 +87,22 @@ public class PdfHistory {
 
     public void setUser(User user) {
         this.user = user;
+    }
+
+    public String getTheme() {
+        return theme;
+    }
+
+    public void setTheme(String theme) {
+        this.theme = theme;
+    }
+
+    public String getFormat() {
+        return format;
+    }
+
+    public void setFormat(String format) {
+        this.format = format;
     }
 
     public LocalDateTime getCreatedAt() {

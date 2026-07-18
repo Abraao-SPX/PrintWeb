@@ -2315,6 +2315,11 @@ function showToast(message, type = 'info') {
 async function savePdfToHistory(title, rawHTML) {
   if (!state.token) return;
   try {
+    const themeSelect = document.getElementById('themeSelect');
+    const formatSelect = document.getElementById('formatSelect');
+    const theme = themeSelect ? themeSelect.value : 'classic';
+    const format = formatSelect ? formatSelect.value : 'A4';
+    
     let response;
     if (state.activePdfId) {
       response = await fetch(`/pdfs/${state.activePdfId}`, {
@@ -2323,7 +2328,7 @@ async function savePdfToHistory(title, rawHTML) {
           'Authorization': `Bearer ${state.token}`,
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify({ title, htmlContent: rawHTML })
+        body: JSON.stringify({ title, htmlContent: rawHTML, theme, format })
       });
     } else {
       response = await fetch('/pdfs', {
@@ -2332,7 +2337,7 @@ async function savePdfToHistory(title, rawHTML) {
           'Authorization': `Bearer ${state.token}`,
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify({ title, htmlContent: rawHTML })
+        body: JSON.stringify({ title, htmlContent: rawHTML, theme, format })
       });
       if (response.ok) {
         const result = await response.json();
@@ -2460,6 +2465,17 @@ async function loadPdfFromHistory(id) {
     const pdf = await response.json();
     state.activePdfId = id;
     document.getElementById('htmlInput').value = pdf.htmlContent;
+    
+    if (pdf.theme) {
+      const themeSelect = document.getElementById('themeSelect');
+      if (themeSelect) themeSelect.value = pdf.theme;
+    }
+    
+    if (pdf.format) {
+      const formatSelect = document.getElementById('formatSelect');
+      if (formatSelect) formatSelect.value = pdf.format;
+    }
+    
     updatePreview();
     showToast('Ficha de estudos carregada no editor!', 'success');
   } catch (err) {
