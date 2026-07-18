@@ -37,7 +37,7 @@ public class User {
 
     @JsonIgnore
     @Column(name = "reset_attempts")
-    private int resetAttempts = 0;
+    private Integer resetAttempts = 0;
 
     @JsonIgnore
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -110,11 +110,11 @@ public class User {
         this.resetExpires = resetExpires;
     }
 
-    public int getResetAttempts() {
-        return resetAttempts;
+    public Integer getResetAttempts() {
+        return resetAttempts == null ? 0 : resetAttempts;
     }
 
-    public void setResetAttempts(int resetAttempts) {
+    public void setResetAttempts(Integer resetAttempts) {
         this.resetAttempts = resetAttempts;
     }
 
