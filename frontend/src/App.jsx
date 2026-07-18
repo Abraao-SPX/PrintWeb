@@ -244,7 +244,7 @@ function App() {
                   <label htmlFor="forgotCode">Código de 6 Dígitos</label>
                   <div className="input-wrapper">
                     <i data-lucide="hash" className="input-icon"></i>
-                    <input type="text" id="forgotCode" placeholder="Digite o código recebido" maxLength="6" pattern="[0-9]{6}" autoComplete="one-time-code" />
+                    <input type="text" id="forgotCode" placeholder="Digite o código recebido" maxLength="6" pattern="[A-Za-z0-9]{6}" autoComplete="one-time-code" />
                   </div>
                 </div>
 
