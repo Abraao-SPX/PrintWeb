@@ -87,6 +87,31 @@ function App() {
     }
   };
 
+  const handleEditorDidMount = (editor, monaco) => {
+    editorRef.current = editor;
+  };
+
+  const insertSnippet = (snippetHtml) => {
+    // Se o iframe estiver focado, insere diretamente nele (WYSIWYG)
+    const iframe = document.getElementById('previewFrame');
+    if (iframe && document.activeElement === iframe) {
+      iframe.contentWindow.document.execCommand('insertHTML', false, snippetHtml);
+      iframe.contentWindow.document.body.dispatchEvent(new Event('input', { bubbles: true }));
+      return;
+    }
+
+    // Caso contrário, insere no Monaco Editor
+    const editor = editorRef.current;
+    if (editor) {
+      const selection = editor.getSelection();
+      const op = { identifier: { major: 1, minor: 1 }, range: selection, text: snippetHtml, forceMoveMarkers: true };
+      editor.executeEdits("snippets", [op]);
+      editor.focus();
+    } else {
+      setCode(prev => prev + '\n' + snippetHtml);
+    }
+  };
+
   const selectFormat = (format) => {
     setActiveFormat(format);
     const formatSelect = document.getElementById('formatSelect');
@@ -209,7 +234,7 @@ function App() {
           </div>
 
           <div className="editor-layout">
-            <div className="editor-panel" style={{ padding: 0, overflow: 'hidden' }}>
+            <div className="editor-panel" style={{ padding: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
               {/* O textarea legado oculto para o app.js ler e gravar */}
               <textarea 
                 id="htmlInput" 
@@ -218,13 +243,25 @@ function App() {
                 readOnly
               ></textarea>
               
+              {/* Snippets Toolbar */}
+              <div style={{ display: 'flex', gap: '8px', padding: '8px', backgroundColor: 'var(--bg-card)', borderBottom: '1px solid var(--border-color)', flexWrap: 'wrap' }}>
+                <span style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', marginRight: '5px', fontWeight: 'bold' }}>➕ Blocos Prontos:</span>
+                <button onMouseDown={(e) => e.preventDefault()} onClick={() => insertSnippet('<div class="info">\n  <span class="tag">Dica</span> Digite sua dica aqui...\n</div>\n')} className="btn btn-secondary" style={{ padding: '4px 8px', fontSize: '12px' }}>💡 Dica</button>
+                <button onMouseDown={(e) => e.preventDefault()} onClick={() => insertSnippet('<div class="warn">\n  <span class="tag">Aviso</span> Digite seu aviso aqui...\n</div>\n')} className="btn btn-secondary" style={{ padding: '4px 8px', fontSize: '12px' }}>⚠️ Aviso</button>
+                <button onMouseDown={(e) => e.preventDefault()} onClick={() => insertSnippet('<table class="lines">\n  <thead>\n    <tr><th>Coluna 1</th><th>Coluna 2</th><th>Coluna 3</th></tr>\n  </thead>\n  <tbody>\n    <tr><td>Dado 1</td><td>Dado 2</td><td>Dado 3</td></tr>\n  </tbody>\n</table>\n')} className="btn btn-secondary" style={{ padding: '4px 8px', fontSize: '12px' }}>📊 Tabela</button>
+                <button onMouseDown={(e) => e.preventDefault()} onClick={() => insertSnippet('<hr style="border: 0; border-top: 2px dashed #ccc; margin: 20px 0;" />\n')} className="btn btn-secondary" style={{ padding: '4px 8px', fontSize: '12px' }}>✂️ Linha</button>
+                <button onMouseDown={(e) => e.preventDefault()} onClick={() => insertSnippet('<table style="width: 100%; border-spacing: 15px; border-collapse: separate;">\n  <tr>\n    <td style="width: 50%; padding: 20px; background-color: #f8fafc; border-radius: 10px; border: 2px solid #e2e8f0; vertical-align: top;">\n      <h3 style="margin-top: 0; color: #0f172a; border-bottom: 2px solid #cbd5e1; padding-bottom: 5px;">Lado Esquerdo</h3>\n      <p>Escreva o conteúdo do lado esquerdo aqui...</p>\n    </td>\n    <td style="width: 50%; padding: 20px; background-color: #f8fafc; border-radius: 10px; border: 2px solid #e2e8f0; vertical-align: top;">\n      <h3 style="margin-top: 0; color: #0f172a; border-bottom: 2px solid #cbd5e1; padding-bottom: 5px;">Lado Direito</h3>\n      <p>Escreva o conteúdo do lado direito aqui...</p>\n    </td>\n  </tr>\n</table>\n')} className="btn btn-secondary" style={{ padding: '4px 8px', fontSize: '12px' }}>📑 Colunas</button>
+              </div>
+
               {/* Monaco Editor */}
-              <Editor
+              <div style={{ flex: 1 }}>
+                <Editor
                 height="100%"
                 defaultLanguage="html"
                 theme={isDarkMode ? "vs-dark" : "light"}
                 value={code}
                 onChange={handleEditorChange}
+                onMount={handleEditorDidMount}
                 options={{
                   minimap: { enabled: false },
                   fontSize: 14,
@@ -232,18 +269,19 @@ function App() {
                   padding: { top: 16 }
                 }}
               />
+              </div>
             </div>
 
             <div className="preview-container">
               <div className="preview-header">
                 <span>Visualização (Edição Livre A4)</span>
                 <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                  <button onClick={() => execIframeCommand('bold')} style={{ padding: '2px 8px', fontWeight: 'bold', cursor: 'pointer', borderRadius: '4px', border: '1px solid var(--border-color)', background: 'var(--bg-card)' }} title="Negrito">N</button>
-                  <button onClick={() => execIframeCommand('italic')} style={{ padding: '2px 8px', fontStyle: 'italic', cursor: 'pointer', borderRadius: '4px', border: '1px solid var(--border-color)', background: 'var(--bg-card)' }} title="Itálico">I</button>
-                  <button onClick={() => execIframeCommand('underline')} style={{ padding: '2px 8px', textDecoration: 'underline', cursor: 'pointer', borderRadius: '4px', border: '1px solid var(--border-color)', background: 'var(--bg-card)' }} title="Sublinhado">S</button>
-                  <input type="color" onChange={(e) => execIframeCommand('foreColor', e.target.value)} title="Cor do Texto" style={{ cursor: 'pointer', width: '24px', height: '24px', padding: 0, border: 'none' }} />
-                  <input type="color" defaultValue="#ffff00" onChange={(e) => execIframeCommand('hiliteColor', e.target.value)} title="Cor de Fundo" style={{ cursor: 'pointer', width: '24px', height: '24px', padding: 0, border: 'none' }} />
-                  <button onClick={triggerImageUpload} style={{ padding: '2px 8px', cursor: 'pointer', borderRadius: '4px', border: '1px solid var(--border-color)', background: 'var(--bg-card)' }} title="Inserir Imagem">🖼️</button>
+                  <button onMouseDown={(e) => e.preventDefault()} onClick={() => execIframeCommand('bold')} style={{ padding: '2px 8px', fontWeight: 'bold', cursor: 'pointer', borderRadius: '4px', border: '1px solid var(--border-color)', background: 'var(--bg-card)' }} title="Negrito">N</button>
+                  <button onMouseDown={(e) => e.preventDefault()} onClick={() => execIframeCommand('italic')} style={{ padding: '2px 8px', fontStyle: 'italic', cursor: 'pointer', borderRadius: '4px', border: '1px solid var(--border-color)', background: 'var(--bg-card)' }} title="Itálico">I</button>
+                  <button onMouseDown={(e) => e.preventDefault()} onClick={() => execIframeCommand('underline')} style={{ padding: '2px 8px', textDecoration: 'underline', cursor: 'pointer', borderRadius: '4px', border: '1px solid var(--border-color)', background: 'var(--bg-card)' }} title="Sublinhado">S</button>
+                  <input type="color" onMouseDown={(e) => e.preventDefault()} onChange={(e) => execIframeCommand('foreColor', e.target.value)} title="Cor do Texto" style={{ cursor: 'pointer', width: '24px', height: '24px', padding: 0, border: 'none' }} />
+                  <input type="color" onMouseDown={(e) => e.preventDefault()} defaultValue="#ffff00" onChange={(e) => execIframeCommand('hiliteColor', e.target.value)} title="Cor de Fundo" style={{ cursor: 'pointer', width: '24px', height: '24px', padding: 0, border: 'none' }} />
+                  <button onMouseDown={(e) => e.preventDefault()} onClick={triggerImageUpload} style={{ padding: '2px 8px', cursor: 'pointer', borderRadius: '4px', border: '1px solid var(--border-color)', background: 'var(--bg-card)' }} title="Inserir Imagem">🖼️</button>
                 </div>
               </div>
               <iframe id="previewFrame" className="preview-iframe" sandbox="allow-same-origin"></iframe>
