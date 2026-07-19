@@ -215,10 +215,12 @@ export default function App() {
   const [aiNotes, setAiNotes] = useState<string>("");
   const [isGenerating, startGeneratingTransition] = useTransition();
 
-  // Auth UI Modal States
   const [authModalOpen, setAuthModalOpen] = useState<boolean>(!localStorage.getItem("printweb_token"));
   const [authMode, setAuthMode] = useState<"login" | "register" | "forgot" | "reset">("login");
   const [externalAIGuideOpen, setExternalAIGuideOpen] = useState<boolean>(false);
+  
+  // Nielsen's Heuristics: Help and Documentation (Heuristic 10)
+  const [helpModalOpen, setHelpModalOpen] = useState<boolean>(false);
   const [authEmail, setAuthEmail] = useState<string>("");
   const [authPassword, setAuthPassword] = useState<string>("");
   const [authUsername, setAuthUsername] = useState<string>("");
