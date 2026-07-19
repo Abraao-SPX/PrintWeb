@@ -1,32 +1,76 @@
 package me.printweb.controller;
 
 import me.printweb.dto.GenerateRequest;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.client.RestTemplate;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import java.util.List;
 import java.util.Map;
 
 @RestController
 @RequestMapping("/api")
 public class GenerateController {
 
+    @Value("${gemini.api.key}")
+    private String geminiApiKey;
+
+    private final RestTemplate restTemplate = new RestTemplate();
+
     @PostMapping("/generate")
     public ResponseEntity<Map<String, String>> generate(@RequestBody GenerateRequest request) {
-        // Placeholder implementation for Google Gemini AI
-        // This makes the frontend project work without errors before the API key is integrated.
-        
         String notes = request.getNotes() != null ? request.getNotes() : "";
-        String theme = request.getTheme() != null ? request.getTheme() : "default";
+        String theme = request.getTheme() != null ? request.getTheme() : "Padrão";
 
-        String mockHtml = "<div class=\"p-6\">\n" +
-                "  <h1 class=\"text-2xl font-bold mb-4\">Conteúdo Gerado (Exemplo)</h1>\n" +
-                "  <div class=\"info mb-4\">\n" +
-                "    <span class=\"tag\">Aviso</span>\n" +
-                "    Este é um conteúdo de exemplo porque a integração com a API Gemini ainda será feita.\n" +
-                "  </div>\n" +
-                "  <p class=\"mb-2\"><strong>Suas anotações foram:</strong> " + notes + "</p>\n" +
-                "  <p><strong>Tema selecionado:</strong> " + theme + "</p>\n" +
-                "</div>";
+        // Prompt detalhado para gerar o conteúdo em HTML
+        String prompt = "Atue como um gerador inteligente de material didático. " +
+                "Transforme as seguintes anotações em um material de estudo bem formatado usando exclusivamente tags HTML (como <h1>, <h2>, <p>, <ul>, <li>, <strong>, etc.). " +
+                "Você não precisa incluir as tags <html>, <head> ou <body>. Apenas o conteúdo interno. " +
+                "Tema selecionado pelo usuário: " + theme + ". " +
+                "Aqui estão as anotações do usuário: " + notes;
 
-        return ResponseEntity.ok(Map.of("htmlContent", mockHtml));
+        try {
+            if (geminiApiKey == null || geminiApiKey.trim().isEmpty()) {
+                return ResponseEntity.ok(Map.of("htmlContent", "<div class=\"p-6 text-red-500 font-bold\">Erro: A chave da API do Gemini (GEMINI_API_KEY) não foi configurada no backend.</div>"));
+            }
+
+            String url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=" + geminiApiKey;
+
+            Map<String, Object> part = Map.of("text", prompt);
+            Map<String, Object> content = Map.of("parts", List.of(part));
+            Map<String, Object> body = Map.of("contents", List.of(content));
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+
+            HttpEntity<Map<String, Object>> entity = new HttpEntity<>(body, headers);
+            ResponseEntity<String> response = restTemplate.postForEntity(url, entity, String.class);
+
+            ObjectMapper mapper = new ObjectMapper();
+            JsonNode rootNode = mapper.readTree(response.getBody());
+            String generatedText = rootNode.path("candidates").get(0).path("content").path("parts").get(0).path("text").asText();
+
+            // Limpa formatação markdown caso a IA responda com ```html ... ```
+            if (generatedText.startsWith("```html")) {
+                generatedText = generatedText.substring(7);
+            } else if (generatedText.startsWith("```")) {
+                generatedText = generatedText.substring(3);
+            }
+            if (generatedText.endsWith("```")) {
+                generatedText = generatedText.substring(0, generatedText.length() - 3);
+            }
+
+            return ResponseEntity.ok(Map.of("htmlContent", generatedText.trim()));
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(500).body(Map.of("htmlContent", "<div class=\"p-6 text-red-500\">Erro ao processar com IA: " + e.getMessage() + "</div>"));
+        }
     }
 }

@@ -210,7 +210,7 @@ export default function App() {
   const [isGenerating, startGeneratingTransition] = useTransition();
 
   // Auth UI Modal States
-  const [authModalOpen, setAuthModalOpen] = useState<boolean>(false);
+  const [authModalOpen, setAuthModalOpen] = useState<boolean>(!localStorage.getItem("printweb_token"));
   const [authMode, setAuthMode] = useState<"login" | "register" | "forgot" | "reset">("login");
   const [authEmail, setAuthEmail] = useState<string>("");
   const [authPassword, setAuthPassword] = useState<string>("");
@@ -327,6 +327,8 @@ export default function App() {
     if (savedToken) {
       setToken(savedToken);
       fetchProtectedProfile(savedToken);
+    } else {
+      setAuthModalOpen(true);
     }
   }, []);
 
@@ -412,6 +414,7 @@ export default function App() {
     setUsername(null);
     setCurrentPdfId(null);
     showToast("Sessão encerrada.", "info");
+    setAuthModalOpen(true);
   };
 
   // Authenticate (Login, Register, Forgot, Reset) submissions
@@ -859,7 +862,8 @@ export default function App() {
 
   // Download high-fidelity PDF locally via html2pdf.js bundle
   const downloadPdf = () => {
-    if (!html2pdf) {
+    // @ts-ignore
+    if (typeof window.html2pdf === 'undefined' && typeof html2pdf === 'undefined') {
       showToast("Biblioteca PDF ainda não carregada. Aguarde.", "error");
       return;
     }
@@ -950,6 +954,17 @@ export default function App() {
 
         {/* User profile controls / Authentication */}
         <div className="flex items-center gap-4">
+          {/* Copy Prompt Button */}
+          <button
+            onClick={copyPromptToClipboard}
+            className="flex items-center gap-2 px-3 py-1.5 bg-white text-slate-600 border border-slate-200 hover:border-sky-300 hover:text-sky-600 hover:bg-sky-50 active:bg-sky-100 text-xs font-semibold rounded-lg shadow-sm transition-all cursor-pointer"
+            title="Copie o prompt e cole no ChatGPT se a geração interna estiver fora do ar."
+          >
+            <Copy className="w-4 h-4" />
+            <span className="hidden sm:inline">Copiar Prompt (IA Externa)</span>
+            <span className="sm:hidden">Prompt</span>
+          </button>
+
           {isAuthenticated ? (
             <div className="flex items-center gap-2.5 bg-slate-100 pl-3 pr-1 py-1 rounded-full border border-slate-200/60">
               <div className="hidden sm:flex flex-col text-right">
@@ -1342,16 +1357,7 @@ export default function App() {
                         Gerar Ficha de Estudos Estilizada
                       </button>
 
-                      {/* Copy Prompt Button */}
-                      <button
-                        onClick={copyPromptToClipboard}
-                        className="w-full py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 text-[11px] font-bold transition-all bg-white text-slate-600 border border-slate-200 hover:border-sky-300 hover:text-sky-600 hover:bg-sky-50 active:bg-sky-100 shadow-2xs cursor-pointer mt-2"
-                        title="Copie o prompt e cole no ChatGPT se a geração interna estiver fora do ar."
-                      >
-                        <Copy className="w-3.5 h-3.5" />
-                        Copiar Prompt para usar em IA Externa
-                      </button>
-                      
+
                       {/* Loading status box */}
                       {isGenerating && (
                         <motion.div
@@ -1620,27 +1626,13 @@ export default function App() {
             initial={{ opacity: 0, y: 50, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
-            className="fixed bottom-6 right-6 z-50 p-4 rounded-xl shadow-lg border flex items-start gap-3 max-w-sm bg-white/95 backdrop-blur-md"
-            style={{
-              backgroundColor:
-                notification.type === "success"
-                  ? "rgba(16, 185, 129, 0.08)"
-                  : notification.type === "error"
-                  ? "rgba(239, 68, 68, 0.08)"
-                  : "rgba(14, 165, 233, 0.08)",
-              borderColor:
-                notification.type === "success"
-                  ? "rgba(16, 185, 129, 0.25)"
-                  : notification.type === "error"
-                  ? "rgba(239, 68, 68, 0.25)"
-                  : "rgba(14, 165, 233, 0.25)",
-              color:
-                notification.type === "success"
-                  ? "#065f46"
-                  : notification.type === "error"
-                  ? "#991b1b"
-                  : "#0369a1"
-            }}
+            className={`fixed bottom-6 right-6 z-50 p-4 rounded-xl shadow-lg border flex items-start gap-3 max-w-sm backdrop-blur-md ${
+              notification.type === "success"
+                ? "bg-emerald-50/95 border-emerald-200 text-emerald-800"
+                : notification.type === "error"
+                ? "bg-rose-50/95 border-rose-200 text-rose-800"
+                : "bg-sky-50/95 border-sky-200 text-sky-800"
+            }`}
             id="notification-toast"
           >
             {notification.type === "success" && <CheckCircle2 className="w-5 h-5 shrink-0 text-emerald-600" />}
@@ -1668,16 +1660,18 @@ export default function App() {
               id="auth-modal"
             >
               {/* Close Button */}
-              <button
-                onClick={() => {
-                  setAuthModalOpen(false);
-                  setServerOtpHint(null);
-                }}
-                className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 p-1 rounded-lg transition-colors cursor-pointer"
-                id="close-auth-modal-btn"
-              >
-                <XCircle className="w-5 h-5" />
-              </button>
+              {isAuthenticated && (
+                <button
+                  onClick={() => {
+                    setAuthModalOpen(false);
+                    setServerOtpHint(null);
+                  }}
+                  className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 p-1 rounded-lg transition-colors cursor-pointer"
+                  id="close-auth-modal-btn"
+                >
+                  <XCircle className="w-5 h-5" />
+                </button>
+              )}
 
               <div className="text-center mb-6 space-y-2">
                 <h3 className="text-lg font-black text-slate-900 tracking-tight">
