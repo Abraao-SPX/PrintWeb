@@ -55,19 +55,13 @@ public class AuthService {
     }
 
     public Map<String, Object> requestPasswordReset(String email) {
-        // Resposta genérica para prevenir enumeração de usuários
-        Map<String, Object> genericResponse = Map.of(
-            "message", "Se o e-mail estiver cadastrado, um código de redefinição será enviado.",
-            "simulation", false
-        );
-
         if (email == null || email.isBlank()) {
-            return genericResponse;
+            throw new RuntimeException("VALIDATION_ERROR: O e-mail não pode estar vazio.");
         }
 
         Optional<User> userOpt = userRepository.findByEmail(email);
         if (userOpt.isEmpty()) {
-            return genericResponse;
+            throw new RuntimeException("VALIDATION_ERROR: Nenhum usuário encontrado com este e-mail.");
         }
 
         User user = userOpt.get();
@@ -80,7 +74,7 @@ public class AuthService {
         boolean emailSent = emailService.sendResetEmail(email, code);
 
         return Map.of(
-            "message", "Se o e-mail estiver cadastrado, um código de redefinição será enviado.",
+            "message", "Código de redefinição enviado com sucesso para o seu e-mail.",
             "simulation", !emailSent
         );
     }

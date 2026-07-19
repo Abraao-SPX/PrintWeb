@@ -211,7 +211,7 @@ export default function App() {
   const [previewRefreshKey, setPreviewRefreshKey] = useState<number>(0);
 
   // AI Generator Form States
-  const [aiMode, setAiMode] = useState<"generate" | "format" | "flashcard">("generate");
+  const [aiMode, setAiMode] = useState<"generate" | "format" | "flashcard" | "quiz">("generate");
   const [aiNotes, setAiNotes] = useState<string>("");
   const [isGenerating, startGeneratingTransition] = useTransition();
 
@@ -836,6 +836,18 @@ Siga EXATAMENTE esta estrutura HTML para CADA flashcard:
   </div>
   <!-- repita o <div class="flashcard"...> 10 vezes -->
 </div>`;
+    } else if (aiMode === "quiz") {
+      themePrompt = `ATUE COMO UM GERADOR DE QUESTÕES E SIMULADOS.
+O usuário enviou um tema ou anotações. Você deve criar uma lista de questões sobre esse assunto.
+REGRAS OBRIGATÓRIAS:
+1. Numere cada questão sequencialmente (ex: 1., 2., 3.).
+2. NÃO forneça a resposta ou a alternativa correta logo após a questão.
+3. Se forem de múltipla escolha, liste as alternativas (a, b, c, d).
+4. No FINAL do documento, crie uma seção separada chamada "Gabarito" ou "Respostas" e liste todas as respostas juntas de uma só vez (ex: 1-A, 2-C, etc., ou a explicação se for dissertativa).
+5. O resultado DEVE ser apenas o código HTML formatado com as tags do tema (h1, h2, p, ul, li).
+NÃO use \`\`\`html no início ou fim.
+
+${themePrompt}`;
     }
 
     startGeneratingTransition(async () => {
@@ -859,7 +871,7 @@ Siga EXATAMENTE esta estrutura HTML para CADA flashcard:
           setHtmlContent(data.htmlContent);
           setMindmapHtmlContent("");
           
-          let newTitle = aiMode === "flashcard" ? `Flashcards - ${aiNotes.slice(0, 30)}...` : `Ficha - ${aiNotes.slice(0, 30)}...`;
+          let newTitle = aiMode === "flashcard" ? `Flashcards - ${aiNotes.slice(0, 30)}...` : (aiMode === "quiz" ? `Simulado - ${aiNotes.slice(0, 30)}...` : `Ficha - ${aiNotes.slice(0, 30)}...`);
           const match = data.htmlContent.match(/<h1>([^<]+)<\/h1>/i);
           if (match && match[1]) {
             newTitle = match[1].trim();
@@ -1110,19 +1122,30 @@ ${themePrompt}
             if (
               e.target === document.documentElement || 
               e.target === document.body || 
+              e.target.id === 'editor-content' ||
               (e.target.classList && (e.target.classList.contains('mindmap-container') || e.target.classList.contains('mindmap-column')))
             ) {
               const editor = document.getElementById('editor-content');
+              
+              // Se o último elemento for tabela, aviso ou bloco e o usuário clicou no fundo,
+              // injetamos um parágrafo vazio para ele conseguir digitar abaixo!
+              const lastChild = editor.lastElementChild;
+              if (lastChild && ['TABLE', 'DIV', 'BLOCKQUOTE', 'UL', 'OL'].includes(lastChild.tagName)) {
+                  const p = document.createElement('p');
+                  p.innerHTML = '<br>';
+                  editor.appendChild(p);
+                  // Dispara o evento de input para salvar a nova linha
+                  editor.dispatchEvent(new Event('input', {bubbles:true}));
+              }
+
               editor.focus();
               
               const sel = window.getSelection();
-              if (!sel.anchorNode || sel.anchorNode === editor || sel.anchorNode === document.body) {
-                const range = document.createRange();
-                range.selectNodeContents(editor);
-                range.collapse(false);
-                sel.removeAllRanges();
-                sel.addRange(range);
-              }
+              const range = document.createRange();
+              range.selectNodeContents(editor);
+              range.collapse(false);
+              sel.removeAllRanges();
+              sel.addRange(range);
             }
           });
 
@@ -1134,21 +1157,16 @@ ${themePrompt}
             
             // Só executa se for numa área de fundo / em branco
             if (!isText && !isInsideNode) {
-              const div = document.createElement('div');
               const isMindmap = document.querySelector('.mindmap-container') !== null;
               
-              if (isMindmap) {
-                div.className = 'mindmap-node node-blue';
-                div.innerHTML = '<h2>Novo Tópico</h2><p>Escreva aqui...</p>';
-              } else {
-                div.style.border = '2px dashed #cbd5e1';
-                div.style.padding = '12px';
-                div.style.backgroundColor = '#ffffff';
-                div.style.borderRadius = '8px';
-                div.style.boxShadow = '0 4px 6px -1px rgba(0, 0, 0, 0.1)';
-                div.style.minWidth = '200px';
-                div.innerHTML = '<p>Texto livre...</p>';
+              // O usuário solicitou que caixas flutuantes só sejam criadas no Mapa Mental
+              if (!isMindmap) {
+                 return;
               }
+              
+              const div = document.createElement('div');
+              div.className = 'mindmap-node node-blue';
+              div.innerHTML = '<h2>Novo Tópico</h2><p>Escreva aqui...</p>';
               
               div.style.position = 'absolute';
               // Posição exata do clique
@@ -1790,6 +1808,16 @@ ${themePrompt}
                         >
                           Gerar Flashcards
                         </button>
+                        <button
+                          onClick={() => setAiMode("quiz")}
+                          className={`flex-1 py-1.5 px-3 text-[10px] font-bold rounded-md uppercase tracking-wider transition-all cursor-pointer ${
+                            aiMode === "quiz"
+                              ? "bg-white text-sky-600 shadow-sm"
+                              : "text-slate-500 hover:text-slate-700"
+                          }`}
+                        >
+                          Gerar Questões
+                        </button>
                       </div>
 
                       {aiMode === "generate" && (
@@ -1817,7 +1845,7 @@ ${themePrompt}
 
                       <div className="space-y-2">
                         <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                          {aiMode === "generate" ? "Digite o assunto (ex: Revolução Francesa):" : (aiMode === "flashcard" ? "Cole o texto para gerar os flashcards:" : "Cole suas anotações bagunçadas de aula:")}
+                          {aiMode === "generate" ? "Digite o assunto (ex: Revolução Francesa):" : (aiMode === "flashcard" ? "Cole o texto para gerar os flashcards:" : (aiMode === "quiz" ? "Cole o texto ou assunto para o simulado:" : "Cole suas anotações bagunçadas de aula:"))}
                         </label>
                         <div className="relative">
                           <textarea
@@ -1825,7 +1853,7 @@ ${themePrompt}
                             onChange={(e) => setAiNotes(e.target.value)}
                             rows={8}
                             className="w-full bg-white border border-slate-200 rounded-xl p-4 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition-all font-sans leading-relaxed resize-none shadow-2xs"
-                            placeholder={aiMode === "generate" ? "O que vamos criar hoje? Ex: Fazer um resumo de Física sobre Leis de Newton com dicas e fórmulas." : (aiMode === "flashcard" ? "Cole aqui seu texto para a IA ler e gerar 10 flashcards de perguntas e respostas..." : "Cole aqui seu texto cru para a IA ler, destacar palavras-chave, criar subtítulos e organizar perfeitamente no template PDF...")}
+                            placeholder={aiMode === "generate" ? "O que vamos criar hoje? Ex: Fazer um resumo de Física sobre Leis de Newton com dicas e fórmulas." : (aiMode === "flashcard" ? "Cole aqui seu texto para a IA ler e gerar 10 flashcards de perguntas e respostas..." : (aiMode === "quiz" ? "Ex: Faça 10 questões difíceis sobre a Segunda Guerra Mundial." : "Cole aqui seu texto cru para a IA ler, destacar palavras-chave, criar subtítulos e organizar perfeitamente no template PDF..."))}
                             id="ai-notes-textarea"
                           />
                           <div className="absolute bottom-3 right-3 text-[10px] text-slate-400 font-mono">
@@ -1858,7 +1886,7 @@ ${themePrompt}
                           id="generate-ai-btn"
                         >
                           <Sparkles className="w-4 h-4 text-sky-200" />
-                          {aiMode === "generate" ? "Criar Ficha do Zero" : (aiMode === "flashcard" ? "Gerar 10 Flashcards" : "Diagramar meu Texto")}
+                          {aiMode === "generate" ? "Criar Ficha do Zero" : (aiMode === "flashcard" ? "Gerar 10 Flashcards" : (aiMode === "quiz" ? "Gerar Simulado / Questões" : "Diagramar meu Texto"))}
                         </button>
                       )}
 
