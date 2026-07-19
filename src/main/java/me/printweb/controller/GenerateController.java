@@ -55,12 +55,22 @@ public class GenerateController {
         String notes = request.getNotes() != null ? request.getNotes() : "";
         String theme = request.getTheme() != null ? request.getTheme() : "Padrão";
 
-        // Prompt detalhado para gerar o conteúdo em HTML
-        String prompt = "Atue como um gerador inteligente de material didático. " +
-                "Transforme as seguintes anotações em um material de estudo bem formatado usando exclusivamente tags HTML (como <h1>, <h2>, <p>, <ul>, <li>, <strong>, etc.). " +
-                "Você não precisa incluir as tags <html>, <head> ou <body>. Apenas o conteúdo interno. " +
-                "Tema selecionado pelo usuário: " + theme + ". " +
-                "Aqui estão as anotações do usuário: " + notes;
+        String prompt;
+        if (request.getPromptTemplate() != null && !request.getPromptTemplate().trim().isEmpty()) {
+            prompt = request.getPromptTemplate();
+            if (prompt.contains("{theme}")) prompt = prompt.replace("{theme}", theme);
+            if (prompt.contains("{notes}")) {
+                prompt = prompt.replace("{notes}", notes);
+            } else {
+                prompt = prompt + "\n\nTema selecionado: " + theme + "\n\nAqui estão as anotações do usuário: " + notes;
+            }
+        } else {
+            prompt = "Atue como um gerador inteligente de material didático. " +
+                    "Transforme as seguintes anotações em um material de estudo bem formatado usando exclusivamente tags HTML (como <h1>, <h2>, <p>, <ul>, <li>, <strong>, etc.). " +
+                    "Você não precisa incluir as tags <html>, <head> ou <body>. Apenas o conteúdo interno. " +
+                    "Tema selecionado pelo usuário: " + theme + ". " +
+                    "Aqui estão as anotações do usuário: " + notes;
+        }
 
         try {
             if (geminiApiKey == null || geminiApiKey.trim().isEmpty()) {

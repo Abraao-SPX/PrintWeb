@@ -205,19 +205,20 @@ export default function App() {
   const [selectedTheme, setSelectedTheme] = useState<string>("classic");
 
   // UI Tabs & Views
-  const [activeTab, setActiveTab] = useState<"ai" | "editor" | "components" | "profile">("components");
+  const [activeTab, setActiveTab] = useState<"ai" | "editor" | "components" | "profile">("ai");
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(true);
   const [mobileView, setMobileView] = useState<"edit" | "preview">("edit");
   const [previewRefreshKey, setPreviewRefreshKey] = useState<number>(0);
 
   // AI Generator Form States
-  const [aiMode, setAiMode] = useState<"generate" | "format">("generate");
+  const [aiMode, setAiMode] = useState<"generate" | "format" | "flashcard">("generate");
   const [aiNotes, setAiNotes] = useState<string>("");
   const [isGenerating, startGeneratingTransition] = useTransition();
 
   // Auth UI Modal States
   const [authModalOpen, setAuthModalOpen] = useState<boolean>(!localStorage.getItem("printweb_token"));
   const [authMode, setAuthMode] = useState<"login" | "register" | "forgot" | "reset">("login");
+  const [externalAIGuideOpen, setExternalAIGuideOpen] = useState<boolean>(false);
   const [authEmail, setAuthEmail] = useState<string>("");
   const [authPassword, setAuthPassword] = useState<string>("");
   const [authUsername, setAuthUsername] = useState<string>("");
@@ -819,6 +820,22 @@ Seu único objetivo é organizar esse texto usando as estruturas HTML visuais li
 Crie subtítulos pertinentes, converta blocos de texto em listas com bullet points, destaque palavras-chave em negrito, utilize tabelas ou caixas de dicas (quando apropriado), e distribua tudo perfeitamente dentro do layout. Mantenha a fidelidade da matéria original.
 
 ${themePrompt}`;
+    } else if (aiMode === "flashcard") {
+      themePrompt = `ATUE COMO UM CRIADOR DE FLASHCARDS.
+O usuário enviou um texto ou anotações. Você deve ler e interpretar esse texto e criar EXATAMENTE 10 Flashcards (perguntas e respostas interativas) baseados nele.
+MUITO IMPORTANTE: A sua resposta DEVE ser EXCLUSIVAMENTE o código HTML.
+Você NÃO deve colocar Markdown de código (\`\`\`html ou similar). APENAS o HTML, que começa com <div class="flashcard-container">.
+Siga EXATAMENTE esta estrutura HTML para CADA flashcard:
+
+<div class="flashcard-container">
+  <div class="flashcard" onclick="this.classList.toggle('flipped')">
+    <div class="flashcard-inner">
+      <div class="flashcard-front"><div class="flashcard-text">PERGUNTA AQUI?</div></div>
+      <div class="flashcard-back"><div class="flashcard-text">RESPOSTA AQUI</div></div>
+    </div>
+  </div>
+  <!-- repita o <div class="flashcard"...> 10 vezes -->
+</div>`;
     }
 
     startGeneratingTransition(async () => {
@@ -842,7 +859,7 @@ ${themePrompt}`;
           setHtmlContent(data.htmlContent);
           setMindmapHtmlContent("");
           
-          let newTitle = `Ficha - ${aiNotes.slice(0, 30)}...`;
+          let newTitle = aiMode === "flashcard" ? `Flashcards - ${aiNotes.slice(0, 30)}...` : `Ficha - ${aiNotes.slice(0, 30)}...`;
           const match = data.htmlContent.match(/<h1>([^<]+)<\/h1>/i);
           if (match && match[1]) {
             newTitle = match[1].trim();
@@ -866,10 +883,41 @@ ${themePrompt}`;
   };
 
   const copyPromptToClipboard = async () => {
-    const themePrompt = THEME_CONFIGS[selectedTheme]?.prompt || THEME_CONFIGS["classic"].prompt;
+    let themePrompt = THEME_CONFIGS[selectedTheme]?.prompt || THEME_CONFIGS["classic"].prompt;
+    if (aiMode === "flashcard") {
+      themePrompt = `ATUE COMO UM CRIADOR DE FLASHCARDS.
+O usuário enviou um texto ou anotações. Você deve ler e interpretar esse texto e criar EXATAMENTE 10 Flashcards (perguntas e respostas interativas) baseados nele.
+MUITO IMPORTANTE: A sua resposta DEVE ser EXCLUSIVAMENTE o código HTML.
+Você NÃO deve colocar Markdown de código (\`\`\`html ou similar). APENAS o HTML, que começa com <div class="flashcard-container">.
+Siga EXATAMENTE esta estrutura HTML para CADA flashcard:
+
+<div class="flashcard-container">
+  <div class="flashcard" onclick="this.classList.toggle('flipped')">
+    <div class="flashcard-inner">
+      <div class="flashcard-front"><div class="flashcard-text">PERGUNTA AQUI?</div></div>
+      <div class="flashcard-back"><div class="flashcard-text">RESPOSTA AQUI</div></div>
+    </div>
+  </div>
+  <!-- repita o <div class="flashcard"...> 10 vezes -->
+</div>\n\nTexto:\n` + aiNotes;
+    } else if (aiMode === "format") {
+      themePrompt = `ATUE APENAS COMO UM DESIGNER/FORMATADOR. 
+NÃO INVENTE MATÉRIA OU CONTEÚDO EXTRA. O usuário irá colar suas próprias anotações de aula ou textos crus.
+Seu único objetivo é organizar esse texto usando as estruturas HTML visuais listadas abaixo.
+Crie subtítulos pertinentes, converta blocos de texto em listas com bullet points, destaque palavras-chave em negrito, utilize tabelas ou caixas de dicas (quando apropriado), e distribua tudo perfeitamente dentro do layout. Mantenha a fidelidade da matéria original.
+
+${themePrompt}\n\nTexto:\n` + aiNotes;
+    } else {
+        themePrompt = `Atue como um gerador inteligente de material didático. Transforme as seguintes anotações em um material de estudo bem formatado usando exclusivamente tags HTML (como <h1>, <h2>, <p>, <ul>, <li>, <strong>, etc.). Você não precisa incluir as tags <html>, <head> ou <body>. Apenas o conteúdo interno.
+Tema selecionado pelo usuário: ${selectedTheme}.
+
+${themePrompt}
+\n\nAqui estão as anotações do usuário: \n` + aiNotes;
+    }
+
     try {
       await navigator.clipboard.writeText(themePrompt);
-      showToast("Prompt copiado para a área de transferência!", "success");
+      setExternalAIGuideOpen(true);
     } catch (err) {
       showToast("Erro ao copiar o prompt.", "error");
     }
@@ -1262,6 +1310,34 @@ ${themePrompt}`;
               </span>
             </div>
           </div>
+
+          <div className="hidden md:block w-px h-6 bg-slate-200 mx-2"></div>
+          
+          {/* Title display & Save State badge */}
+          <div className="hidden md:flex items-center gap-2.5 max-w-[250px] lg:max-w-[400px]">
+            <span className="text-[10px] font-mono text-slate-400 uppercase">Título:</span>
+            <div className="flex items-center gap-1.5 border-b border-transparent hover:border-slate-200 focus-within:border-sky-500 transition-all pb-0.5">
+              <input
+                type="text"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                className="bg-transparent text-xs font-bold text-slate-800 focus:outline-none px-1 min-w-[150px]"
+                placeholder="Título do Documento..."
+                id="document-title-input"
+              />
+              {isDirty ? (
+                <span className="text-[9px] font-bold px-1.5 py-0.5 bg-amber-50 text-amber-700 border border-amber-200/50 rounded flex items-center gap-1 shrink-0 animate-pulse" title="Alterações não salvas">
+                  <span className="w-1.5 h-1.5 bg-amber-500 rounded-full" />
+                  Alterado
+                </span>
+              ) : (
+                <span className="text-[9px] font-bold px-1.5 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200/50 rounded flex items-center gap-1 shrink-0" title="Todas as alterações foram salvas">
+                  <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full" />
+                  Salvo
+                </span>
+              )}
+            </div>
+          </div>
         </div>
 
         {/* User profile controls / Authentication */}
@@ -1549,32 +1625,6 @@ ${themePrompt}`;
                 Blocos & Design
               </button>
             </div>
-            
-            {/* Title display & Save State badge (Heuristic 1: Visibility of system status) */}
-            <div className="hidden md:flex items-center gap-2.5 max-w-[250px] lg:max-w-[400px]">
-              <span className="text-[10px] font-mono text-slate-400 uppercase">Título:</span>
-              <div className="flex items-center gap-1.5 border-b border-transparent hover:border-slate-200 focus-within:border-sky-500 transition-all pb-0.5">
-                <input
-                  type="text"
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  className="bg-transparent text-xs font-bold text-slate-800 focus:outline-none px-1 min-w-[150px]"
-                  placeholder="Título do Documento..."
-                  id="document-title-input"
-                />
-                {isDirty ? (
-                  <span className="text-[9px] font-bold px-1.5 py-0.5 bg-amber-50 text-amber-700 border border-amber-200/50 rounded flex items-center gap-1 shrink-0 animate-pulse" title="Alterações não salvas">
-                    <span className="w-1.5 h-1.5 bg-amber-500 rounded-full" />
-                    Alterado
-                  </span>
-                ) : (
-                  <span className="text-[9px] font-bold px-1.5 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200/50 rounded flex items-center gap-1 shrink-0" title="Todas as alterações foram salvas">
-                    <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full" />
-                    Salvo
-                  </span>
-                )}
-              </div>
-            </div>
           </div>
 
           {/* Tab Content Panels */}
@@ -1730,6 +1780,16 @@ ${themePrompt}`;
                         >
                           Formatar Resumo
                         </button>
+                        <button
+                          onClick={() => setAiMode("flashcard")}
+                          className={`flex-1 py-1.5 px-3 text-[10px] font-bold rounded-md uppercase tracking-wider transition-all cursor-pointer ${
+                            aiMode === "flashcard"
+                              ? "bg-white text-sky-600 shadow-sm"
+                              : "text-slate-500 hover:text-slate-700"
+                          }`}
+                        >
+                          Gerar Flashcards
+                        </button>
                       </div>
 
                       {aiMode === "generate" && (
@@ -1757,7 +1817,7 @@ ${themePrompt}`;
 
                       <div className="space-y-2">
                         <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                          {aiMode === "generate" ? "Digite o assunto (ex: Revolução Francesa):" : "Cole suas anotações bagunçadas de aula:"}
+                          {aiMode === "generate" ? "Digite o assunto (ex: Revolução Francesa):" : (aiMode === "flashcard" ? "Cole o texto para gerar os flashcards:" : "Cole suas anotações bagunçadas de aula:")}
                         </label>
                         <div className="relative">
                           <textarea
@@ -1765,7 +1825,7 @@ ${themePrompt}`;
                             onChange={(e) => setAiNotes(e.target.value)}
                             rows={8}
                             className="w-full bg-white border border-slate-200 rounded-xl p-4 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition-all font-sans leading-relaxed resize-none shadow-2xs"
-                            placeholder={aiMode === "generate" ? "O que vamos criar hoje? Ex: Fazer um resumo de Física sobre Leis de Newton com dicas e fórmulas." : "Cole aqui seu texto cru para a IA ler, destacar palavras-chave, criar subtítulos e organizar perfeitamente no template PDF..."}
+                            placeholder={aiMode === "generate" ? "O que vamos criar hoje? Ex: Fazer um resumo de Física sobre Leis de Newton com dicas e fórmulas." : (aiMode === "flashcard" ? "Cole aqui seu texto para a IA ler e gerar 10 flashcards de perguntas e respostas..." : "Cole aqui seu texto cru para a IA ler, destacar palavras-chave, criar subtítulos e organizar perfeitamente no template PDF...")}
                             id="ai-notes-textarea"
                           />
                           <div className="absolute bottom-3 right-3 text-[10px] text-slate-400 font-mono">
@@ -1798,7 +1858,7 @@ ${themePrompt}`;
                           id="generate-ai-btn"
                         >
                           <Sparkles className="w-4 h-4 text-sky-200" />
-                          {aiMode === "generate" ? "Criar Ficha do Zero" : "Diagramar meu Texto"}
+                          {aiMode === "generate" ? "Criar Ficha do Zero" : (aiMode === "flashcard" ? "Gerar 10 Flashcards" : "Diagramar meu Texto")}
                         </button>
                       )}
 
@@ -1835,14 +1895,6 @@ ${themePrompt}`;
                       <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
                         Código HTML Estrutural (Sua Ficha / Mapa Mental)
                       </label>
-                      <div className="flex gap-1 overflow-x-auto pb-1" style={{ maxWidth: '60%' }}>
-                        <span className="text-[10px] font-bold text-slate-400 mr-2 flex items-center">Blocos:</span>
-                        <button onMouseDown={(e) => e.preventDefault()} onClick={() => insertSnippet('<div class="info">\n  <span class="tag">Dica</span> Digite sua dica aqui...\n</div>\n')} className="bg-sky-50 text-sky-600 hover:bg-sky-100 px-2 py-1 rounded text-[10px] font-bold transition-colors whitespace-nowrap">💡 Dica</button>
-                        <button onMouseDown={(e) => e.preventDefault()} onClick={() => insertSnippet('<div class="warn">\n  <span class="tag">Aviso</span> Digite seu aviso aqui...\n</div>\n')} className="bg-amber-50 text-amber-600 hover:bg-amber-100 px-2 py-1 rounded text-[10px] font-bold transition-colors whitespace-nowrap">⚠️ Aviso</button>
-                        <button onMouseDown={(e) => e.preventDefault()} onClick={() => insertSnippet('<table class="lines">\n  <thead>\n    <tr><th>Coluna 1</th><th>Coluna 2</th><th>Coluna 3</th></tr>\n  </thead>\n  <tbody>\n    <tr><td>Dado 1</td><td>Dado 2</td><td>Dado 3</td></tr>\n  </tbody>\n</table>\n')} className="bg-emerald-50 text-emerald-600 hover:bg-emerald-100 px-2 py-1 rounded text-[10px] font-bold transition-colors whitespace-nowrap">📊 Tabela</button>
-                        <button onMouseDown={(e) => e.preventDefault()} onClick={() => insertSnippet('<hr style="border: 0; border-top: 2px dashed #ccc; margin: 20px 0;" />\n')} className="bg-slate-100 text-slate-600 hover:bg-slate-200 px-2 py-1 rounded text-[10px] font-bold transition-colors whitespace-nowrap">✂️ Linha</button>
-                        <button onMouseDown={(e) => e.preventDefault()} onClick={() => insertSnippet('<table style="width: 100%; border-spacing: 15px; border-collapse: separate;">\n  <tr>\n    <td style="width: 50%; padding: 20px; background-color: #f8fafc; border-radius: 10px; border: 2px solid #e2e8f0; vertical-align: top;">\n      <h3 style="margin-top: 0; color: #0f172a; border-bottom: 2px solid #cbd5e1; padding-bottom: 5px;">Lado Esquerdo</h3>\n      <p>Escreva o conteúdo do lado esquerdo aqui...</p>\n    </td>\n    <td style="width: 50%; padding: 20px; background-color: #f8fafc; border-radius: 10px; border: 2px solid #e2e8f0; vertical-align: top;">\n      <h3 style="margin-top: 0; color: #0f172a; border-bottom: 2px solid #cbd5e1; padding-bottom: 5px;">Lado Direito</h3>\n      <p>Escreva o conteúdo do lado direito aqui...</p>\n    </td>\n  </tr>\n</table>\n')} className="bg-purple-50 text-purple-600 hover:bg-purple-100 px-2 py-1 rounded text-[10px] font-bold transition-colors whitespace-nowrap">📑 Colunas</button>
-                      </div>
                     </div>
                     <div className="flex-1 w-full bg-white border border-slate-200 rounded-xl overflow-hidden shadow-2xs">
                       <Editor

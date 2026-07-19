@@ -50,8 +50,8 @@ public class SecurityConfig {
             )
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/", "/index.html", "/*.css", "/*.js", "/*.txt", "/*.xml", "/login", "/register", "/css/**", "/js/**", "/images/**", "/assets/**", "/legacy/**", "/vite.svg", "/forgot-password", "/reset-password", "/api/generate").permitAll()
-                .anyRequest().authenticated()
+                .requestMatchers("/protected", "/me", "/request-verification", "/verify-email", "/logout", "/pdfs/**").authenticated()
+                .anyRequest().permitAll()
             )
             .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 
