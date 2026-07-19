@@ -11,6 +11,7 @@ import org.springframework.web.client.RestTemplate;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import me.printweb.model.User;
@@ -27,9 +28,11 @@ public class GenerateController {
 
     private final RestTemplate restTemplate = new RestTemplate();
     private final UserRepository userRepository;
+    private final me.printweb.service.RateLimitingService rateLimitingService;
 
-    public GenerateController(UserRepository userRepository) {
+    public GenerateController(UserRepository userRepository, me.printweb.service.RateLimitingService rateLimitingService) {
         this.userRepository = userRepository;
+        this.rateLimitingService = rateLimitingService;
     }
 
     @PostMapping("/generate")
@@ -39,6 +42,12 @@ public class GenerateController {
             User user = userRepository.findByEmail(auth.getName()).orElse(null);
             if (user == null || !user.isEmailVerified()) {
                 return ResponseEntity.status(403).body(Map.of("error", "Você precisa verificar seu e-mail no perfil para utilizar os recursos de IA."));
+            }
+            
+            // Rate Limit: 15 uses per day per user
+            io.github.bucket4j.Bucket bucket = rateLimitingService.resolveBucket("ai_gen:" + auth.getName(), 15, Duration.ofDays(1));
+            if (!bucket.tryConsume(1)) {
+                return ResponseEntity.status(429).body(Map.of("error", "Você atingiu o limite de 15 gerações por dia. Tente novamente amanhã."));
             }
         } else {
             return ResponseEntity.status(401).body(Map.of("error", "Você precisa estar logado para usar a IA."));
