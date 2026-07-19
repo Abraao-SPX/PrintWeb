@@ -32,7 +32,7 @@ public class AuthController {
         String ip = httpRequest.getRemoteAddr();
         io.github.bucket4j.Bucket bucket = rateLimitingService.resolveBucket("register:" + ip, 3, Duration.ofHours(1));
         if (!bucket.tryConsume(1)) {
-            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(Map.of("message", "Muitas tentativas de registro por este IP. Tente novamente em 1 hora."));
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(Map.of("error", "Muitas tentativas de registro por este IP. Tente novamente em 1 hora."));
         }
 
         AuthResponse response = authService.register(request);
@@ -44,7 +44,7 @@ public class AuthController {
         String ip = httpRequest.getRemoteAddr();
         io.github.bucket4j.Bucket bucket = rateLimitingService.resolveBucket("login:" + ip, 5, Duration.ofMinutes(15));
         if (!bucket.tryConsume(1)) {
-            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(Map.of("message", "Muitas tentativas de login. Tente novamente em 15 minutos."));
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(Map.of("error", "Muitas tentativas de login. Tente novamente em 15 minutos."));
         }
 
         AuthResponse response = authService.login(request);
@@ -55,7 +55,7 @@ public class AuthController {
     public ResponseEntity<?> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
         io.github.bucket4j.Bucket bucket = rateLimitingService.resolveBucket("forgot:" + request.email(), 3, Duration.ofHours(1));
         if (!bucket.tryConsume(1)) {
-            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(Map.of("message", "Muitas requisições de recuperação de senha. Tente novamente em 1 hora."));
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(Map.of("error", "Muitas requisições de recuperação de senha. Tente novamente em 1 hora."));
         }
 
         return ResponseEntity.ok(authService.requestPasswordReset(request.email()));

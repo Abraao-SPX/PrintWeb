@@ -1,9 +1,9 @@
 # Estágio 1: Build do Frontend (Vite)
-FROM node:20-alpine AS frontend-build
+FROM node:20-bookworm AS frontend-build
 WORKDIR /app/frontend
 # Copia o package.json e instala as dependências
 COPY frontend/package*.json ./
-RUN npm install
+RUN npm cache clean --force && npm install --prefer-online
 # Copia o restante do código do frontend e faz o build
 COPY frontend/ ./
 RUN npm run build

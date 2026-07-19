@@ -1,0 +1,1242 @@
+export interface ThemeConfig {
+  prompt: string;
+  css: string;
+}
+
+export const THEME_CONFIGS: Record<string, ThemeConfig> = {
+  classic: {
+    prompt: `Você é um especialista em desenvolvimento web e design de materiais de estudo. Vou te fornecer um assunto ou anotações brutas, e você deve transformá-las em um arquivo HTML completo, pronto para ser convertido em PDF pelo wkhtmltopdf.
+
+Siga RIGOROSAMENTE as seguintes regras de design e estrutura:
+
+1. ESTRUTURA E CORES DO CSS:
+Use exatamente a estrutura HTML e CSS do tema clássico.
+- Cor Principal (Azul Escuro): #0d2b45 (use para h1, h2, h3, cabeçalhos de tabela e tags de info).
+- Cor de Destaque (Dourado): #e0a82e (use para a linha debaixo do h1, borda esquerda do h2 e links).
+- Fundo do código: #f6f8fa.
+- Tamanho da fonte do body: 10.5pt.
+
+2. ELEMENTOS PERMITIDOS NO HTML:
+- <h1>Título do Documento</h1> (Apenas um por documento).
+- <h2>X · Título da Seção</h2> (Sempre numerado, ex: "1 · Introdução", "2 · Prática").
+- <h3>Subtítulo</h3> (Sem a barra dourada lateral).
+- <p>Parágrafos normais, justificados.</p>
+- <code>comando</code> para pequenos trechos de código dentro do texto.
+- <div class="pagebreak"></div> para forçar quebras de página entre grandes seções de conteúdo.
+
+3. CAIXAS DE DESTAQUE:
+- Informação/Dica (Azul): <div class="info"><span class="tag">Dica</span>Seu texto</div>
+- Sucesso/Explicação (Verde): <div class="what"><span class="tag">Importante</span>Seu texto</div>
+- Atenção/Cuidado (Amarela): <div class="warn"><span class="tag">Atenção</span>Seu texto</div>
+- Alerta Crítico (Vermelha): <div class="crit"><span class="tag">Cuidado</span>Seu texto</div>
+
+4. TABELAS (Classe "lines"):
+Use para listar termos, comandos ou rotas.
+<table class="lines">
+  <thead>
+    <tr><th>Coluna 1</th><th>Coluna 2</th></tr>
+  </thead>
+  <tbody>
+    <tr><td class="code-cell">texto_codigo</td><td>Descrição</td></tr>
+  </tbody>
+</table>
+
+5. BLOCOS DE CÓDIGO (Syntax Highlighting Manual):
+Sempre envolva blocos de código com a classe "codewrap". Pinte os elementos do código manualmente usando:
+- <span class="k">palavra-chave</span> (para: const, function, return, let, class, if, import, etc.)
+- <span class="s">"texto/string"</span> (para strings)
+- <span class="c">// comentário</span> (para comentário)
+- <span class="f">nomeFuncao</span> (para chamadas de função)
+- <span class="n">123</span> (para números)
+* IMPORTANTE: No HTML do código, substitua < por &lt; e > por &gt; para não quebrar o arquivo.
+
+HTML BASE QUE VOCÊ DEVE RETORNAR:
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Material de Estudo</title>
+</head>
+<body>
+
+  <!-- Insira o conteúdo estruturado aqui -->
+
+</body>
+</html>
+
+Retorne APENAS o código HTML completo final, sem blocos de texto explicativos adicionais fora do código.`,
+    css: `body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 11pt;
+      line-height: 1.7;
+      color: #1a202c;
+      margin: 0;
+      padding: 40px;
+      background-color: #faf9f6;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    @media screen {
+      body {
+        max-width: 850px;
+        margin: 30px auto;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+        border-radius: 12px;
+        background-color: #faf9f6;
+      }
+      html { background-color: #e2e8f0; }
+    }
+    h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 28pt;
+      color: #0f172a;
+      border-bottom: 4px solid #d4af37;
+      padding-bottom: 10px;
+      margin-top: 0;
+      margin-bottom: 24pt;
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+    h2 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 18pt;
+      color: #1e293b;
+      margin-top: 24pt;
+      margin-bottom: 12pt;
+      padding-left: 12px;
+      border-left: 4px solid #d4af37;
+    }
+    h3 {
+      font-size: 14pt;
+      color: #334155;
+      margin-top: 18pt;
+      margin-bottom: 8pt;
+      font-weight: 600;
+    }
+    p { margin-top: 0; margin-bottom: 12pt; text-align: justify; }
+    strong { color: #0f172a; font-weight: 700; }
+    a { color: #2563eb; text-decoration: none; border-bottom: 1px dotted #2563eb; }
+    code {
+      font-family: 'Fira Code', Consolas, monospace;
+      background-color: #f1f5f9;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.9em;
+      color: #0f172a;
+    }
+    .codewrap {
+      background-color: #0f172a;
+      color: #f8fafc;
+      padding: 15px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-family: 'Fira Code', Consolas, monospace;
+      font-size: 9.5pt;
+      margin-bottom: 16pt;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.3);
+    }
+    .codewrap .k { color: #c678dd; font-weight: bold; }
+    .codewrap .s { color: #98c379; }
+    .codewrap .c { color: #5c6370; font-style: italic; }
+    .codewrap .f { color: #61afef; }
+    .codewrap .n { color: #d19a66; }
+    .info, .what, .warn, .crit {
+      padding: 16px 20px;
+      margin-bottom: 16pt;
+      border-radius: 8px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+      border-left: 5px solid;
+    }
+    .info { background-color: #eff6ff; border-left-color: #3b82f6; color: #1e3a8a; }
+    .what { background-color: #f0fdf4; border-left-color: #22c55e; color: #14532d; }
+    .warn { background-color: #fefce8; border-left-color: #eab308; color: #713f12; }
+    .crit { background-color: #fef2f2; border-left-color: #ef4444; color: #7f1d1d; }
+    .tag {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 8pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-right: 12px;
+      color: white;
+      letter-spacing: 0.5px;
+    }
+    .info .tag { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+    .what .tag { background: linear-gradient(135deg, #22c55e, #16a34a); }
+    .warn .tag { background: linear-gradient(135deg, #eab308, #ca8a04); }
+    .crit .tag { background: linear-gradient(135deg, #ef4444, #dc2626); }
+    table.lines {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 16pt;
+      background-color: white;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 0 0 1px #e2e8f0;
+    }
+    table.lines th {
+      background-color: #0f172a;
+      color: white;
+      padding: 12px;
+      text-align: left;
+      font-weight: 600;
+    }
+    table.lines td {
+      padding: 12px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    table.lines tr:last-child td { border-bottom: none; }
+    table.lines tr:nth-child(even) { background-color: #f8fafc; }
+    .pagebreak { page-break-before: always; clear: both; }`
+  },
+  minimalist: {
+    prompt: `Você é um especialista em desenvolvimento web e design de materiais de estudo. Vou te fornecer um assunto ou anotações brutas, e você deve transformá-las em um arquivo HTML completo, pronto para ser convertido em PDF.
+
+Siga RIGOROSAMENTE as seguintes regras de design e estrutura:
+
+1. ESTRUTURA E CORES DO CSS (TEMA MINIMALISTA):
+Use a estrutura HTML com design limpo, moderno e minimalista.
+- Cor Principal (Slate): #0f172a (use para h1, h2, h3, cabeçalhos de tabela).
+- Cor de Destaque (Teal): #0d9488 (use para a linha debaixo do h1, borda esquerda do h2, links e tags de info).
+- Fundo do código: #f8fafc.
+- Tipografia moderna sem serifa (Outfit, Inter).
+- Tamanho da fonte do body: 10.5pt.
+
+2. ELEMENTOS PERMITIDOS NO HTML:
+- <h1>Título do Documento</h1> (Apenas um por documento).
+- <h2>X · Título da Seção</h2> (Sempre numerado, ex: "1 · Introdução", "2 · Prática").
+- <h3>Subtítulo</h3> (Sem borda lateral).
+- <p>Parágrafos normais, justificados.</p>
+- <code>comando</code> para trechos curtos.
+- <div class="pagebreak"></div> para quebras de página.
+
+3. CAIXAS DE DESTAQUE (Formatadas com bordas finas e fundos suaves):
+- Informação/Dica (Teal): <div class="info"><span class="tag">Dica</span>Seu texto</div>
+- Sucesso/Explicação (Verde): <div class="what"><span class="tag">Importante</span>Seu texto</div>
+- Atenção/Cuidado (Amarela): <div class="warn"><span class="tag">Atenção</span>Seu texto</div>
+- Alerta Crítico (Vermelha): <div class="crit"><span class="tag">Cuidado</span>Seu texto</div>
+
+4. TABELAS (Classe "lines"):
+Use para listar termos, comandos ou rotas.
+<table class="lines">
+  <thead>
+    <tr><th>Coluna 1</th><th>Coluna 2</th></tr>
+  </thead>
+  <tbody>
+    <tr><td class="code-cell">texto_codigo</td><td>Descrição</td></tr>
+  </tbody>
+</table>
+
+5. BLOCOS DE CÓDIGO (Syntax Highlighting Manual):
+Sempre envolva blocos de código com a classe "codewrap". Pinte os elementos do código manualmente usando:
+- <span class="k">palavra-chave</span> (ex: const, function, return, let, class, if, import, etc.)
+- <span class="s">"texto/string"</span> (para strings)
+- <span class="c">// comentário</span> (para comentário)
+- <span class="f">nomeFuncao</span> (para chamadas de função)
+- <span class="n">123</span> (para números)
+
+HTML BASE QUE VOCÊ DEVE RETORNAR:
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Material de Estudo</title>
+</head>
+<body>
+
+  <!-- Insira o conteúdo estruturado aqui -->
+
+</body>
+</html>
+
+Retorne APENAS o código HTML completo final, sem blocos de texto explicativos adicionais fora do código.`,
+    css: `body {
+      font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 10.5pt;
+      line-height: 1.8;
+      color: #000000;
+      margin: 0;
+      padding: 50px;
+      background-color: #ffffff;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    @media screen {
+      body {
+        max-width: 800px;
+        margin: 40px auto;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+        border-radius: 0px;
+        border: 1px solid #f0f0f0;
+      }
+      html { background-color: #f5f5f5; }
+    }
+    h1 {
+      font-size: 32pt;
+      color: #000000;
+      border-bottom: 2px solid #000000;
+      padding-bottom: 15px;
+      margin-top: 0;
+      margin-bottom: 40pt;
+      font-weight: 800;
+      letter-spacing: -1px;
+    }
+    h2 {
+      font-size: 16pt;
+      color: #000000;
+      margin-top: 30pt;
+      margin-bottom: 15pt;
+      font-weight: 700;
+      display: inline-block;
+      background-color: #e0f2f1;
+      padding: 5px 15px;
+      border-radius: 20px;
+    }
+    h3 {
+      font-size: 13pt;
+      color: #333333;
+      margin-top: 20pt;
+      margin-bottom: 10pt;
+      font-weight: 600;
+    }
+    p { margin-top: 0; margin-bottom: 15pt; text-align: left; }
+    strong { font-weight: 700; color: #000000; }
+    a { color: #00897b; text-decoration: none; border-bottom: 2px solid #00897b; }
+    code {
+      font-family: monospace;
+      background-color: #000000;
+      color: #ffffff;
+      padding: 2px 8px;
+      border-radius: 0px;
+      font-size: 0.9em;
+    }
+    .codewrap {
+      background-color: #fafafa;
+      color: #333;
+      padding: 20px;
+      border: 1px solid #eaeaea;
+      border-left: 4px solid #000000;
+      overflow-x: auto;
+      font-family: monospace;
+      font-size: 9.5pt;
+      margin-bottom: 20pt;
+    }
+    .codewrap .k { color: #000000; font-weight: bold; }
+    .codewrap .s { color: #555555; }
+    .codewrap .c { color: #999999; font-style: italic; }
+    .codewrap .f { color: #00897b; }
+    .codewrap .n { color: #000000; }
+    .info, .what, .warn, .crit {
+      padding: 20px;
+      margin-bottom: 20pt;
+      border: 1px solid #eaeaea;
+      border-radius: 0px;
+      background-color: #ffffff;
+      break-inside: avoid;
+    }
+    .info { border-left: 4px solid #00897b; }
+    .what { border-left: 4px solid #43a047; }
+    .warn { border-left: 4px solid #fb8c00; }
+    .crit { border-left: 4px solid #e53935; }
+    .tag {
+      display: block;
+      font-size: 8pt;
+      font-weight: 800;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      letter-spacing: 2px;
+    }
+    .info .tag { color: #00897b; }
+    .what .tag { color: #43a047; }
+    .warn .tag { color: #fb8c00; }
+    .crit .tag { color: #e53935; }
+    table.lines {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20pt;
+      border: 1px solid #000000;
+    }
+    table.lines th {
+      background-color: #000000;
+      color: #ffffff;
+      padding: 15px;
+      text-align: left;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-size: 9pt;
+    }
+    table.lines td {
+      padding: 15px;
+      border-bottom: 1px solid #eaeaea;
+    }
+    .pagebreak { page-break-before: always; clear: both; }`
+  },
+  executive: {
+    prompt: `Você é um especialista em desenvolvimento web e design de materiais de estudo. Vou te fornecer um assunto ou anotações brutas, e você deve transformá-las em um arquivo HTML completo, pronto para ser convertido em PDF.
+
+Siga RIGOROSAMENTE as seguintes regras de design e estrutura:
+
+1. ESTRUTURA E CORES DO CSS (TEMA EXECUTIVO):
+Use a estrutura HTML com design corporativo e editorial clássico.
+- Cor Principal (Borgonha): #581c20 (use para h1, h2, h3, cabeçalhos de tabela, e tags de destaque).
+- Cor de Destaque (Cinza Escuro): #6b7280 (use para bordas e links).
+- Fundo do código: #f9fafb.
+- Tipografia: Serifada clássica e formal (Georgia, Times New Roman).
+- Tamanho da fonte do body: 11pt.
+
+2. ELEMENTOS PERMITIDOS NO HTML:
+- <h1>Título do Documento</h1> (Apenas um por documento, centralizado).
+- <h2>X · Título da Seção</h2> (Sempre numerado, ex: "1 · Introdução", "2 · Prática").
+- <h3>Subtítulo</h3> (Itálico).
+- <p>Parágrafos normais com recuo no início da linha (text-indent).</p>
+- <code>comando</code> para trechos curtos.
+- <div class="pagebreak"></div> para quebras de página.
+
+3. CAIXAS DE DESTAQUE:
+- Informação/Dica (Borgonha): <div class="info"><span class="tag">Dica</span>Seu texto</div>
+- Sucesso/Explicação (Cinza): <div class="what"><span class="tag">Importante</span>Seu texto</div>
+- Atenção/Cuidado (Amarela): <div class="warn"><span class="tag">Atenção</span>Seu texto</div>
+- Alerta Crítico (Vermelha): <div class="crit"><span class="tag">Cuidado</span>Seu texto</div>
+
+4. TABELAS (Classe "lines"):
+Use para listar termos, comandos ou rotas.
+<table class="lines">
+  <thead>
+    <tr><th>Coluna 1</th><th>Coluna 2</th></tr>
+  </thead>
+  <tbody>
+    <tr><td class="code-cell">texto_codigo</td><td>Descrição</td></tr>
+  </tbody>
+</table>
+
+5. BLOCOS DE CÓDIGO (Syntax Highlighting Manual):
+Sempre envolva blocos de código com a classe "codewrap". Pinte os elementos do código manualmente usando:
+- <span class="k">palavra-chave</span>
+- <span class="s">"texto/string"</span>
+- <span class="c">// comentário</span>
+- <span class="f">nomeFuncao</span>
+- <span class="n">123</span>
+
+HTML BASE QUE VOCÊ DEVE RETORNAR:
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Material de Estudo</title>
+</head>
+<body>
+
+  <!-- Insira o conteúdo estruturado aqui -->
+
+</body>
+</html>
+
+Retorne APENAS o código HTML completo final, sem blocos de texto explicativos adicionais fora do código.`,
+    css: `body {
+      font-family: 'Georgia', serif;
+      font-size: 11pt;
+      line-height: 1.6;
+      color: #2c3e50;
+      margin: 0;
+      padding: 40px;
+      background-color: #fcfcfc;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    @media screen {
+      body {
+        max-width: 820px;
+        margin: 30px auto;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        border: 1px solid #cbd5e1;
+      }
+      html { background-color: #94a3b8; }
+    }
+    h1 {
+      font-family: 'Arial', sans-serif;
+      font-size: 24pt;
+      color: #8b1c31;
+      border-bottom: 2px solid #8b1c31;
+      padding-bottom: 5px;
+      margin-top: 0;
+      margin-bottom: 20pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    h2 {
+      font-family: 'Arial', sans-serif;
+      font-size: 14pt;
+      color: #ffffff;
+      background-color: #8b1c31;
+      padding: 8px 15px;
+      margin-top: 25pt;
+      margin-bottom: 15pt;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    h3 {
+      font-family: 'Arial', sans-serif;
+      font-size: 12pt;
+      color: #334155;
+      margin-top: 15pt;
+      margin-bottom: 10pt;
+      font-weight: 700;
+      border-bottom: 1px solid #cbd5e1;
+      padding-bottom: 3px;
+    }
+    p { margin-top: 0; margin-bottom: 12pt; text-align: justify; }
+    strong { color: #000000; }
+    a { color: #8b1c31; text-decoration: underline; }
+    code { font-family: 'Courier New', Courier, monospace; background: #f1f5f9; border: 1px solid #cbd5e1; padding: 1px 4px; }
+    .codewrap {
+      background-color: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 5px solid #8b1c31;
+      padding: 15px;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 9.5pt;
+      margin-bottom: 15pt;
+    }
+    .codewrap .k { color: #0000ff; font-weight: bold; }
+    .codewrap .s { color: #a31515; }
+    .codewrap .c { color: #008000; }
+    .codewrap .f { color: #795e26; }
+    .codewrap .n { color: #098658; }
+    .info, .what, .warn, .crit {
+      padding: 15px;
+      margin-bottom: 15pt;
+      border: 1px solid;
+      background-color: #ffffff;
+      box-shadow: 2px 2px 0px rgba(0,0,0,0.1);
+    }
+    .info { border-color: #3b82f6; border-left: 8px solid #3b82f6; }
+    .what { border-color: #10b981; border-left: 8px solid #10b981; }
+    .warn { border-color: #f59e0b; border-left: 8px solid #f59e0b; }
+    .crit { border-color: #ef4444; border-left: 8px solid #ef4444; }
+    .tag { display: block; font-family: 'Arial', sans-serif; font-weight: bold; font-size: 9pt; margin-bottom: 5px; text-transform: uppercase; }
+    .info .tag { color: #3b82f6; }
+    .what .tag { color: #10b981; }
+    .warn .tag { color: #f59e0b; }
+    .crit .tag { color: #ef4444; }
+    table.lines { width: 100%; border-collapse: collapse; margin-bottom: 15pt; border: 2px solid #8b1c31; }
+    table.lines th { background-color: #8b1c31; color: white; padding: 10px; text-align: left; font-family: 'Arial', sans-serif; }
+    table.lines td { padding: 10px; border-bottom: 1px solid #cbd5e1; border-right: 1px solid #cbd5e1; }
+    .pagebreak { page-break-before: always; clear: both; }`
+  },
+  notebook: {
+    prompt: `Você é um especialista em desenvolvimento web e design de materiais de estudo. Vou te fornecer um assunto ou anotações brutas, e você deve transformá-las em um arquivo HTML completo, pronto para ser convertido em PDF pelo wkhtmltopdf.
+
+Siga RIGOROSAMENTE as seguintes regras de design e estrutura:
+
+1. ESTRUTURA E CORES DO CSS (TEMA CADERNO PAUTADO):
+Use a estrutura HTML com design informal de caderno pautado (linhas de fundo).
+- Cor Principal (Azul de Caneta): #1d4ed8 (use para h2, h3, cabeçalhos de tabela).
+- Título principal: #0f172a.
+- Texto normal: #1e3a8a (azul escuro de caneta esferográfica).
+- Fundo da folha: Papel pautado branco com linhas azuis horizontais finas (#e2e8f0) a cada 24px e uma linha de margem vermelha vertical à esquerda (#f87171) a 80px da borda.
+- Tamanho da fonte do body: 11pt.
+
+2. ELEMENTOS PERMITIDOS NO HTML:
+- <h1>Título do Documento</h1> (Apenas um por documento).
+- <h2>X · Título da Seção</h2> (Sempre numerado, ex: "1 · Introdução", "2 · Prática").
+- <h3>Subtítulo</h3> (Sublinhado).
+- <p>Parágrafos normais, justificados, posicionados à direita da margem vermelha.</p>
+- <code>comando</code> para pequenos trechos de código.
+- <div class="pagebreak"></div> para forçar quebras de página.
+
+3. CAIXAS DE DESTAQUE (Post-it / Sticky Notes):
+Estilizadas como post-its de anotação colados sobre a folha, levemente inclinados e com sombras suaves.
+- Informação/Dica (Amarelo Post-it): <div class="info"><span class="tag">Dica</span>Seu texto</div>
+- Sucesso/Explicação (Verde Post-it): <div class="what"><span class="tag">Importante</span>Seu texto</div>
+- Atenção/Cuidado (Laranja Post-it): <div class="warn"><span class="tag">Atenção</span>Seu texto</div>
+- Alerta Crítico (Vermelho Post-it): <div class="crit"><span class="tag">Cuidado</span>Seu texto</div>
+
+4. TABELAS (Classe "lines"):
+Use para listar termos, comandos ou rotas.
+<table class="lines">
+  <thead>
+    <tr><th>Coluna 1</th><th>Coluna 2</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>texto_codigo</td><td>Descrição</td></tr>
+  </tbody>
+</table>
+
+5. BLOCOS DE CÓDIGO (Syntax Highlighting Manual):
+Sempre envolva blocos de código com a classe "codewrap". Pinte os elementos do código manualmente usando:
+- <span class="k">palavra-chave</span> (ex: const, function, return, let, class, if, import, etc.)
+- <span class="s">"texto/string"</span>
+- <span class="c">// comentário</span>
+
+HTML BASE QUE VOCÊ DEVE RETORNAR:
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Material de Estudo</title>
+</head>
+<body>
+
+  <!-- Insira o conteúdo estruturado aqui -->
+
+</body>
+</html>
+
+Retorne APENAS o código HTML completo final, sem blocos de texto explicativos adicionais fora do código.`,
+    css: `body {
+      font-family: 'Comic Sans MS', 'Caveat', cursive, sans-serif;
+      font-size: 12pt;
+      line-height: 28px;
+      color: #1e3a8a;
+      margin: 0;
+      padding: 40px 40px 40px 100px;
+      background-color: #fefffa;
+      background-image: repeating-linear-gradient(transparent, transparent 27px, #93c5fd 27px, #93c5fd 28px);
+      position: relative;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    body::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 70px;
+      width: 2px;
+      height: 100%;
+      background-color: #ef4444;
+      z-index: 10;
+    }
+    body::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 76px;
+      width: 1px;
+      height: 100%;
+      background-color: #fca5a5;
+      z-index: 10;
+    }
+    @media screen {
+      body {
+        max-width: 800px;
+        margin: 30px auto;
+        box-shadow: -10px 10px 20px rgba(0,0,0,0.15);
+        border-radius: 0 15px 15px 0;
+      }
+      html { background-color: #475569; }
+    }
+    h1 {
+      font-size: 32pt;
+      color: #b91c1c;
+      margin-top: 0;
+      margin-bottom: 28px;
+      text-align: center;
+      text-decoration: underline;
+      text-decoration-style: wavy;
+      text-decoration-color: #b91c1c;
+      line-height: 1.2;
+    }
+    h2 {
+      font-size: 20pt;
+      color: #1d4ed8;
+      margin-top: 28px;
+      margin-bottom: 0px;
+      background-color: #fef08a;
+      display: inline-block;
+      padding: 0 10px;
+      transform: rotate(-1deg);
+      box-shadow: 2px 2px 5px rgba(0,0,0,0.1);
+    }
+    h3 {
+      font-size: 16pt;
+      color: #0369a1;
+      margin-top: 28px;
+      margin-bottom: 0px;
+      text-decoration: underline;
+    }
+    p { margin-top: 28px; margin-bottom: 0; }
+    strong { color: #000; }
+    a { color: #2563eb; text-decoration: underline; }
+    code { font-family: monospace; background-color: rgba(0,0,0,0.05); padding: 0 4px; }
+    .codewrap {
+      background-color: #1e293b;
+      color: #f8fafc;
+      padding: 15px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 10pt;
+      margin-top: 28px;
+      line-height: 1.5;
+      box-shadow: 4px 4px 0 #94a3b8;
+    }
+    .info, .what, .warn, .crit {
+      padding: 15px 20px;
+      margin-top: 28px;
+      background-color: #fef9c3;
+      box-shadow: 3px 3px 10px rgba(0,0,0,0.1);
+      border-top-left-radius: 20px 50px;
+      border-bottom-right-radius: 50px 20px;
+      transform: rotate(0.5deg);
+      position: relative;
+    }
+    .info::before, .what::before, .warn::before, .crit::before {
+      content: '📌';
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      font-size: 24px;
+    }
+    .info { background-color: #e0f2fe; }
+    .what { background-color: #dcfce7; }
+    .warn { background-color: #fef3c7; }
+    .crit { background-color: #fee2e2; }
+    .tag { display: block; font-weight: bold; margin-bottom: 10px; font-size: 14pt; }
+    table.lines { width: 100%; margin-top: 28px; border: 2px solid #94a3b8; background-color: white; }
+    table.lines th { background-color: #94a3b8; color: white; padding: 10px; }
+    table.lines td { padding: 10px; border: 1px solid #cbd5e1; }
+    .pagebreak { page-break-before: always; clear: both; }`
+  },
+  timeline: {
+    prompt: `Você é um especialista em desenvolvimento web e design de materiais de estudo. Vou te fornecer um assunto ou anotações brutas, e você deve transformá-las em um arquivo HTML completo, pronto para ser convertido em PDF pelo wkhtmltopdf.
+
+Siga RIGOROSAMENTE as seguintes regras de design e estrutura:
+
+1. ESTRUTURA E CORES DO CSS (TEMA LINHA DO TEMPO / TIMELINE):
+Use a estrutura HTML com design de linha do tempo cronológica.
+- Uma linha vertical cinza (#e2e8f0) percorre a página do topo ao fundo a 45px da margem esquerda.
+- Os títulos de seção (h2) atuam como marcos (milestones) da linha do tempo, com uma bolinha azul/índigo (#4f46e5) desenhada diretamente em cima da linha vertical.
+- Cor Principal (Índigo): #4f46e5 (use para h2, tags e links).
+- Cor do Texto: #334155.
+- Tamanho da fonte do body: 10.5pt.
+
+2. ELEMENTOS PERMITIDOS NO HTML:
+- <h1>Título do Documento</h1> (Apenas um por documento, posicionado com um emoji de alfinete '📌' no marco inicial).
+- <h2>X · Título da Seção</h2> (Sempre numerado, ex: "1 · Introdução", "2 · Prática").
+- <h3>Subtítulo</h3>
+- <p>Parágrafos normais, justificados, posicionados à direita da linha do tempo.</p>
+- <code>comando</code> para pequenos trechos de código.
+- <div class="pagebreak"></div> para quebras de página.
+
+3. CAIXAS DE DESTAQUE:
+Estilizadas com bordas esquerdas coloridas e fundos translúcidos muito limpos.
+- Informação/Dica (Azul): <div class="info"><span class="tag">Dica</span>Seu texto</div>
+- Sucesso/Explicação (Verde): <div class="what"><span class="tag">Importante</span>Seu texto</div>
+- Atenção/Cuidado (Amarela): <div class="warn"><span class="tag">Atenção</span>Seu texto</div>
+- Alerta Crítico (Vermelha): <div class="crit"><span class="tag">Cuidado</span>Seu texto</div>
+
+4. TABELAS (Classe "lines"):
+Use para listar termos, comandos ou rotas.
+<table class="lines">
+  <thead>
+    <tr><th>Coluna 1</th><th>Coluna 2</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>texto_codigo</td><td>Descrição</td></tr>
+  </tbody>
+</table>
+
+5. BLOCOS DE CÓDIGO (Syntax Highlighting Manual):
+Sempre envolva blocos de código com a classe "codewrap". Pinte os elementos do código manualmente usando:
+- <span class="k">palavra-chave</span>
+- <span class="s">"texto/string"</span>
+- <span class="c">// comentário</span>
+
+HTML BASE QUE VOCÊ DEVE RETORNAR:
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Material de Estudo</title>
+</head>
+<body>
+
+  <!-- Insira o conteúdo estruturado aqui -->
+
+</body>
+</html>
+
+Retorne APENAS o código HTML completo final, sem blocos de texto explicativos adicionais fora do código.`,
+    css: `body {
+      font-family: 'Inter', sans-serif;
+      font-size: 10.5pt;
+      line-height: 1.7;
+      color: #334155;
+      margin: 0;
+      padding: 40px 40px 40px 80px;
+      background-color: #f8fafc;
+      position: relative;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    body::before {
+      content: '';
+      position: absolute;
+      top: 40px;
+      bottom: 40px;
+      left: 40px;
+      width: 4px;
+      background: linear-gradient(to bottom, #3b82f6, #8b5cf6, #ec4899);
+      border-radius: 4px;
+      z-index: 1;
+    }
+    @media screen {
+      body {
+        max-width: 800px;
+        margin: 30px auto;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        border-radius: 12px;
+      }
+      html { background-color: #e2e8f0; }
+    }
+    h1 {
+      font-size: 28pt;
+      color: #0f172a;
+      margin-top: 0;
+      margin-bottom: 40pt;
+      font-weight: 800;
+      background: -webkit-linear-gradient(45deg, #3b82f6, #ec4899);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    h2 {
+      font-size: 16pt;
+      color: #1e293b;
+      margin-top: 40pt;
+      margin-bottom: 15pt;
+      position: relative;
+    }
+    h2::before {
+      content: '';
+      position: absolute;
+      left: -48.5px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      background-color: #f8fafc;
+      border: 4px solid #8b5cf6;
+      border-radius: 50%;
+      z-index: 2;
+    }
+    h3 { font-size: 13pt; color: #475569; margin-top: 20pt; }
+    p { margin-top: 0; margin-bottom: 15pt; }
+    .codewrap {
+      background-color: #0f172a; color: #e2e8f0;
+      padding: 20px; border-radius: 12px;
+      font-family: monospace; font-size: 9.5pt;
+      margin-bottom: 20pt;
+      box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+    }
+    .info, .what, .warn, .crit {
+      padding: 20px;
+      margin-bottom: 20pt;
+      border-radius: 12px;
+      background-color: #ffffff;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+      position: relative;
+      overflow: hidden;
+    }
+    .info::before, .what::before, .warn::before, .crit::before {
+      content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 6px;
+    }
+    .info::before { background-color: #3b82f6; }
+    .what::before { background-color: #10b981; }
+    .warn::before { background-color: #f59e0b; }
+    .crit::before { background-color: #ef4444; }
+    .tag { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 8pt; font-weight: bold; text-transform: uppercase; margin-bottom: 10px; color: white; }
+    .info .tag { background-color: #3b82f6; }
+    .what .tag { background-color: #10b981; }
+    .warn .tag { background-color: #f59e0b; }
+    .crit .tag { background-color: #ef4444; }
+    table.lines { width: 100%; border-collapse: separate; border-spacing: 0; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 20pt; }
+    table.lines th { background-color: #f1f5f9; padding: 15px; text-align: left; color: #475569; }
+    table.lines td { padding: 15px; background-color: white; border-top: 1px solid #f1f5f9; }
+    .pagebreak { page-break-before: always; clear: both; }`
+  },
+  mindmap: {
+    prompt: `Você é um especialista em desenvolvimento web e design de materiais de estudo. Vou te fornecer um assunto ou anotações brutas, e você deve transformá-las em um arquivo HTML completo estruturado em forma de Mapa Mental, pronto para ser convertido em PDF pelo wkhtmltopdf.
+
+Siga RIGOROSAMENTE as seguintes regras de design e estrutura:
+
+1. ESTRUTURA E CORES DO CSS (TEMA MAPA MENTAL):
+Use exatamente a estrutura HTML em colunas para simular um mapa mental físico.
+- Um contêiner geral: <div class="mindmap-container">
+- Coluna da esquerda: <div class="mindmap-column column-left"> contendo de 2 a 3 nós (<div class="mindmap-node node-pink">, <div class="mindmap-node node-green"> ou <div class="mindmap-node node-purple">).
+- Nó central: <div class="mindmap-center"><div class="center-icon">💡</div><h1>TÍTULO CENTRAL</h1></div>
+- Coluna da direita: <div class="mindmap-column column-right"> contendo de 2 a 3 nós (<div class="mindmap-node node-orange">, <div class="mindmap-node node-blue"> ou <div class="mindmap-node node-yellow">).
+
+2. CLASSES DE CORES DOS RAMOS (.mindmap-node):
+Adicione classes de cores variadas às caixas dos ramos para melhor visualização:
+- node-pink (Rosa pastel)
+- node-green (Verde pastel)
+- node-orange (Laranja pastel)
+- node-blue (Azul pastel)
+- node-purple (Roxo pastel)
+- node-yellow (Amarelo pastel)
+
+3. ELEMENTOS PERMITIDOS NO HTML:
+- Cada nó (ramificação) deve ter um título curto <h2> e um parágrafo descritivo <p> explicativo ou com tópicos simples.
+- Use emojis nos títulos dos ramos para torná-los visuais e intuitivos.
+- <div class="pagebreak"></div> para quebras de página caso o mapa mental precise de uma nova página (folha A4) para continuar outro assunto.
+
+HTML BASE QUE VOCÊ DEVE RETORNAR:
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Mapa Mental de Estudo</title>
+</head>
+<body>
+
+  <!-- Insira a estrutura do mapa mental aqui -->
+
+</body>
+</html>
+
+Retorne APENAS o código HTML completo final, sem blocos de texto explicativos adicionais fora do código.`,
+    css: `@page {
+      size: A4 landscape;
+      margin: 10mm;
+    }
+    body {
+      font-family: 'Outfit', 'Inter', -apple-system, sans-serif;
+      font-size: 10pt;
+      line-height: 1.4;
+      color: #1e293b;
+      margin: 0;
+      padding: 0;
+      background-color: #fdfdfb;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    @media screen {
+      body {
+        max-width: 1120px;
+        margin: 20px auto;
+        padding: 20px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        border-radius: 8px;
+        border: 1px solid #e1e4e8;
+        background-color: #fdfdfb;
+      }
+      html { background-color: #f8fafc; }
+    }
+    .mindmap-container {
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      height: 670px;
+      position: relative;
+      padding: 20px 0;
+      box-sizing: border-box;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .mindmap-column {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      width: 35%;
+      height: 100%;
+      box-sizing: border-box;
+      z-index: 2;
+    }
+    .mindmap-center {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 22%;
+      background-color: #ffe69c;
+      border: 3px solid #1e293b;
+      box-shadow: 5px 5px 0px #1e293b;
+      border-radius: 12px;
+      padding: 16px 8px;
+      text-align: center;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+    }
+    .mindmap-center .center-icon {
+      font-size: 24pt;
+      margin-bottom: 4px;
+    }
+    .mindmap-center h1 {
+      font-size: 12pt;
+      margin: 0;
+      font-weight: 800;
+      color: #1e293b;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      line-height: 1.2;
+    }
+    .mindmap-node {
+      background-color: #ffffff;
+      border: 2px solid #1e293b;
+      box-shadow: 4px 4px 0px #1e293b;
+      border-radius: 8px;
+      padding: 10px 14px;
+      position: relative;
+      max-height: 290px;
+      overflow: hidden;
+      box-sizing: border-box;
+    }
+    .mindmap-node h2 {
+      font-size: 9.5pt;
+      margin: 0 0 4px 0;
+      font-weight: 700;
+      color: #1e293b;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .mindmap-node p {
+      font-size: 8pt;
+      margin: 0 0 6px 0;
+      line-height: 1.35;
+      color: #334155;
+    }
+    .mindmap-node p:last-child {
+      margin-bottom: 0;
+    }
+    .node-pink { background-color: #ffdce0; }
+    .node-green { background-color: #d1f7d6; }
+    .node-orange { background-color: #ffe6cc; }
+    .node-blue { background-color: #d0ebff; }
+    .node-purple { background-color: #ebd9fc; }
+    .node-yellow { background-color: #fff9db; }
+    
+    /* Adaptando elementos internos nos nós do mapa mental */
+    .mindmap-node ul, .mindmap-node ol {
+      margin: 6px 0;
+      padding-left: 16px;
+      font-size: 7.5pt;
+    }
+    .mindmap-node li {
+      margin-bottom: 2px;
+    }
+    .mindmap-node table {
+      width: 100% !important;
+      border-collapse: collapse;
+      margin: 6px 0;
+      font-size: 7pt !important;
+      table-layout: auto !important;
+      word-wrap: break-word !important;
+    }
+    .mindmap-node table th, .mindmap-node table td {
+      padding: 3px 4px !important;
+      border: 1.2px solid #1e293b !important;
+      text-align: left;
+      font-size: 7pt !important;
+      word-break: break-word !important;
+    }
+    .mindmap-node table th {
+      background-color: #f1f5f9 !important;
+      color: #1e293b !important;
+    }
+    .mindmap-node table tr:nth-child(even) {
+      background-color: #f8fafc;
+    }
+    .mindmap-node pre {
+      background: #f8fafc;
+      border: 1.2px solid #1e293b;
+      border-radius: 4px;
+      padding: 6px;
+      margin: 6px 0;
+      overflow-x: auto;
+    }
+    .mindmap-node pre code {
+      font-size: 7.5pt !important;
+      white-space: pre-wrap !important;
+      word-break: break-all !important;
+      color: #1e293b;
+    }
+    .mindmap-node code {
+      font-family: Consolas, monospace;
+      background-color: #f1f5f9;
+      color: #c41d7f;
+      padding: 1px 3px;
+      border-radius: 3px;
+      font-size: 7.5pt;
+      border: 1px solid #cbd5e1;
+    }
+    .mindmap-node .info, .mindmap-node .what, .mindmap-node .warn, .mindmap-node .crit {
+      padding: 6px 8px;
+      margin: 6px 0;
+      border-radius: 6px;
+      border: 1.2px solid #1e293b !important;
+      font-size: 7.5pt;
+      line-height: 1.3;
+    }
+    .mindmap-node .info { border-left: 4px solid #3b82f6 !important; background-color: #f0f4f8; }
+    .mindmap-node .what { border-left: 4px solid #2e7d32 !important; background-color: #edf7ed; }
+    .mindmap-node .warn { border-left: 4px solid #f57f17 !important; background-color: #fffde7; }
+    .mindmap-node .crit { border-left: 4px solid #c62828 !important; background-color: #ffebee; }
+    .mindmap-node .tag {
+      padding: 1px 3px;
+      font-size: 6pt;
+      margin-right: 4px;
+    }
+    
+    .mindmap-node::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 40px;
+      height: 2px;
+      background-color: #1e293b;
+      z-index: 1;
+    }
+    .column-left .mindmap-node::after {
+      right: -42px;
+    }
+    .column-right .mindmap-node::after {
+      left: -42px;
+    }
+    .pagebreak { page-break-before: always; clear: both; }`
+  }
+};
+
+export const FORMAT_THEMES = {
+  pdf: [
+    { value: 'classic', label: 'Clássico' },
+    { value: 'minimalist', label: 'Minimalista' },
+    { value: 'executive', label: 'Executivo' },
+    { value: 'notebook', label: 'Caderno' },
+    { value: 'timeline', label: 'Linha do Tempo' }
+  ],
+  mindmap: [
+    { value: 'mindmap', label: 'Neo-Brutalista' }
+  ]
+};
+
+export const SAMPLE_STUDY_SHEET = `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Ficha de Estudos - Ciclo de Krebs</title>
+</head>
+<body>
+
+  <h1>O CICLO DE KREBS</h1>
+  
+  <div class="info">
+    <span class="tag">Resumo</span>
+    O Ciclo de Krebs (ou ciclo do ácido cítrico) é uma série de reações químicas que ocorrem na matriz mitocondrial das células eucarióticas como parte da respiração celular. Ele converte a energia química dos carboidratos, gorduras e proteínas em ATP.
+  </div>
+
+  <h2>1 · Visão Geral e Importância</h2>
+  <p>
+    As reações do ciclo liberam dióxido de carbono e transferem elétrons para moléculas transportadoras como <strong>NADH</strong> e <strong>FADH₂</strong>. Esses transportadores serão posteriormente utilizados na cadeia transportadora de elétrons para produzir a maior parte do ATP da célula.
+  </p>
+
+  <div class="what">
+    <span class="tag">Importante</span>
+    O ciclo é considerado uma via anfibólica porque participa tanto do catabolismo (degradação de moléculas para liberação de energia) quanto do anabolismo (fornecimento de precursores para a síntese de aminoácidos e outras macromoléculas).
+  </div>
+
+  <h2>2 · Principais Reações do Ciclo</h2>
+  <table class="lines">
+    <thead>
+      <tr>
+        <th>Reação / Etapa</th>
+        <th>Descrição Simplificada</th>
+        <th>Resultado</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>1. Síntese do Citrato</strong></td>
+        <td>Condensação do Acetil-CoA com o Oxaloacetato pela enzima citrato sintase.</td>
+        <td>Formação do Citrato (6 carbonos)</td>
+      </tr>
+      <tr>
+        <td><strong>3. Descarboxilação Oxidativa</strong></td>
+        <td>O Isocitrato é oxidado a alfa-cetoglutarato, liberando CO₂.</td>
+        <td>Geração de 1 NADH</td>
+      </tr>
+      <tr>
+        <td><strong>5. Fosforilação em Nível de Substrato</strong></td>
+        <td>A clivagem de Succinil-CoA acopla-se à síntese de GTP/ATP.</td>
+        <td>Geração de 1 GTP / ATP</td>
+      </tr>
+      <tr>
+        <td><strong>8. Oxidação do Malato</strong></td>
+        <td>A malato desidrogenase oxida o Malato a Oxaloacetato, reiniciando o ciclo.</td>
+        <td>Geração de 1 NADH</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="warn">
+    <span class="tag">Atenção</span>
+    Por cada molécula de glicose degradada, ocorrem <strong>duas voltas</strong> no Ciclo de Krebs, já que a glicólise produz dois piruvatos, que são convertidos em dois Acetil-CoA.
+  </div>
+
+  <h2>3 · Saldo Energético (Por Volta)</h2>
+  <p>Cada volta no ciclo produz os seguintes compostos de alta energia:</p>
+  <ul>
+    <li><strong>3 NADH:</strong> Irão doar elétrons para gerar ~7.5 ATP na cadeia respiratória.</li>
+    <li><strong>1 FADH₂:</strong> Irá doar elétrons para gerar ~1.5 ATP.</li>
+    <li><strong>1 GTP / ATP:</strong> Produzido diretamente por fosforilação.</li>
+  </ul>
+
+</body>
+</html>`;
+
+export const SAMPLE_MINDMAP = `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Mapa Mental - React Hooks</title>
+</head>
+<body>
+
+  <div class="mindmap-container">
+    <!-- Coluna Esquerda -->
+    <div class="mindmap-column column-left">
+      <div class="mindmap-node node-pink">
+        <h2>useState 🧪</h2>
+        <p>Permite adicionar estado local a componentes funcionais.</p>
+        <code>const [state, setState] = useState(initial);</code>
+      </div>
+      
+      <div class="mindmap-node node-purple">
+        <h2>useContext 🌐</h2>
+        <p>Acessa valores de Contextos React diretamente sem encadeamento de propriedades (prop drilling).</p>
+        <code>const value = useContext(MyContext);</code>
+      </div>
+    </div>
+
+    <!-- Centro -->
+    <div class="mindmap-center">
+      <div class="center-icon">⚡</div>
+      <h1>REACT HOOKS</h1>
+    </div>
+
+    <!-- Coluna Direita -->
+    <div class="mindmap-column column-right">
+      <div class="mindmap-node node-green">
+        <h2>useEffect 🔄</h2>
+        <p>Executa efeitos colaterais (chamadas de API, inscrições, manipulação do DOM).</p>
+        <div class="info"><span class="tag">Dica</span>Limpe efeitos retornando uma função!</div>
+      </div>
+      
+      <div class="mindmap-node node-orange">
+        <h2>useMemo / useCallback 🚀</h2>
+        <p><strong>useMemo:</strong> Memoriza valores calculados.</p>
+        <p><strong>useCallback:</strong> Memoriza instâncias de funções para otimizar re-renderizações.</p>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>`;

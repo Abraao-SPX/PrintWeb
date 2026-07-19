@@ -28,7 +28,7 @@ services:
       - DB_SSL_MODE=DISABLED
       - PORT=3000
       - JWT_SECRET=${JWT_SECRET:-REDACTED_DEV_JWT_FALLBACK}
-      - CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS:-http://localhost:3000}
+      - CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:5173}
     depends_on:
       - mysql
 

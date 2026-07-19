@@ -24,6 +24,7 @@ public class GlobalExceptionHandler {
     // Trata exceções de negócio com prefixos de mensagem
     @ExceptionHandler(RuntimeException.class)
     public ResponseEntity<?> handleRuntimeException(RuntimeException e) {
+        e.printStackTrace();
         String msg = e.getMessage();
         if (msg != null) {
             if (msg.startsWith("VALIDATION_ERROR: ")) {
@@ -36,6 +37,6 @@ public class GlobalExceptionHandler {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", msg.substring("NOT_FOUND: ".length())));
             }
         }
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("error", "Erro interno no servidor"));
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("error", "Erro interno no servidor: " + e.getMessage()));
     }
 }
