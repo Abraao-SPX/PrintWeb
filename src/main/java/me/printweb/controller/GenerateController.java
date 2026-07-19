@@ -40,7 +40,7 @@ public class GenerateController {
                 return ResponseEntity.ok(Map.of("htmlContent", "<div class=\"p-6 text-red-500 font-bold\">Erro: A chave da API do Gemini (GEMINI_API_KEY) não foi configurada no backend.</div>"));
             }
 
-            String url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=" + geminiApiKey;
+            String url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent?key=" + geminiApiKey;
 
             Map<String, Object> part = Map.of("text", prompt);
             Map<String, Object> content = Map.of("parts", List.of(part));
