@@ -75,6 +75,34 @@ public class AuthController {
         ));
     }
 
+    @GetMapping("/me")
+    public ResponseEntity<?> getMe() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        return ResponseEntity.ok(authService.getUserProfile(auth.getName()));
+    }
+
+    @PostMapping("/request-verification")
+    public ResponseEntity<?> requestVerification() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        
+        io.github.bucket4j.Bucket bucket = rateLimitingService.resolveBucket("verify:" + auth.getName(), 3, Duration.ofHours(1));
+        if (!bucket.tryConsume(1)) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(Map.of("error", "Muitas requisições. Tente novamente em 1 hora."));
+        }
+
+        return ResponseEntity.ok(authService.requestEmailVerification(auth.getName()));
+    }
+
+    @PostMapping("/verify-email")
+    public ResponseEntity<?> verifyEmail(@RequestBody Map<String, String> request) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String code = request.get("code");
+        if (code == null || code.isBlank()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Código é obrigatório."));
+        }
+        return ResponseEntity.ok(authService.verifyEmail(auth.getName(), code));
+    }
+
     @PostMapping("/logout")
     public ResponseEntity<?> logout() {
         return ResponseEntity.ok(Map.of(

@@ -60,4 +60,39 @@ public class EmailService {
             return false;
         }
     }
+
+    public boolean sendVerificationEmail(String email, String code) {
+        if (mailSender == null) {
+            log.warn("[EMAIL] JavaMailSender não configurado. E-mail de verificação simulado para: {}", email);
+            return false;
+        }
+
+        try {
+            MimeMessage message = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+            if (senderEmail != null && !senderEmail.isEmpty()) {
+                helper.setFrom(senderEmail);
+            }
+            helper.setTo(email);
+            helper.setSubject("Confirme seu e-mail - PrintWeb");
+
+            String htmlContent = "<div style=\"font-family: sans-serif; max-width: 500px; padding: 20px; border: 1px solid #e1e4e8; border-radius: 8px;\">" +
+                    "<h2 style=\"color: #0d2b45; margin-top: 0;\">Verificação de E-mail - PrintWeb</h2>" +
+                    "<p>Olá,</p>" +
+                    "<p>Para utilizar os recursos de Inteligência Artificial da plataforma, precisamos confirmar seu e-mail.</p>" +
+                    "<div style=\"background: #f0f4f8; padding: 15px; border-radius: 6px; text-align: center; margin: 20px 0;\">" +
+                    "<span style=\"font-size: 24px; font-weight: bold; letter-spacing: 4px; color: #0d2b45;\">" + code + "</span>" +
+                    "</div>" +
+                    "<p style=\"font-size: 12px; color: #7f8c8d;\">Se você não solicitou essa verificação, ignore este e-mail.</p>" +
+                    "</div>";
+
+            helper.setText("Seu código de verificação é: " + code, htmlContent);
+            mailSender.send(message);
+            log.info("[EMAIL] E-mail de verificação enviado com sucesso para: {}", email);
+            return true;
+        } catch (Exception e) {
+            log.error("[EMAIL] Falha ao enviar e-mail de verificação via SMTP para: {}", email, e);
+            return false;
+        }
+    }
 }

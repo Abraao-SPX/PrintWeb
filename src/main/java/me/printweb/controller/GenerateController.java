@@ -13,6 +13,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.util.List;
 import java.util.Map;
+import me.printweb.model.User;
+import me.printweb.repository.UserRepository;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 @RestController
 @RequestMapping("/api")
@@ -22,9 +26,23 @@ public class GenerateController {
     private String geminiApiKey;
 
     private final RestTemplate restTemplate = new RestTemplate();
+    private final UserRepository userRepository;
+
+    public GenerateController(UserRepository userRepository) {
+        this.userRepository = userRepository;
+    }
 
     @PostMapping("/generate")
-    public ResponseEntity<Map<String, String>> generate(@RequestBody GenerateRequest request) {
+    public ResponseEntity<?> generate(@RequestBody GenerateRequest request) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.isAuthenticated() && !auth.getName().equals("anonymousUser")) {
+            User user = userRepository.findByEmail(auth.getName()).orElse(null);
+            if (user == null || !user.isEmailVerified()) {
+                return ResponseEntity.status(403).body(Map.of("error", "Você precisa verificar seu e-mail no perfil para utilizar os recursos de IA."));
+            }
+        } else {
+            return ResponseEntity.status(401).body(Map.of("error", "Você precisa estar logado para usar a IA."));
+        }
         String notes = request.getNotes() != null ? request.getNotes() : "";
         String theme = request.getTheme() != null ? request.getTheme() : "Padrão";
 

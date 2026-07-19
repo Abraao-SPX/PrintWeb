@@ -19,7 +19,9 @@ import {
   Code,
   Info,
   CheckCircle2,
+  CheckCircle,
   AlertTriangle,
+  AlertCircle,
   XCircle,
   ExternalLink,
   ChevronRight,
@@ -27,9 +29,11 @@ import {
   Lock,
   Loader2,
   Eye,
+  EyeOff,
   Settings,
   HelpCircle,
-  Copy
+  Copy,
+  Menu
 } from "lucide-react";
 import {
   THEME_CONFIGS,
@@ -182,6 +186,7 @@ export default function App() {
   const [currentPdfId, setCurrentPdfId] = useState<number | null>(null);
   const [title, setTitle] = useState<string>("Ficha de Estudos - Ciclo de Krebs");
   const [htmlContent, setHtmlContent] = useState<string>(SAMPLE_STUDY_SHEET);
+  const [mindmapHtmlContent, setMindmapHtmlContent] = useState<string>("");
 
   // Nielsen's Heuristics: State tracking for Visibility of System Status (Heuristic 1)
   const [initialTitle, setInitialTitle] = useState<string>("Ficha de Estudos - Ciclo de Krebs");
@@ -200,12 +205,13 @@ export default function App() {
   const [selectedTheme, setSelectedTheme] = useState<string>("classic");
 
   // UI Tabs & Views
-  const [activeTab, setActiveTab] = useState<"ai" | "editor" | "guide">("ai");
+  const [activeTab, setActiveTab] = useState<"ai" | "editor" | "components" | "profile">("components");
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(true);
   const [mobileView, setMobileView] = useState<"edit" | "preview">("edit");
   const [previewRefreshKey, setPreviewRefreshKey] = useState<number>(0);
 
   // AI Generator Form States
+  const [aiMode, setAiMode] = useState<"generate" | "format">("generate");
   const [aiNotes, setAiNotes] = useState<string>("");
   const [isGenerating, startGeneratingTransition] = useTransition();
 
@@ -218,12 +224,17 @@ export default function App() {
   const [authCode, setAuthCode] = useState<string>("");
   const [authConfirmPassword, setAuthConfirmPassword] = useState<string>("");
   const [serverOtpHint, setServerOtpHint] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState<boolean>(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState<boolean>(false);
 
   // Notification Toast state
   const [notification, setNotification] = useState<{
     type: "success" | "error" | "info";
     message: string;
   } | null>(null);
+
+  const [userProfile, setUserProfile] = useState<{ id: number, username: string, email: string, role: string, emailVerified: boolean } | null>(null);
+  const [verificationInput, setVerificationInput] = useState<string>("");
 
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const monacoEditorRef = useRef<any>(null);
@@ -234,20 +245,61 @@ export default function App() {
 
   const insertSnippet = (snippetHtml: string) => {
     const iframe = iframeRef.current;
+    if (activeTab === "components" && iframe && iframe.contentDocument) {
+      const doc = iframe.contentDocument;
+      
+      // Tratamento especial para inserção de nós do mapa mental
+      if (snippetHtml.includes('mindmap-node')) {
+        const selection = doc.getSelection();
+        let targetColumn = doc.querySelector('.column-left') || doc.querySelector('.mindmap-column');
+        
+        if (selection && selection.anchorNode) {
+          const node = selection.anchorNode.nodeType === 3 ? selection.anchorNode.parentNode : selection.anchorNode;
+          const closestColumn = (node as Element)?.closest?.('.mindmap-column');
+          if (closestColumn) {
+            targetColumn = closestColumn;
+          }
+        }
+        
+        if (targetColumn) {
+          const tempDiv = doc.createElement('div');
+          tempDiv.innerHTML = snippetHtml.trim();
+          const newNode = tempDiv.firstElementChild;
+          if (newNode) {
+            targetColumn.appendChild(newNode);
+            const editorNode = doc.getElementById('editor-content') || doc.body;
+            editorNode.dispatchEvent(new Event('input', { bubbles: true }));
+            return;
+          }
+        }
+      }
+
+      doc.execCommand('insertHTML', false, snippetHtml);
+      const editorNode = doc.getElementById('editor-content') || doc.body;
+      editorNode.dispatchEvent(new Event('input', { bubbles: true }));
+      return;
+    }
+    
     if (iframe && document.activeElement === iframe) {
-      iframe.contentWindow?.document.execCommand('insertHTML', false, snippetHtml);
-      iframe.contentWindow?.document.body.dispatchEvent(new Event('input', { bubbles: true }));
+      iframe.contentDocument?.execCommand('insertHTML', false, snippetHtml);
+      const editorNode = iframe.contentDocument?.getElementById('editor-content') || iframe.contentDocument?.body;
+      editorNode?.dispatchEvent(new Event('input', { bubbles: true }));
       return;
     }
 
     const editor = monacoEditorRef.current;
-    if (editor) {
+    if (editor && activeTab === "editor") {
       const selection = editor.getSelection();
       const op = { identifier: { major: 1, minor: 1 }, range: selection, text: snippetHtml, forceMoveMarkers: true };
       editor.executeEdits("snippets", [op]);
       editor.focus();
     } else {
-      setHtmlContent((prev: string) => prev + '\n' + snippetHtml);
+      if (selectedFormat === "mindmap") {
+        setMindmapHtmlContent((prev: string) => (prev || formatMindMapHTML(htmlContent)) + '\n' + snippetHtml);
+      } else {
+        setHtmlContent((prev: string) => prev + '\n' + snippetHtml);
+        setMindmapHtmlContent("");
+      }
     }
   };
 
@@ -367,20 +419,65 @@ export default function App() {
   // Profile Fetch to verify Session Validity
   const fetchProtectedProfile = async (sessionToken: string) => {
     try {
-      const res = await fetch("/protected", {
+      const res = await fetch("/me", {
         headers: { Authorization: `Bearer ${sessionToken}` }
       });
       if (res.ok) {
         const data = await res.json();
         setIsAuthenticated(true);
-        setUserEmail(data.session?.email || "");
-        setUsername(data.session?.username || "Estudante");
+        setUserEmail(data.email || "");
+        setUsername(data.username || "Estudante");
+        setUserProfile(data);
       } else {
-        // Token expired or invalid
+        // Se a rota /me falhar, tenta a antiga /protected para compatibilidade se necessário, ou desloga
         handleLogoutLocal();
       }
     } catch (err) {
       console.error("Error verifying profile:", err);
+    }
+  };
+
+  const handleRequestVerification = async () => {
+    const token = localStorage.getItem("printweb_token");
+    if (!token) return;
+    try {
+      const res = await fetch("/request-verification", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const data = await res.json();
+      if (res.ok) {
+        showToast(data.message || "Código enviado!", "success");
+      } else {
+        showToast(data.error || "Erro ao solicitar código", "error");
+      }
+    } catch (err) {
+      showToast("Erro na comunicação com o servidor", "error");
+    }
+  };
+
+  const handleVerifyCode = async () => {
+    const token = localStorage.getItem("printweb_token");
+    if (!token) return;
+    try {
+      const res = await fetch("/verify-email", {
+        method: "POST",
+        headers: { 
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}` 
+        },
+        body: JSON.stringify({ code: verificationInput })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        showToast(data.message || "E-mail verificado!", "success");
+        setVerificationInput("");
+        fetchProtectedProfile(token); // Reload profile
+      } else {
+        showToast(data.error || "Código inválido", "error");
+      }
+    } catch (err) {
+      showToast("Erro ao verificar código", "error");
     }
   };
 
@@ -509,6 +606,7 @@ export default function App() {
         setCurrentPdfId(data.id);
         setTitle(data.title);
         setHtmlContent(data.htmlContent);
+        setMindmapHtmlContent("");
         
         // Update initial state for tracking modifications (Heuristic 1: Visibility of system status)
         setInitialTitle(data.title);
@@ -557,7 +655,10 @@ export default function App() {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`
         },
-        body: JSON.stringify({ title, htmlContent })
+        body: JSON.stringify({ 
+           title, 
+           htmlContent: selectedFormat === 'mindmap' ? (mindmapHtmlContent || formatMindMapHTML(htmlContent)) : htmlContent 
+        })
       });
 
       const data = await res.json();
@@ -609,6 +710,7 @@ export default function App() {
           setCurrentPdfId(data.pdf.id);
           setTitle(lastDeletedPdf.title);
           setHtmlContent(lastDeletedPdf.htmlContent);
+          setMindmapHtmlContent("");
           setInitialTitle(lastDeletedPdf.title);
           setInitialHtml(lastDeletedPdf.htmlContent);
           setIsDirty(false);
@@ -666,6 +768,7 @@ export default function App() {
           const defaultHtml = selectedFormat === "pdf" ? SAMPLE_STUDY_SHEET : SAMPLE_MINDMAP;
           setTitle(defaultTitle);
           setHtmlContent(defaultHtml);
+          setMindmapHtmlContent("");
           setInitialTitle(defaultTitle);
           setInitialHtml(defaultHtml);
           setIsDirty(false);
@@ -692,6 +795,7 @@ export default function App() {
     
     setTitle(defaultTitle);
     setHtmlContent(defaultHtml);
+    setMindmapHtmlContent("");
     setInitialTitle(defaultTitle);
     setInitialHtml(defaultHtml);
     setIsDirty(false);
@@ -706,13 +810,26 @@ export default function App() {
       return;
     }
 
-    const themePrompt = THEME_CONFIGS[selectedTheme]?.prompt || THEME_CONFIGS["classic"].prompt;
+    let themePrompt = THEME_CONFIGS[selectedTheme]?.prompt || THEME_CONFIGS["classic"].prompt;
+    
+    if (aiMode === "format") {
+      themePrompt = `ATUE APENAS COMO UM DESIGNER/FORMATADOR. 
+NÃO INVENTE MATÉRIA OU CONTEÚDO EXTRA. O usuário irá colar suas próprias anotações de aula ou textos crus.
+Seu único objetivo é organizar esse texto usando as estruturas HTML visuais listadas abaixo.
+Crie subtítulos pertinentes, converta blocos de texto em listas com bullet points, destaque palavras-chave em negrito, utilize tabelas ou caixas de dicas (quando apropriado), e distribua tudo perfeitamente dentro do layout. Mantenha a fidelidade da matéria original.
+
+${themePrompt}`;
+    }
 
     startGeneratingTransition(async () => {
       try {
+        const token = localStorage.getItem("printweb_token");
         const res = await fetch("/api/generate", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { 
+            "Content-Type": "application/json",
+            "Authorization": token ? `Bearer ${token}` : ""
+          },
           body: JSON.stringify({
             notes: aiNotes,
             theme: selectedTheme,
@@ -723,6 +840,7 @@ export default function App() {
         const data = await res.json();
         if (res.ok) {
           setHtmlContent(data.htmlContent);
+          setMindmapHtmlContent("");
           
           let newTitle = `Ficha - ${aiNotes.slice(0, 30)}...`;
           const match = data.htmlContent.match(/<h1>([^<]+)<\/h1>/i);
@@ -738,7 +856,7 @@ export default function App() {
           setActiveTab("editor");
           showToast("Ficha de estudos gerada com perfeição!", "success");
         } else {
-          showToast(data.error || "Ocorreu um erro ao gerar com IA.", "error");
+          showToast(data.error || "Falha ao gerar o material.", "error");
         }
       } catch (err: any) {
         console.error(err);
@@ -759,11 +877,21 @@ export default function App() {
 
   const isSyncingRef = useRef(false);
 
+  const selectedFormatRef = useRef(selectedFormat);
+  useEffect(() => {
+    selectedFormatRef.current = selectedFormat;
+  }, [selectedFormat]);
+
   useEffect(() => {
     const handleMessage = (e: MessageEvent) => {
       if (e.data && e.data.type === 'IFRAME_CONTENT_UPDATE') {
         isSyncingRef.current = true;
-        setHtmlContent(e.data.html);
+        if (selectedFormatRef.current === 'mindmap') {
+            setMindmapHtmlContent(e.data.html);
+        } else {
+            setHtmlContent(e.data.html);
+            setMindmapHtmlContent("");
+        }
       }
     };
     window.addEventListener('message', handleMessage);
@@ -777,11 +905,11 @@ export default function App() {
     const updateIframe = () => {
       if (iframe && iframe.contentDocument) {
         if (!isSyncingRef.current) {
-          const body = iframe.contentDocument.body;
-          const displayHtml = selectedFormat === 'mindmap' ? formatMindMapHTML(htmlContent) : getCleanHtmlContent();
-          if (body && body.innerHTML !== displayHtml) {
+          const editorNode = iframe.contentDocument.getElementById('editor-content') || iframe.contentDocument.body;
+          const displayHtml = selectedFormat === 'mindmap' ? (mindmapHtmlContent || formatMindMapHTML(htmlContent)) : getCleanHtmlContent();
+          if (editorNode && editorNode.innerHTML !== displayHtml) {
             const scrollTop = iframe.contentWindow?.scrollY || 0;
-            body.innerHTML = displayHtml;
+            editorNode.innerHTML = displayHtml;
             // Only scroll if there's actually a height to scroll to
             if (scrollTop > 0) {
               iframe.contentWindow?.scrollTo(0, scrollTop);
@@ -797,7 +925,7 @@ export default function App() {
       iframe.addEventListener('load', updateIframe);
       return () => iframe.removeEventListener('load', updateIframe);
     }
-  }, [htmlContent, selectedFormat, selectedTheme, previewRefreshKey]);
+  }, [htmlContent, mindmapHtmlContent, selectedFormat, selectedTheme, previewRefreshKey]);
 
   // Strip <style> tags generated by AI so the Theme CSS takes full effect
   const getCleanHtmlContent = () => {
@@ -814,14 +942,198 @@ export default function App() {
         <head>
           <meta charset="UTF-8">
           <style>
+            html {
+              background-color: #f1f5f9;
+              padding: 20px;
+              box-sizing: border-box;
+              min-height: 100%;
+            }
+            body {
+              max-width: 794px;
+              margin: 0 auto;
+              background-color: #ffffff;
+              min-height: 1123px;
+              padding: 40px;
+              box-sizing: border-box;
+              box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+              border-radius: 4px;
+              position: relative;
+              display: flex;
+              flex-direction: column;
+            }
+            #editor-content {
+              outline: none;
+              flex-grow: 1;
+              min-height: 100%;
+              cursor: text;
+            }
             ${config.css}
+            #floating-toolbar {
+              display: none;
+              position: absolute;
+              background: #0f172a;
+              border-radius: 8px;
+              padding: 6px;
+              box-shadow: 0 10px 15px -3px rgba(0,0,0,0.2);
+              z-index: 99999;
+              gap: 4px;
+              align-items: center;
+              transition: opacity 0.2s;
+            }
+            #floating-toolbar button {
+              background: transparent;
+              border: none;
+              color: white;
+              cursor: pointer;
+              padding: 6px 10px;
+              border-radius: 4px;
+              font-family: sans-serif;
+              font-size: 14px;
+              font-weight: bold;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+            }
+            #floating-toolbar button:hover {
+              background: #334155;
+            }
+            #floating-toolbar input[type="color"] {
+              width: 24px;
+              height: 24px;
+              border: none;
+              padding: 0;
+              border-radius: 4px;
+              cursor: pointer;
+              background: transparent;
+              margin: 0 4px;
+            }
+            .divider {
+              width: 1px;
+              height: 20px;
+              background: #334155;
+              margin: 0 4px;
+            }
           </style>
         </head>
-        <body contenteditable="true" style="outline: none;">
+        <body>
+          <div id="editor-content" contenteditable="true"></div>
+          <div id="floating-toolbar" contenteditable="false">
+            <button onclick="document.execCommand('bold', false, null); document.getElementById('editor-content').dispatchEvent(new Event('input', {bubbles:true}))" title="Negrito">B</button>
+            <button onclick="document.execCommand('italic', false, null); document.getElementById('editor-content').dispatchEvent(new Event('input', {bubbles:true}))" title="Itálico">I</button>
+            <button onclick="document.execCommand('underline', false, null); document.getElementById('editor-content').dispatchEvent(new Event('input', {bubbles:true}))" title="Sublinhado">U</button>
+            <div class="divider"></div>
+            <input type="color" oninput="document.execCommand('foreColor', false, this.value); document.getElementById('editor-content').dispatchEvent(new Event('input', {bubbles:true}))" title="Cor do Texto" />
+            <input type="color" value="#ffff00" oninput="document.execCommand('hiliteColor', false, this.value); document.getElementById('editor-content').dispatchEvent(new Event('input', {bubbles:true}))" title="Cor de Fundo" />
+          </div>
         </body>
         <script>
-          document.body.addEventListener('input', function() {
-            window.parent.postMessage({ type: 'IFRAME_CONTENT_UPDATE', html: document.body.innerHTML }, '*');
+          const editorContent = document.getElementById('editor-content');
+          editorContent.addEventListener('input', function() {
+            window.parent.postMessage({ type: 'IFRAME_CONTENT_UPDATE', html: editorContent.innerHTML }, '*');
+          });
+          
+          document.addEventListener('selectionchange', function() {
+            const selection = window.getSelection();
+            const toolbar = document.getElementById('floating-toolbar');
+            if (selection && selection.toString().trim() !== '' && selection.rangeCount > 0) {
+              const range = selection.getRangeAt(0);
+              const rect = range.getBoundingClientRect();
+              const bodyRect = document.body.getBoundingClientRect();
+              
+              toolbar.style.display = 'flex';
+              
+              const toolbarHeight = toolbar.offsetHeight || 40;
+              const top = rect.top - bodyRect.top - toolbarHeight - 12;
+              const left = rect.left - bodyRect.left + (rect.width / 2) - (toolbar.offsetWidth / 2);
+              
+              toolbar.style.top = Math.max(0, top) + 'px';
+              toolbar.style.left = Math.max(0, left) + 'px';
+            } else {
+              toolbar.style.display = 'none';
+            }
+          });
+
+          document.getElementById('floating-toolbar').addEventListener('mousedown', function(e) {
+            e.preventDefault();
+          });
+
+          // Permite clicar em qualquer lugar da tela (margens ou fundo) para focar no editor
+          document.addEventListener('click', function(e) {
+            if (
+              e.target === document.documentElement || 
+              e.target === document.body || 
+              (e.target.classList && (e.target.classList.contains('mindmap-container') || e.target.classList.contains('mindmap-column')))
+            ) {
+              const editor = document.getElementById('editor-content');
+              editor.focus();
+              
+              const sel = window.getSelection();
+              if (!sel.anchorNode || sel.anchorNode === editor || sel.anchorNode === document.body) {
+                const range = document.createRange();
+                range.selectNodeContents(editor);
+                range.collapse(false);
+                sel.removeAllRanges();
+                sel.addRange(range);
+              }
+            }
+          });
+
+          // Permite dar duplo clique em qualquer área vazia para criar uma caixa livre (posição absoluta)
+          document.addEventListener('dblclick', function(e) {
+            // Ignora se o usuário clicou dentro de textos ou caixas já existentes
+            const isText = e.target.tagName && ['P','H1','H2','H3','H4','SPAN','B','STRONG','I','EM'].includes(e.target.tagName);
+            const isInsideNode = e.target.closest('.mindmap-node') || e.target.closest('table') || e.target.closest('.info') || e.target.closest('.warn');
+            
+            // Só executa se for numa área de fundo / em branco
+            if (!isText && !isInsideNode) {
+              const div = document.createElement('div');
+              const isMindmap = document.querySelector('.mindmap-container') !== null;
+              
+              if (isMindmap) {
+                div.className = 'mindmap-node node-blue';
+                div.innerHTML = '<h2>Novo Tópico</h2><p>Escreva aqui...</p>';
+              } else {
+                div.style.border = '2px dashed #cbd5e1';
+                div.style.padding = '12px';
+                div.style.backgroundColor = '#ffffff';
+                div.style.borderRadius = '8px';
+                div.style.boxShadow = '0 4px 6px -1px rgba(0, 0, 0, 0.1)';
+                div.style.minWidth = '200px';
+                div.innerHTML = '<p>Texto livre...</p>';
+              }
+              
+              div.style.position = 'absolute';
+              // Posição exata do clique
+              div.style.left = e.pageX + 'px';
+              div.style.top = e.pageY + 'px';
+              div.style.zIndex = '100';
+              
+              // Se tivermos um container de mapa mental, anexa nele, senão no editor principal
+              const container = document.querySelector('.mindmap-container') || document.getElementById('editor-content');
+              
+              // Se anexar no container do mapa mental, a posição precisa ser ajustada caso o container seja relativo
+              if (container.classList.contains('mindmap-container')) {
+                 const rect = container.getBoundingClientRect();
+                 div.style.left = (e.clientX - rect.left + container.scrollLeft) + 'px';
+                 div.style.top = (e.clientY - rect.top + container.scrollTop) + 'px';
+              }
+              
+              container.appendChild(div);
+              
+              // Notifica o React da nova caixa
+              const editor = document.getElementById('editor-content');
+              editor.dispatchEvent(new Event('input', {bubbles:true}));
+              
+              // Foca no novo elemento
+              const targetFocus = isMindmap ? div.querySelector('h2') : div.querySelector('p');
+              if (targetFocus) {
+                const sel = window.getSelection();
+                const range = document.createRange();
+                range.selectNodeContents(targetFocus);
+                sel.removeAllRanges();
+                sel.addRange(range);
+              }
+            }
           });
         </script>
       </html>
@@ -831,7 +1143,7 @@ export default function App() {
   // Print PDF using native engine from Iframe context
   const triggerPrint = () => {
     const config = THEME_CONFIGS[selectedTheme] || THEME_CONFIGS["classic"];
-    const displayHtml = selectedFormat === 'mindmap' ? formatMindMapHTML(htmlContent) : getCleanHtmlContent();
+    const displayHtml = selectedFormat === 'mindmap' ? (mindmapHtmlContent || formatMindMapHTML(htmlContent)) : getCleanHtmlContent();
     const printHtml = `
       <!DOCTYPE html>
       <html lang="pt-BR">
@@ -869,7 +1181,7 @@ export default function App() {
     }
 
     const config = THEME_CONFIGS[selectedTheme] || THEME_CONFIGS["classic"];
-    const displayHtml = selectedFormat === 'mindmap' ? formatMindMapHTML(htmlContent) : getCleanHtmlContent();
+    const displayHtml = selectedFormat === 'mindmap' ? (mindmapHtmlContent || formatMindMapHTML(htmlContent)) : getCleanHtmlContent();
     
     const overrideStyle = `
       <style>
@@ -934,7 +1246,7 @@ export default function App() {
             title="Toggle Sidebar"
             id="toggle-sidebar-btn"
           >
-            <History className="w-5 h-5" />
+            <Menu className="w-5 h-5" />
           </button>
           
           <div className="flex items-center gap-2">
@@ -975,12 +1287,16 @@ export default function App() {
                 {username ? username[0] : "U"}
               </div>
               <button
-                onClick={handleLogoutLocal}
-                className="p-1.5 hover:bg-slate-200 rounded-full text-slate-500 hover:text-rose-500 transition-colors cursor-pointer"
-                title="Sair"
-                id="logout-btn"
+                onClick={() => setActiveTab("profile")}
+                className={`p-1.5 rounded-full transition-colors cursor-pointer ${
+                  activeTab === "profile" 
+                    ? "bg-sky-200 text-sky-700" 
+                    : "hover:bg-slate-200 text-slate-500 hover:text-sky-600"
+                }`}
+                title="Perfil"
+                id="profile-header-btn"
               >
-                <LogOut className="w-4 h-4" />
+                <User className="w-4 h-4" />
               </button>
             </div>
           ) : (
@@ -1221,16 +1537,16 @@ export default function App() {
                 Editor HTML
               </button>
               <button
-                onClick={() => setActiveTab("guide")}
+                onClick={() => setActiveTab("components")}
                 className={`h-9 px-3 sm:px-4 rounded-lg text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer ${
-                  activeTab === "guide"
+                  activeTab === "components"
                     ? "bg-slate-50 text-sky-600 border border-slate-200/60 shadow-xs"
                     : "text-slate-500 hover:text-slate-800"
                 }`}
-                id="guide-tab-btn"
+                id="components-tab-btn"
               >
-                <Info className="w-3.5 h-3.5 text-slate-500" />
-                Guia do Tema
+                <Plus className="w-3.5 h-3.5 text-slate-500" />
+                Blocos & Design
               </button>
             </div>
             
@@ -1264,6 +1580,97 @@ export default function App() {
           {/* Tab Content Panels */}
           <div className="flex-1 overflow-hidden relative">
             <AnimatePresence mode="wait">
+              {activeTab === "profile" && (
+                <motion.div
+                  key="profile-tab"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  transition={{ duration: 0.15 }}
+                  className="h-full flex flex-col p-4 sm:p-6 overflow-y-auto space-y-6"
+                >
+                  <div className="max-w-xl mx-auto w-full space-y-6 py-2 sm:py-4">
+                    <div className="space-y-2">
+                      <h2 className="text-xl font-extrabold text-slate-800 tracking-tight">
+                        Seu Perfil
+                      </h2>
+                      <p className="text-xs text-slate-500 leading-relaxed font-medium">
+                        Gerencie suas informações e verifique sua conta.
+                      </p>
+                    </div>
+
+                    <div className="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm space-y-6">
+                      <div className="space-y-4">
+                        <div>
+                          <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Usuário</label>
+                          <div className="text-sm font-semibold text-slate-800 bg-slate-50 p-3 rounded-lg border border-slate-200">{userProfile?.username || username}</div>
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">E-mail</label>
+                          <div className="text-sm font-semibold text-slate-800 bg-slate-50 p-3 rounded-lg border border-slate-200">{userProfile?.email || userEmail}</div>
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Status da Conta</label>
+                          <div className="flex items-center gap-3">
+                            {userProfile?.emailVerified ? (
+                              <div className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg text-xs font-bold">
+                                <CheckCircle className="w-4 h-4" />
+                                E-mail Verificado (Acesso IA Liberado)
+                              </div>
+                            ) : (
+                              <div className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-50 text-amber-700 border border-amber-200 rounded-lg text-xs font-bold">
+                                <AlertCircle className="w-4 h-4" />
+                                E-mail Não Verificado
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+
+                      {!userProfile?.emailVerified && (
+                        <div className="pt-4 border-t border-slate-200 space-y-4">
+                          <p className="text-xs text-slate-600 font-medium">
+                            Verifique seu e-mail para utilizar o gerador de IA.
+                          </p>
+                          <div className="flex gap-2">
+                            <button
+                              onClick={handleRequestVerification}
+                              className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold rounded-lg transition-colors"
+                            >
+                              Enviar Código
+                            </button>
+                            <input
+                              type="text"
+                              value={verificationInput}
+                              onChange={(e) => setVerificationInput(e.target.value)}
+                              placeholder="Código recebido"
+                              className="flex-1 px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
+                            />
+                            <button
+                              onClick={handleVerifyCode}
+                              disabled={!verificationInput}
+                              className="px-4 py-2 bg-sky-500 hover:bg-sky-600 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-bold rounded-lg transition-colors"
+                            >
+                              Verificar
+                            </button>
+                          </div>
+                        </div>
+                      )}
+
+                      <div className="pt-6 border-t border-slate-200 flex justify-end">
+                        <button
+                          onClick={handleLogoutLocal}
+                          className="flex items-center gap-2 px-4 py-2 bg-rose-50 text-rose-600 hover:bg-rose-100 hover:text-rose-700 text-xs font-bold rounded-lg transition-colors cursor-pointer"
+                        >
+                          <LogOut className="w-4 h-4" />
+                          Sair da Conta
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </motion.div>
+              )}
+
               {activeTab === "ai" && (
                 <motion.div
                   key="ai-tab"
@@ -1302,30 +1709,55 @@ export default function App() {
                         </div>
                       )}
 
-                      <div className="space-y-3">
-                        <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                          Escolha um Modelo Rápido para Começar (Heurística de Reconhecimento):
-                        </label>
-                        <div className="flex flex-wrap gap-1.5 pb-1">
-                          {QUICK_TEMPLATES.map((tpl, idx) => (
-                            <button
-                              key={idx}
-                              type="button"
-                              onClick={() => {
-                                setAiNotes(tpl.text);
-                                showToast(`Modelo "${tpl.label.split(" ")[1]}" carregado!`, "info");
-                              }}
-                              className="px-2.5 py-1 bg-slate-50 hover:bg-sky-50 border border-slate-200 hover:border-sky-200 rounded-full text-[10px] font-semibold text-slate-600 hover:text-sky-700 transition-all cursor-pointer shadow-2xs"
-                            >
-                              {tpl.label}
-                            </button>
-                          ))}
-                        </div>
+                      <div className="flex bg-slate-100 p-1 rounded-lg border border-slate-200/60 mb-2">
+                        <button
+                          onClick={() => setAiMode("generate")}
+                          className={`flex-1 py-1.5 px-3 text-[10px] font-bold rounded-md uppercase tracking-wider transition-all cursor-pointer ${
+                            aiMode === "generate"
+                              ? "bg-white text-sky-600 shadow-sm"
+                              : "text-slate-500 hover:text-slate-700"
+                          }`}
+                        >
+                          Gerar por Tema
+                        </button>
+                        <button
+                          onClick={() => setAiMode("format")}
+                          className={`flex-1 py-1.5 px-3 text-[10px] font-bold rounded-md uppercase tracking-wider transition-all cursor-pointer ${
+                            aiMode === "format"
+                              ? "bg-white text-sky-600 shadow-sm"
+                              : "text-slate-500 hover:text-slate-700"
+                          }`}
+                        >
+                          Formatar Resumo
+                        </button>
                       </div>
+
+                      {aiMode === "generate" && (
+                        <div className="space-y-3">
+                          <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                            Modelos Rápidos (Gerador Mágico):
+                          </label>
+                          <div className="flex flex-wrap gap-1.5 pb-1">
+                            {QUICK_TEMPLATES.map((tpl, idx) => (
+                              <button
+                                key={idx}
+                                type="button"
+                                onClick={() => {
+                                  setAiNotes(tpl.text);
+                                  showToast(`Modelo "${tpl.label.split(" ")[1]}" carregado!`, "info");
+                                }}
+                                className="px-2.5 py-1 bg-slate-50 hover:bg-sky-50 border border-slate-200 hover:border-sky-200 rounded-full text-[10px] font-semibold text-slate-600 hover:text-sky-700 transition-all cursor-pointer shadow-2xs"
+                              >
+                                {tpl.label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
 
                       <div className="space-y-2">
                         <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                          Seu Assunto, Roteiro ou Anotações Brutas
+                          {aiMode === "generate" ? "Digite o assunto (ex: Revolução Francesa):" : "Cole suas anotações bagunçadas de aula:"}
                         </label>
                         <div className="relative">
                           <textarea
@@ -1333,7 +1765,7 @@ export default function App() {
                             onChange={(e) => setAiNotes(e.target.value)}
                             rows={8}
                             className="w-full bg-white border border-slate-200 rounded-xl p-4 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition-all font-sans leading-relaxed resize-none shadow-2xs"
-                            placeholder="Cole aqui anotações de aula, tópicos avulsos ou escreva o tema desejado..."
+                            placeholder={aiMode === "generate" ? "O que vamos criar hoje? Ex: Fazer um resumo de Física sobre Leis de Newton com dicas e fórmulas." : "Cole aqui seu texto cru para a IA ler, destacar palavras-chave, criar subtítulos e organizar perfeitamente no template PDF..."}
                             id="ai-notes-textarea"
                           />
                           <div className="absolute bottom-3 right-3 text-[10px] text-slate-400 font-mono">
@@ -1343,19 +1775,32 @@ export default function App() {
                       </div>
 
                       {/* Sparkle Generation Button */}
-                      <button
-                        onClick={generateWithAI}
-                        disabled={isGenerating || !aiNotes.trim()}
-                        className={`w-full py-3 px-6 rounded-xl flex items-center justify-center gap-2 text-xs font-bold transition-all ${
-                          isGenerating
-                            ? "bg-slate-100 text-slate-400 cursor-not-allowed border border-slate-200"
-                            : "bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500 active:from-sky-700 active:to-blue-700 text-white shadow-sm shadow-sky-600/10 cursor-pointer pulsing-effect"
-                        }`}
-                        id="generate-ai-btn"
-                      >
-                        <Sparkles className="w-4 h-4 text-sky-200" />
-                        Gerar Ficha de Estudos Estilizada
-                      </button>
+                      {!userProfile?.emailVerified ? (
+                        <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl flex items-start gap-3">
+                          <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+                          <div>
+                            <h4 className="text-sm font-bold text-amber-800">Verificação Necessária</h4>
+                            <p className="text-xs text-amber-700 mt-1">Para utilizar a Inteligência Artificial, você precisa verificar o seu e-mail.</p>
+                            <button onClick={() => setActiveTab("profile")} className="mt-2 text-xs font-bold text-amber-600 hover:text-amber-800 underline cursor-pointer">
+                              Ir para o Perfil
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <button
+                          onClick={generateWithAI}
+                          disabled={isGenerating || !aiNotes.trim()}
+                          className={`w-full py-3 px-6 rounded-xl flex items-center justify-center gap-2 text-xs font-bold transition-all ${
+                            isGenerating
+                              ? "bg-slate-100 text-slate-400 cursor-not-allowed border border-slate-200"
+                              : "bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500 active:from-sky-700 active:to-blue-700 text-white shadow-sm shadow-sky-600/10 cursor-pointer pulsing-effect"
+                          }`}
+                          id="generate-ai-btn"
+                        >
+                          <Sparkles className="w-4 h-4 text-sky-200" />
+                          {aiMode === "generate" ? "Criar Ficha do Zero" : "Diagramar meu Texto"}
+                        </button>
+                      )}
 
 
                       {/* Loading status box */}
@@ -1404,8 +1849,15 @@ export default function App() {
                         height="100%"
                         language="html"
                         theme="light"
-                        value={htmlContent}
-                        onChange={(val) => setHtmlContent(val || '')}
+                        value={selectedFormat === 'mindmap' ? (mindmapHtmlContent || formatMindMapHTML(htmlContent)) : htmlContent}
+                        onChange={(val) => {
+                            if (selectedFormat === 'mindmap') {
+                                setMindmapHtmlContent(val || '');
+                            } else {
+                                setHtmlContent(val || '');
+                                setMindmapHtmlContent("");
+                            }
+                        }}
                         onMount={handleEditorDidMount}
                         options={{
                           minimap: { enabled: false },
@@ -1420,9 +1872,9 @@ export default function App() {
                 </motion.div>
               )}
 
-              {activeTab === "guide" && (
+              {activeTab === "components" && (
                 <motion.div
-                  key="guide-tab"
+                  key="components-tab"
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -10 }}
@@ -1431,88 +1883,174 @@ export default function App() {
                 >
                   <div className="max-w-2xl mx-auto w-full space-y-6">
                     <div>
-                      <h3 className="text-base font-extrabold text-slate-800">Guia de Classes Visual</h3>
+                      <h3 className="text-base font-extrabold text-slate-800">Blocos Interativos (Drag & Drop)</h3>
                       <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                        Este tema possui classes CSS exclusivas que você ou a IA podem utilizar no código HTML para criar caixas flutuantes, tabelas e avisos integrados.
+                        Clique ou arraste um bloco abaixo para inseri-lo no documento e edite diretamente na folha A4 ao lado.
                       </p>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
-                        <span className="text-[10px] font-mono font-bold text-blue-500 uppercase">Informação / Dica</span>
-                        <div className="p-3 bg-blue-50 border-l-4 border-blue-500 text-blue-800 text-xs rounded-r-lg">
-                          <strong>Dica:</strong> Seu texto explicativo vai aqui.
-                        </div>
-                        <pre className="text-[10px] font-mono text-slate-600 bg-white border border-slate-200 p-2 rounded overflow-x-auto">
-{`<div class="info">
-  <span class="tag">Dica</span>
-  Seu texto...
-</div>`}
-                        </pre>
-                      </div>
+                    <div className="grid grid-cols-1 gap-3">
+                      {selectedFormat === 'pdf' ? (
+                        <>
+                          <button
+                            onMouseDown={(e) => e.preventDefault()}
+                            onClick={() => insertSnippet('<h1 style="font-size: 24px; font-weight: bold; margin-bottom: 10px;">Título Principal</h1>')}
+                            className="p-3 bg-white hover:bg-slate-50 border border-slate-200 hover:border-sky-300 rounded-xl flex items-center gap-3 transition-colors cursor-pointer text-left shadow-2xs"
+                          >
+                            <div className="w-10 h-10 rounded-lg bg-slate-100 flex items-center justify-center font-bold text-slate-600 text-sm border border-slate-200">H1</div>
+                            <div>
+                              <p className="text-xs font-bold text-slate-700">Título Principal</p>
+                              <p className="text-[10px] text-slate-400">Insere um título de nível 1.</p>
+                            </div>
+                          </button>
 
-                      <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
-                        <span className="text-[10px] font-mono font-bold text-green-600 uppercase">Exposição / Sucesso</span>
-                        <div className="p-3 bg-green-50 border-l-4 border-green-500 text-green-800 text-xs rounded-r-lg">
-                          <strong>Importante:</strong> Informações de alto valor.
-                        </div>
-                        <pre className="text-[10px] font-mono text-slate-600 bg-white border border-slate-200 p-2 rounded overflow-x-auto">
-{`<div class="what">
-  <span class="tag">Importante</span>
-  Seu texto...
-</div>`}
-                        </pre>
-                      </div>
+                          <button
+                            onMouseDown={(e) => e.preventDefault()}
+                            onClick={() => insertSnippet('<p style="font-size: 14px; line-height: 1.5; margin-bottom: 10px;">Escreva seu texto aqui...</p>')}
+                            className="p-3 bg-white hover:bg-slate-50 border border-slate-200 hover:border-sky-300 rounded-xl flex items-center gap-3 transition-colors cursor-pointer text-left shadow-2xs"
+                          >
+                            <div className="w-10 h-10 rounded-lg bg-slate-100 flex items-center justify-center font-bold text-slate-600 text-sm border border-slate-200">P</div>
+                            <div>
+                              <p className="text-xs font-bold text-slate-700">Parágrafo Padrão</p>
+                              <p className="text-[10px] text-slate-400">Insere um bloco de texto normal.</p>
+                            </div>
+                          </button>
+                          
+                          <button
+                            onMouseDown={(e) => e.preventDefault()}
+                            onClick={() => insertSnippet('<div class="info"><span class="tag">Dica</span>Escreva sua dica aqui...</div>')}
+                            className="p-3 bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-300 rounded-xl flex items-center gap-3 transition-colors cursor-pointer text-left shadow-2xs"
+                          >
+                            <div className="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center font-bold text-blue-600 text-lg border border-blue-200">💡</div>
+                            <div>
+                              <p className="text-xs font-bold text-slate-700">Caixa de Dica (Info)</p>
+                              <p className="text-[10px] text-slate-400">Bloco formatado de informação.</p>
+                            </div>
+                          </button>
 
-                      <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
-                        <span className="text-[10px] font-mono font-bold text-amber-600 uppercase">Atenção / Alerta</span>
-                        <div className="p-3 bg-amber-50 border-l-4 border-amber-500 text-amber-800 text-xs rounded-r-lg">
-                          <strong>Atenção:</strong> Pontos que requerem cuidado.
-                        </div>
-                        <pre className="text-[10px] font-mono text-slate-600 bg-white border border-slate-200 p-2 rounded overflow-x-auto">
-{`<div class="warn">
-  <span class="tag">Atenção</span>
-  Seu texto...
-</div>`}
-                        </pre>
-                      </div>
+                          <button
+                            onMouseDown={(e) => e.preventDefault()}
+                            onClick={() => insertSnippet('<div class="warn"><span class="tag">Atenção</span>Escreva seu aviso aqui...</div>')}
+                            className="p-3 bg-white hover:bg-amber-50 border border-slate-200 hover:border-amber-300 rounded-xl flex items-center gap-3 transition-colors cursor-pointer text-left shadow-2xs"
+                          >
+                            <div className="w-10 h-10 rounded-lg bg-amber-100 flex items-center justify-center font-bold text-amber-600 text-lg border border-amber-200">⚠️</div>
+                            <div>
+                              <p className="text-xs font-bold text-slate-700">Caixa de Alerta (Warning)</p>
+                              <p className="text-[10px] text-slate-400">Bloco destacado para chamar atenção.</p>
+                            </div>
+                          </button>
 
-                      <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
-                        <span className="text-[10px] font-mono font-bold text-rose-600 uppercase">Perigo / Crítico</span>
-                        <div className="p-3 bg-rose-50 border-l-4 border-rose-500 text-rose-800 text-xs rounded-r-lg">
-                          <strong>Cuidado:</strong> Evite erros e armadilhas.
-                        </div>
-                        <pre className="text-[10px] font-mono text-slate-600 bg-white border border-slate-200 p-2 rounded overflow-x-auto">
-{`<div class="crit">
-  <span class="tag">Cuidado</span>
-  Seu texto...
-</div>`}
-                        </pre>
-                      </div>
-                    </div>
+                          <button
+                            onMouseDown={(e) => e.preventDefault()}
+                            onClick={() => insertSnippet('<table class="lines" style="width: 100%; border-collapse: collapse; margin-bottom: 10px;"><thead><tr><th>Coluna 1</th><th>Coluna 2</th></tr></thead><tbody><tr><td>Dado 1</td><td>Dado 2</td></tr></tbody></table>')}
+                            className="p-3 bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 rounded-xl flex items-center gap-3 transition-colors cursor-pointer text-left shadow-2xs"
+                          >
+                            <div className="w-10 h-10 rounded-lg bg-emerald-100 flex items-center justify-center font-bold text-emerald-600 text-lg border border-emerald-200">📊</div>
+                            <div>
+                              <p className="text-xs font-bold text-slate-700">Tabela de Dados</p>
+                              <p className="text-[10px] text-slate-400">Insere uma tabela estruturada e estilizada.</p>
+                            </div>
+                          </button>
 
-                    <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
-                      <span className="text-[10px] font-mono font-bold text-sky-600 uppercase block">Linha de Tabela Formatada</span>
-                      <pre className="text-[10px] font-mono text-slate-600 bg-white border border-slate-200 p-3 rounded overflow-x-auto">
-{`<table class="lines">
-  <thead>
-    <tr><th>Assunto</th><th>Detalhe</th></tr>
-  </thead>
-  <tbody>
-    <tr><td>Ciclo de Krebs</td><td>Ocorre na mitocôndria.</td></tr>
-  </tbody>
-</table>`}
-                      </pre>
-                    </div>
+                          <button
+                            onMouseDown={(e) => e.preventDefault()}
+                            onClick={() => insertSnippet('<blockquote style="border-left: 4px solid #38bdf8; padding-left: 16px; margin: 16px 0; font-style: italic; color: #475569;">"Escreva uma citação ou texto importante aqui..."</blockquote>')}
+                            className="p-3 bg-white hover:bg-sky-50 border border-slate-200 hover:border-sky-300 rounded-xl flex items-center gap-3 transition-colors cursor-pointer text-left shadow-2xs"
+                          >
+                            <div className="w-10 h-10 rounded-lg bg-sky-100 flex items-center justify-center font-bold text-sky-600 text-lg border border-sky-200">💬</div>
+                            <div>
+                              <p className="text-xs font-bold text-slate-700">Citação (Citação em Bloco)</p>
+                              <p className="text-[10px] text-slate-400">Bloco destacado para citações importantes.</p>
+                            </div>
+                          </button>
 
-                    <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
-                      <span className="text-[10px] font-mono font-bold text-sky-600 uppercase block">Quebra de Página Forçada (Impressão)</span>
-                      <p className="text-[11px] text-slate-500">
-                        Use para forçar o início de uma nova folha A4 em relatórios longos.
-                      </p>
-                      <pre className="text-[10px] font-mono text-slate-600 bg-white border border-slate-200 p-3 rounded">
-{`<div class="pagebreak"></div>`}
-                      </pre>
+                          <button
+                            onMouseDown={(e) => e.preventDefault()}
+                            onClick={() => insertSnippet('<div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin-bottom: 16px;"><h3 style="margin-top: 0; color: #0f172a; font-size: 16px;">Título do Cartão</h3><p style="margin-bottom: 0; color: #475569; font-size: 14px;">Conteúdo do cartão...</p></div>')}
+                            className="p-3 bg-white hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 rounded-xl flex items-center gap-3 transition-colors cursor-pointer text-left shadow-2xs"
+                          >
+                            <div className="w-10 h-10 rounded-lg bg-indigo-100 flex items-center justify-center font-bold text-indigo-600 text-lg border border-indigo-200">🗂️</div>
+                            <div>
+                              <p className="text-xs font-bold text-slate-700">Cartão de Resumo</p>
+                              <p className="text-[10px] text-slate-400">Um cartão simples para separar ideias ou resumos.</p>
+                            </div>
+                          </button>
+
+                          <button
+                            onMouseDown={(e) => e.preventDefault()}
+                            onClick={() => insertSnippet('<ul style="list-style-type: none; padding-left: 0;"><li style="margin-bottom: 8px;"><input type="checkbox" style="margin-right: 8px;"> Tarefa 1</li><li style="margin-bottom: 8px;"><input type="checkbox" style="margin-right: 8px;"> Tarefa 2</li></ul>')}
+                            className="p-3 bg-white hover:bg-teal-50 border border-slate-200 hover:border-teal-300 rounded-xl flex items-center gap-3 transition-colors cursor-pointer text-left shadow-2xs"
+                          >
+                            <div className="w-10 h-10 rounded-lg bg-teal-100 flex items-center justify-center font-bold text-teal-600 text-lg border border-teal-200">✅</div>
+                            <div>
+                              <p className="text-xs font-bold text-slate-700">Lista de Tarefas</p>
+                              <p className="text-[10px] text-slate-400">Insere checkboxes interativos (para impressão).</p>
+                            </div>
+                          </button>
+
+                          <button
+                            onMouseDown={(e) => e.preventDefault()}
+                            onClick={() => insertSnippet('<div style="text-align: center; margin: 20px 0;"><img src="https://via.placeholder.com/600x300?text=Sua+Imagem+Aqui" alt="Imagem" style="max-width: 100%; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);" /><p style="font-size: 12px; color: #64748b; margin-top: 8px;">Legenda da Imagem</p></div>')}
+                            className="p-3 bg-white hover:bg-fuchsia-50 border border-slate-200 hover:border-fuchsia-300 rounded-xl flex items-center gap-3 transition-colors cursor-pointer text-left shadow-2xs"
+                          >
+                            <div className="w-10 h-10 rounded-lg bg-fuchsia-100 flex items-center justify-center font-bold text-fuchsia-600 text-lg border border-fuchsia-200">🖼️</div>
+                            <div>
+                              <p className="text-xs font-bold text-slate-700">Bloco de Imagem</p>
+                              <p className="text-[10px] text-slate-400">Insere um espaço reservado para imagens com legenda.</p>
+                            </div>
+                          </button>
+
+                          <button
+                            onMouseDown={(e) => e.preventDefault()}
+                            onClick={() => insertSnippet('<div class="pagebreak"></div>')}
+                            className="p-3 bg-white hover:bg-slate-50 border border-slate-200 hover:border-slate-400 rounded-xl flex items-center gap-3 transition-colors cursor-pointer text-left shadow-2xs"
+                          >
+                            <div className="w-10 h-10 rounded-lg bg-slate-100 flex items-center justify-center font-bold text-slate-600 text-lg border border-slate-200">📄</div>
+                            <div>
+                              <p className="text-xs font-bold text-slate-700">Quebra de Página</p>
+                              <p className="text-[10px] text-slate-400">Força o conteúdo a ir para a próxima folha.</p>
+                            </div>
+                          </button>
+                        </>
+                      ) : (
+                        <>
+                          <button
+                            onMouseDown={(e) => e.preventDefault()}
+                            onClick={() => insertSnippet('<div class="mindmap-node node-blue"><h2>Novo Tópico Simples</h2><p>Escreva um resumo rápido aqui sobre esse ramo.</p></div>')}
+                            className="p-3 bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-300 rounded-xl flex items-center gap-3 transition-colors cursor-pointer text-left shadow-2xs"
+                          >
+                            <div className="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center font-bold text-blue-600 text-lg border border-blue-200">🟦</div>
+                            <div>
+                              <p className="text-xs font-bold text-slate-700">Caixa de Tópico</p>
+                              <p className="text-[10px] text-slate-400">Caixa clássica do mapa mental (com parágrafo).</p>
+                            </div>
+                          </button>
+
+                          <button
+                            onMouseDown={(e) => e.preventDefault()}
+                            onClick={() => insertSnippet('<div class="mindmap-node node-green"><h2>Tópico em Lista</h2><ul><li>Primeiro detalhe chave</li><li>Segundo detalhe chave</li><li>Terceiro ponto</li></ul></div>')}
+                            className="p-3 bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 rounded-xl flex items-center gap-3 transition-colors cursor-pointer text-left shadow-2xs"
+                          >
+                            <div className="w-10 h-10 rounded-lg bg-emerald-100 flex items-center justify-center font-bold text-emerald-600 text-lg border border-emerald-200">🟩</div>
+                            <div>
+                              <p className="text-xs font-bold text-slate-700">Tópico com Lista</p>
+                              <p className="text-[10px] text-slate-400">Caixa formatada para enumeração de ideias.</p>
+                            </div>
+                          </button>
+
+                          <button
+                            onMouseDown={(e) => e.preventDefault()}
+                            onClick={() => insertSnippet('<div class="mindmap-node node-orange"><h2>⚠️ Atenção Importante</h2><p>Destaque visual forte para avisos ou fórmulas que não podem ser esquecidas.</p></div>')}
+                            className="p-3 bg-white hover:bg-orange-50 border border-slate-200 hover:border-orange-300 rounded-xl flex items-center gap-3 transition-colors cursor-pointer text-left shadow-2xs"
+                          >
+                            <div className="w-10 h-10 rounded-lg bg-orange-100 flex items-center justify-center font-bold text-orange-600 text-lg border border-orange-200">🟧</div>
+                            <div>
+                              <p className="text-xs font-bold text-slate-700">Tópico de Alerta</p>
+                              <p className="text-[10px] text-slate-400">Caixa laranja chamativa para o mapa.</p>
+                            </div>
+                          </button>
+                        </>
+                      )}
                     </div>
                   </div>
                 </motion.div>
@@ -1764,15 +2302,22 @@ export default function App() {
                     </div>
                     <div className="relative">
                       <input
-                        type="password"
+                        type={showPassword ? "text" : "password"}
                         required
                         value={authPassword}
                         onChange={(e) => setAuthPassword(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-200 rounded-lg py-2 pl-9 pr-3 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition-all"
+                        className="w-full bg-slate-50 border border-slate-200 rounded-lg py-2 pl-9 pr-10 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition-all"
                         placeholder="••••••••"
                         id="auth-password-input"
                       />
                       <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+                      <button 
+                        type="button" 
+                        onClick={() => setShowPassword(!showPassword)}
+                        className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 focus:outline-none cursor-pointer transition-colors"
+                      >
+                        {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </button>
                     </div>
                   </div>
                 )}
@@ -1784,15 +2329,22 @@ export default function App() {
                     </label>
                     <div className="relative">
                       <input
-                        type="password"
+                        type={showConfirmPassword ? "text" : "password"}
                         required
                         value={authConfirmPassword}
                         onChange={(e) => setAuthConfirmPassword(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-200 rounded-lg py-2 pl-9 pr-3 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition-all"
+                        className="w-full bg-slate-50 border border-slate-200 rounded-lg py-2 pl-9 pr-10 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition-all"
                         placeholder="••••••••"
                         id="auth-confirm-password-input"
                       />
                       <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+                      <button 
+                        type="button" 
+                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                        className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 focus:outline-none cursor-pointer transition-colors"
+                      >
+                        {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </button>
                     </div>
                   </div>
                 )}

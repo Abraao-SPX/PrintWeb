@@ -119,6 +119,57 @@ public class AuthService {
         return Map.of("message", "Senha redefinida com sucesso!");
     }
 
+    public Map<String, Object> requestEmailVerification(String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("Usuário não encontrado."));
+        
+        if (user.isEmailVerified()) {
+            throw new RuntimeException("E-mail já verificado.");
+        }
+
+        String code = generateMixedCode();
+        user.setVerificationCode(code);
+        userRepository.save(user);
+
+        boolean emailSent = emailService.sendVerificationEmail(email, code);
+
+        return Map.of(
+            "message", "Código de verificação enviado.",
+            "simulation", !emailSent
+        );
+    }
+
+    public Map<String, String> verifyEmail(String email, String code) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("Usuário não encontrado."));
+
+        if (user.isEmailVerified()) {
+            throw new RuntimeException("E-mail já verificado.");
+        }
+
+        if (user.getVerificationCode() == null || !user.getVerificationCode().equals(code)) {
+            throw new RuntimeException("Código de verificação inválido.");
+        }
+
+        user.setEmailVerified(true);
+        user.setVerificationCode(null);
+        userRepository.save(user);
+
+        return Map.of("message", "E-mail verificado com sucesso!");
+    }
+
+    public Map<String, Object> getUserProfile(String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("Usuário não encontrado."));
+        return Map.of(
+            "id", user.getId(),
+            "username", user.getUsername(),
+            "email", user.getEmail(),
+            "role", user.getRole(),
+            "emailVerified", user.isEmailVerified()
+        );
+    }
+
     private AuthResponse createAuthResponse(User user, String message) {
         String token = jwtUtils.generateToken(user.getEmail(), user.getId());
         return new AuthResponse(message, token, "Bearer", "1h");

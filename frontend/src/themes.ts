@@ -953,6 +953,8 @@ Retorne APENAS o código HTML completo final, sem blocos de texto explicativos a
       left: 50%;
       transform: translate(-50%, -50%);
       width: 22%;
+      min-width: 150px;
+      min-height: 100px;
       background-color: #ffe69c;
       border: 3px solid #1e293b;
       box-shadow: 5px 5px 0px #1e293b;
@@ -965,6 +967,8 @@ Retorne APENAS o código HTML completo final, sem blocos de texto explicativos a
       align-items: center;
       justify-content: center;
       box-sizing: border-box;
+      resize: both;
+      overflow: auto;
     }
     .mindmap-center .center-icon {
       font-size: 24pt;
@@ -986,8 +990,10 @@ Retorne APENAS o código HTML completo final, sem blocos de texto explicativos a
       border-radius: 8px;
       padding: 10px 14px;
       position: relative;
-      max-height: 290px;
-      overflow: hidden;
+      min-width: 150px;
+      min-height: 80px;
+      overflow: auto;
+      resize: both;
       box-sizing: border-box;
     }
     .mindmap-node h2 {
