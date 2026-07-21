@@ -1128,72 +1128,69 @@ export const SAMPLE_STUDY_SHEET = `<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <title>Ficha de Estudos - Ciclo de Krebs</title>
+  <title>Manual do PrintWeb - Como Usar</title>
 </head>
 <body>
 
-  <h1>O CICLO DE KREBS</h1>
+  <h1>MANUAL DO PRINTWEB</h1>
   
   <div class="info">
-    <span class="tag">Resumo</span>
-    O Ciclo de Krebs (ou ciclo do ácido cítrico) é uma série de reações químicas que ocorrem na matriz mitocondrial das células eucarióticas como parte da respiração celular. Ele converte a energia química dos carboidratos, gorduras e proteínas em ATP.
+    <span class="tag">Bem-vindo</span>
+    Bem-vindo ao PrintWeb, o seu editor inteligente para criação de materiais de estudo! Com o poder da Inteligência Artificial, você pode transformar anotações bagunçadas em resumos perfeitos, flashcards, mapas mentais e PDFs prontos para impressão.
   </div>
 
-  <h2>1 · Visão Geral e Importância</h2>
+  <h2>1 · Como Funciona o Editor</h2>
   <p>
-    As reações do ciclo liberam dióxido de carbono e transferem elétrons para moléculas transportadoras como <strong>NADH</strong> e <strong>FADH₂</strong>. Esses transportadores serão posteriormente utilizados na cadeia transportadora de elétrons para produzir a maior parte do ATP da célula.
+    Do lado esquerdo, você tem um poderoso <strong>Editor de Código/Visual</strong>. Do lado direito, você tem o <strong>Preview em Tempo Real</strong>. O que você escreve e formata no editor aparece instantaneamente na visualização final, exatamente como será impresso.
   </p>
 
   <div class="what">
-    <span class="tag">Importante</span>
-    O ciclo é considerado uma via anfibólica porque participa tanto do catabolismo (degradação de moléculas para liberação de energia) quanto do anabolismo (fornecimento de precursores para a síntese de aminoácidos e outras macromoléculas).
+    <span class="tag">Dica de Produtividade</span>
+    Você pode usar atalhos de teclado! Pressione <code>Ctrl + S</code> para salvar seu documento na nuvem e <code>Ctrl + P</code> para imprimir ou salvar como PDF direto pelo navegador.
   </div>
 
-  <h2>2 · Principais Reações do Ciclo</h2>
+  <h2>2 · Assistente de Inteligência Artificial</h2>
+  <p>
+    Na barra lateral esquerda, acesse a aba <strong>IA</strong> para utilizar o nosso assistente. Você pode gerar resumos, formatar anotações ou criar flashcards e quizzes.
+  </p>
+  <div class="info">
+    <span class="tag">IA Externa</span>
+    O PrintWeb possui um recurso incrível de <strong>Exportação de Prompt</strong>! Se preferir usar o seu próprio ChatGPT ou Claude, basta clicar no botão <strong>"Copiar Prompt"</strong> na aba IA. O sistema criará um comando super otimizado ensinando a IA externa a formatar o seu texto com as regras exatas do seu tema. É só copiar, colar lá e trazer o resultado (HTML) de volta pro editor!
+  </div>
+
+  <h2>3 · Temas e Mapas Mentais</h2>
   <table class="lines">
     <thead>
       <tr>
-        <th>Reação / Etapa</th>
-        <th>Descrição Simplificada</th>
-        <th>Resultado</th>
+        <th>Recurso</th>
+        <th>Descrição</th>
       </tr>
     </thead>
     <tbody>
       <tr>
-        <td><strong>1. Síntese do Citrato</strong></td>
-        <td>Condensação do Acetil-CoA com o Oxaloacetato pela enzima citrato sintase.</td>
-        <td>Formação do Citrato (6 carbonos)</td>
+        <td><strong>Formatos</strong></td>
+        <td>Alterne entre o formato de "Documento" (A4 vertical) ou "Mapa Mental" (A4 paisagem) no menu superior.</td>
       </tr>
       <tr>
-        <td><strong>3. Descarboxilação Oxidativa</strong></td>
-        <td>O Isocitrato é oxidado a alfa-cetoglutarato, liberando CO₂.</td>
-        <td>Geração de 1 NADH</td>
+        <td><strong>Temas Visuais</strong></td>
+        <td>Escolha entre Clássico, Minimalista, Executivo, Caderno Pautado, ou Linha do Tempo para deixar o seu material com a sua cara.</td>
       </tr>
       <tr>
-        <td><strong>5. Fosforilação em Nível de Substrato</strong></td>
-        <td>A clivagem de Succinil-CoA acopla-se à síntese de GTP/ATP.</td>
-        <td>Geração de 1 GTP / ATP</td>
-      </tr>
-      <tr>
-        <td><strong>8. Oxidação do Malato</strong></td>
-        <td>A malato desidrogenase oxida o Malato a Oxaloacetato, reiniciando o ciclo.</td>
-        <td>Geração de 1 NADH</td>
+        <td><strong>Componentes Prontos</strong></td>
+        <td>Na aba de Componentes, insira blocos pré-fabricados (como caixas de atenção e tabelas) com apenas um clique!</td>
       </tr>
     </tbody>
   </table>
 
   <div class="warn">
     <span class="tag">Atenção</span>
-    Por cada molécula de glicose degradada, ocorrem <strong>duas voltas</strong> no Ciclo de Krebs, já que a glicólise produz dois piruvatos, que são convertidos em dois Acetil-CoA.
+    Se você mudar o <strong>Formato</strong> de Documento para Mapa Mental (ou vice-versa), o PrintWeb carregará um template padrão. Certifique-se de salvar suas alterações antes de trocar de formato!
   </div>
 
-  <h2>3 · Saldo Energético (Por Volta)</h2>
-  <p>Cada volta no ciclo produz os seguintes compostos de alta energia:</p>
-  <ul>
-    <li><strong>3 NADH:</strong> Irão doar elétrons para gerar ~7.5 ATP na cadeia respiratória.</li>
-    <li><strong>1 FADH₂:</strong> Irá doar elétrons para gerar ~1.5 ATP.</li>
-    <li><strong>1 GTP / ATP:</strong> Produzido diretamente por fosforilação.</li>
-  </ul>
+  <h2>4 · Organização e Histórico</h2>
+  <p>
+    Ao clicar em <strong>Salvar (Ctrl+S)</strong>, seu material fica guardado no banco de dados. Acesse o menu lateral de arquivos para ver seu histórico. Deletou sem querer? Use a opção de <strong>Desfazer</strong> para restaurar o último documento apagado.
+  </p>
 
 </body>
 </html>`;
