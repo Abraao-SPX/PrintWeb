@@ -16,12 +16,82 @@
     <meta property="og:type" content="website" />
     <meta property="og:title" content="PrintWeb - Editor de Fichas de Estudo & PDFs com IA" />
     <meta property="og:description" content="Transforme suas anotações desorganizadas em lindos mapas mentais e fichas de estudos profissionais em segundos com a nossa IA." />
-    
+    <!-- Preconnect for Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
     <!-- html2pdf.js for high-fidelity client-side PDF generation -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <style>
+        .preloader-container {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          height: 100vh;
+          width: 100vw;
+          background-color: #FAFAFA;
+          font-family: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+        }
+        .preloader-icon {
+          width: 48px;
+          height: 48px;
+          background-color: #38bdf8;
+          border-radius: 12px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          margin-bottom: 16px;
+          box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+          animation: pulse-soft 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        .preloader-icon svg {
+          width: 28px;
+          height: 28px;
+          color: #0f172a;
+        }
+        .preloader-text {
+          font-size: 24px;
+          font-weight: 700;
+          color: #0f172a;
+          letter-spacing: -0.05em;
+        }
+        .preloader-subtext {
+          font-size: 14px;
+          font-weight: 500;
+          color: #64748b;
+          margin-top: 8px;
+        }
+        .loading-dots:after {
+          content: '.';
+          animation: dots 1.5s steps(5, end) infinite;
+        }
+        @keyframes pulse-soft {
+          0%, 100% { opacity: 1; transform: scale(1); }
+          50% { opacity: .8; transform: scale(0.95); }
+        }
+        @keyframes dots {
+          0%, 20% { color: rgba(0,0,0,0); text-shadow: .25em 0 0 rgba(0,0,0,0), .5em 0 0 rgba(0,0,0,0);}
+          40% { color: #64748b; text-shadow: .25em 0 0 rgba(0,0,0,0), .5em 0 0 rgba(0,0,0,0);}
+          60% { text-shadow: .25em 0 0 #64748b, .5em 0 0 rgba(0,0,0,0);}
+          80%, 100% { text-shadow: .25em 0 0 #64748b, .5em 0 0 #64748b;}
+        }
+      </style>
+      <div class="preloader-container">
+        <div class="preloader-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect width="12" height="8" x="6" y="14"></rect>
+          </svg>
+        </div>
+        <div class="preloader-text">PrintWeb</div>
+        <div class="preloader-subtext">Preparando sua mesa de estudos<span class="loading-dots"></span></div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

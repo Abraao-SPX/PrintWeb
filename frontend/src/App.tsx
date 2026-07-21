@@ -1411,9 +1411,9 @@ ${themePrompt}
                     {/* Fita adesiva */}
                     <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-32 h-8 bg-white/40 backdrop-blur-sm shadow-sm rotate-2"></div>
                     
-                    <h3 className="font-mono text-slate-500 mb-6 text-sm flex items-center gap-2">
+                    <div className="font-mono text-slate-500 mb-6 text-sm flex items-center gap-2">
                       <FileText className="w-4 h-4"/> rascunho_rapido.txt
-                    </h3>
+                    </div>
                     <div className="font-mono text-slate-700 text-lg space-y-3 leading-relaxed">
                       <p className="line-through decoration-red-400 decoration-2">revolucao industrial seculo 18</p>
                       <p>- maquina a vapor james watt</p>
@@ -1430,7 +1430,7 @@ ${themePrompt}
                     className="w-full lg:w-1/2 bg-white p-8 rounded-sm shadow-2xl border border-slate-200 relative aspect-[1/1.2] flex flex-col"
                   >
                     <div className="border-b border-slate-200 pb-4 mb-6">
-                      <h1 className="text-3xl font-bold font-serif text-slate-900">A Revolução Industrial</h1>
+                      <div className="text-3xl font-bold font-serif text-slate-900">A Revolução Industrial</div>
                       <p className="text-sm font-bold text-slate-400 font-medium mt-2">Síntese Histórica</p>
                     </div>
                     
@@ -1442,11 +1442,11 @@ ${themePrompt}
                       
                       <div className="grid grid-cols-2 gap-4">
                         <div className="p-4 bg-slate-50 border border-slate-100 rounded">
-                          <h4 className="font-bold text-slate-900 mb-1 text-sm">Inovação</h4>
+                          <div className="font-bold text-slate-900 mb-1 text-sm">Inovação</div>
                           <p className="text-sm text-slate-600">Aperfeiçoamento da Máquina a Vapor por James Watt.</p>
                         </div>
                         <div className="p-4 bg-slate-50 border border-slate-100 rounded">
-                          <h4 className="font-bold text-slate-900 mb-1 text-sm">Demografia</h4>
+                          <div className="font-bold text-slate-900 mb-1 text-sm">Demografia</div>
                           <p className="text-sm text-slate-600">Êxodo rural em massa em direção aos centros urbanos.</p>
                         </div>
                       </div>
@@ -1490,7 +1490,7 @@ ${themePrompt}
                       
                       <div className="bg-white text-slate-900 p-6 rounded shadow-xl aspect-[1/1.2] flex flex-col transform hover:scale-[1.02] transition-transform origin-top-left cursor-default border-2 border-slate-200">
                          <div className="border-b border-slate-200 pb-3 mb-4">
-                           <h4 className="text-2xl font-bold font-serif">Neurociência Básica</h4>
+                           <div className="text-2xl font-bold font-serif">Neurociência Básica</div>
                            <p className="text-xs font-bold text-slate-400 font-medium mt-1">Resumo Executivo</p>
                          </div>
                          <div className="flex gap-3 mb-4">
@@ -1877,6 +1877,7 @@ ${themePrompt}
                     onChange={(e) => setSelectedTheme(e.target.value)}
                     className="w-full bg-white border border-slate-200 rounded-lg p-2 text-xs font-bold text-slate-900 focus:outline-none focus:shadow-sm shadow-sm cursor-pointer"
                     id="theme-select-dropdown"
+                    aria-label="Escolher Tema Visual"
                   >
                     {FORMAT_THEMES[selectedFormat].map((t) => (
                       <option key={t.value} value={t.value}>
@@ -2703,6 +2704,7 @@ ${themePrompt}
                         type="button" 
                         onClick={() => setShowPassword(!showPassword)}
                         className="absolute right-4 top-3 text-slate-400 hover:text-slate-900 focus:outline-none cursor-pointer transition-colors"
+                        aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
                       >
                         {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                       </button>
@@ -2730,6 +2732,7 @@ ${themePrompt}
                         type="button" 
                         onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                         className="absolute right-4 top-3 text-slate-400 hover:text-slate-900 focus:outline-none cursor-pointer transition-colors"
+                        aria-label={showConfirmPassword ? "Ocultar senha" : "Mostrar senha"}
                       >
                         {showConfirmPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                       </button>
