@@ -1313,7 +1313,7 @@ ${themePrompt}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] bg-[#FAFAFA] text-slate-900 overflow-y-auto selection:bg-yellow-200"
+            className="fixed inset-0 z-[100] bg-[#FAFAFA] text-slate-900 overflow-y-auto selection:bg-slate-50"
           >
             {/* DOT GRID BACKGROUND */}
             <div 
@@ -1330,7 +1330,7 @@ ${themePrompt}
                 <motion.div 
                   initial={{ y: 20, opacity: 0 }}
                   animate={{ y: 0, opacity: 1 }}
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-white border-2 border-slate-900 rounded-full text-sm font-bold shadow-[4px_4px_0px_#0f172a] mb-10 transform -rotate-2"
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-full text-sm font-bold shadow-md mb-10 transform -rotate-2"
                 >
                   <FileText className="w-4 h-4" /> Inteligência Acadêmica
                 </motion.div>
@@ -1339,7 +1339,7 @@ ${themePrompt}
                   initial={{ y: 30, opacity: 0 }}
                   animate={{ y: 0, opacity: 1 }}
                   transition={{ delay: 0.1 }}
-                  className="text-6xl md:text-8xl font-black tracking-tighter leading-[1.05] mb-8"
+                  className="text-6xl md:text-8xl font-bold tracking-tighter leading-[1.05] mb-8"
                 >
                   Do rascunho ao <br className="hidden md:block"/>
                   <span className="relative inline-block mt-2">
@@ -1375,13 +1375,13 @@ ${themePrompt}
                       setAuthMode("register");
                       setAuthModalOpen(true);
                     }}
-                    className="px-10 py-5 bg-slate-900 text-white rounded-xl font-bold text-lg shadow-[6px_6px_0px_#cbd5e1] hover:shadow-[2px_2px_0px_#cbd5e1] hover:translate-x-1 hover:translate-y-1 transition-all flex items-center gap-3 w-full sm:w-auto justify-center"
+                    className="px-10 py-5 bg-slate-900 text-white rounded-xl font-bold text-lg shadow-[6px_6px_0px_#cbd5e1] hover:shadow-[2px_2px_0px_#cbd5e1] hover:-translate-y-0.5 transition-all flex items-center gap-3 w-full sm:w-auto justify-center"
                   >
                     Começar a escrever <ChevronRight className="w-5 h-5" />
                   </button>
                   <a 
                     href="#demo" 
-                    className="px-10 py-5 bg-white border-2 border-slate-200 text-slate-800 rounded-xl font-bold text-lg shadow-[6px_6px_0px_rgba(0,0,0,0.05)] hover:shadow-[2px_2px_0px_rgba(0,0,0,0.05)] hover:translate-x-1 hover:translate-y-1 transition-all flex items-center gap-3 w-full sm:w-auto justify-center"
+                    className="px-10 py-5 bg-white border-2 border-slate-200 text-slate-800 rounded-xl font-bold text-lg shadow-[6px_6px_0px_rgba(0,0,0,0.05)] hover:shadow-[2px_2px_0px_rgba(0,0,0,0.05)] hover:-translate-y-0.5 transition-all flex items-center gap-3 w-full sm:w-auto justify-center"
                   >
                     Ver como funciona
                   </a>
@@ -1391,13 +1391,13 @@ ${themePrompt}
               {/* A MESA DE ESTUDOS (DEMO) */}
               <div id="demo" className="max-w-6xl mx-auto px-6 py-24">
                 <div className="flex flex-col items-center mb-16">
-                  <h2 className="text-4xl md:text-5xl font-black tracking-tight mb-4 text-center">Como mágica (ou quase isso).</h2>
+                  <h2 className="text-4xl md:text-5xl font-bold tracking-tight mb-4 text-center">Como mágica (ou quase isso).</h2>
                   <p className="text-xl text-slate-500 font-medium text-center">Nossa IA lê sua bagunça e devolve diagramação editorial.</p>
                 </div>
 
                 <div className="flex flex-col lg:flex-row gap-8 items-stretch justify-center relative">
                   {/* Seta animada no desktop */}
-                  <div className="hidden lg:flex absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 bg-white p-4 rounded-full border-2 border-slate-900 shadow-[4px_4px_0px_#0f172a]">
+                  <div className="hidden lg:flex absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 bg-white p-4 rounded-full border border-slate-200 shadow-md">
                     <ChevronRight className="w-8 h-8 text-slate-900" />
                   </div>
 
@@ -1418,7 +1418,7 @@ ${themePrompt}
                       <p className="line-through decoration-red-400 decoration-2">revolucao industrial seculo 18</p>
                       <p>- maquina a vapor james watt</p>
                       <p>- pessoas indo pra cidade exodo rural</p>
-                      <p className="bg-yellow-200 inline-block">- condicoes mt ruins 16h/dia</p>
+                      <p className="bg-slate-50 inline-block">- condicoes mt ruins 16h/dia</p>
                     </div>
                   </motion.div>
 
@@ -1429,9 +1429,9 @@ ${themePrompt}
                     viewport={{ once: true }}
                     className="w-full lg:w-1/2 bg-white p-8 rounded-sm shadow-2xl border border-slate-200 relative aspect-[1/1.2] flex flex-col"
                   >
-                    <div className="border-b-2 border-slate-900 pb-4 mb-6">
-                      <h1 className="text-3xl font-black font-serif text-slate-900">A Revolução Industrial</h1>
-                      <p className="text-sm font-bold text-slate-400 uppercase tracking-widest mt-2">Síntese Histórica</p>
+                    <div className="border-b border-slate-200 pb-4 mb-6">
+                      <h1 className="text-3xl font-bold font-serif text-slate-900">A Revolução Industrial</h1>
+                      <p className="text-sm font-bold text-slate-400 font-medium mt-2">Síntese Histórica</p>
                     </div>
                     
                     <div className="flex-1 space-y-6">
@@ -1471,7 +1471,7 @@ ${themePrompt}
                 ></div>
                 <div className="max-w-6xl mx-auto px-6 relative z-10">
                   <div className="flex flex-col items-center mb-20 text-center">
-                    <h2 className="text-4xl md:text-5xl font-black tracking-tight mb-4">Escolha a sua arquitetura.</h2>
+                    <h2 className="text-4xl md:text-5xl font-bold tracking-tight mb-4">Escolha a sua arquitetura.</h2>
                     <p className="text-xl text-slate-500 font-medium max-w-2xl">O mesmo rascunho pode ser transformado em diferentes estruturas visuais com um clique.</p>
                   </div>
                   
@@ -1479,7 +1479,7 @@ ${themePrompt}
                     {/* PDF View */}
                     <div className="flex flex-col gap-6">
                       <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 bg-sky-500 border-2 border-slate-900 rounded-full flex items-center justify-center shadow-[2px_2px_0px_#0f172a]">
+                        <div className="w-12 h-12 bg-sky-500 border border-slate-200 rounded-full flex items-center justify-center shadow-sm">
                           <FileText className="text-white w-6 h-6" />
                         </div>
                         <div>
@@ -1489,9 +1489,9 @@ ${themePrompt}
                       </div>
                       
                       <div className="bg-white text-slate-900 p-6 rounded shadow-xl aspect-[1/1.2] flex flex-col transform hover:scale-[1.02] transition-transform origin-top-left cursor-default border-2 border-slate-200">
-                         <div className="border-b-2 border-slate-900 pb-3 mb-4">
-                           <h4 className="text-2xl font-black font-serif">Neurociência Básica</h4>
-                           <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1">Resumo Executivo</p>
+                         <div className="border-b border-slate-200 pb-3 mb-4">
+                           <h4 className="text-2xl font-bold font-serif">Neurociência Básica</h4>
+                           <p className="text-xs font-bold text-slate-400 font-medium mt-1">Resumo Executivo</p>
                          </div>
                          <div className="flex gap-3 mb-4">
                            <div className="w-1 bg-sky-500 rounded"></div>
@@ -1507,7 +1507,7 @@ ${themePrompt}
                     {/* Mindmap View */}
                     <div className="flex flex-col gap-6">
                       <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 bg-fuchsia-500 border-2 border-slate-900 rounded-full flex items-center justify-center shadow-[2px_2px_0px_#0f172a]">
+                        <div className="w-12 h-12 bg-fuchsia-500 border border-slate-200 rounded-full flex items-center justify-center shadow-sm">
                           <GitFork className="text-white w-6 h-6" />
                         </div>
                         <div>
@@ -1526,8 +1526,8 @@ ${themePrompt}
                           </svg>
                           
                           {/* Tópico Central */}
-                          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white border-2 border-slate-900 px-4 py-3 rounded-xl shadow-[4px_4px_0px_#0f172a] z-10 whitespace-nowrap">
-                            <span className="font-black text-lg">💡 Neurociência</span>
+                          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white border border-slate-200 px-4 py-3 rounded-xl shadow-md z-10 whitespace-nowrap">
+                            <span className="font-bold text-lg">💡 Neurociência</span>
                           </div>
                           
                           {/* Ramos */}
@@ -1557,12 +1557,12 @@ ${themePrompt}
               <div className="py-24">
                 <div className="max-w-6xl mx-auto px-6">
                   <div className="text-center mb-16">
-                    <h2 className="text-4xl font-black mb-4">Feito para mentes brilhantes.</h2>
+                    <h2 className="text-4xl font-bold mb-4">Feito para mentes brilhantes.</h2>
                   </div>
                   
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                     {/* Card 1 */}
-                    <div className="bg-white border-2 border-slate-200 rounded-2xl p-8 shadow-[8px_8px_0px_#f8fafc] hover:shadow-[4px_4px_0px_#f8fafc] hover:translate-x-1 hover:translate-y-1 transition-all">
+                    <div className="bg-white border-2 border-slate-200 rounded-2xl p-8 shadow-[8px_8px_0px_#f8fafc] hover:shadow-[4px_4px_0px_#f8fafc] hover:-translate-y-0.5 transition-all">
                       <div className="w-12 h-12 bg-sky-100 text-sky-600 rounded-xl flex items-center justify-center mb-6">
                         <User className="w-6 h-6" />
                       </div>
@@ -1570,7 +1570,7 @@ ${themePrompt}
                       <p className="text-slate-600 font-medium">Fichas de revisão e mapas mentais gerados a partir da anotação de aula. Estude menos, absorva mais.</p>
                     </div>
                     {/* Card 2 */}
-                    <div className="bg-slate-900 text-white border-2 border-slate-900 rounded-2xl p-8 shadow-[8px_8px_0px_#cbd5e1] hover:shadow-[4px_4px_0px_#cbd5e1] hover:translate-x-1 hover:translate-y-1 transition-all">
+                    <div className="bg-slate-900 text-white border border-slate-200 rounded-2xl p-8 shadow-[8px_8px_0px_#cbd5e1] hover:shadow-[4px_4px_0px_#cbd5e1] hover:-translate-y-0.5 transition-all">
                       <div className="w-12 h-12 bg-slate-800 text-yellow-400 rounded-xl flex items-center justify-center mb-6">
                         <Code className="w-6 h-6" />
                       </div>
@@ -1578,7 +1578,7 @@ ${themePrompt}
                       <p className="text-slate-300 font-medium">Gere documentações, cheatsheets e estruturas neo-brutalistas com blocos de código formatados nativamente.</p>
                     </div>
                     {/* Card 3 */}
-                    <div className="bg-white border-2 border-slate-200 rounded-2xl p-8 shadow-[8px_8px_0px_#f8fafc] hover:shadow-[4px_4px_0px_#f8fafc] hover:translate-x-1 hover:translate-y-1 transition-all">
+                    <div className="bg-white border-2 border-slate-200 rounded-2xl p-8 shadow-[8px_8px_0px_#f8fafc] hover:shadow-[4px_4px_0px_#f8fafc] hover:-translate-y-0.5 transition-all">
                       <div className="w-12 h-12 bg-fuchsia-100 text-fuchsia-600 rounded-xl flex items-center justify-center mb-6">
                         <BookOpenText className="w-6 h-6" />
                       </div>
@@ -1590,13 +1590,13 @@ ${themePrompt}
               </div>
 
               {/* FOOTER */}
-              <footer className="mt-20 border-t-2 border-slate-200 bg-white relative z-20">
+              <footer className="mt-20 border-t border-slate-200 bg-white relative z-20">
                 <div className="max-w-6xl mx-auto px-6 py-12 flex flex-col md:flex-row justify-between items-center gap-6">
                   <div className="flex items-center gap-3">
                     <div className="bg-slate-900 p-2.5 rounded-lg text-white">
                       <Printer className="w-5 h-5" />
                     </div>
-                    <span className="font-black text-2xl text-slate-900 tracking-tight">PrintWeb</span>
+                    <span className="font-bold text-2xl text-slate-900 tracking-tight">PrintWeb</span>
                   </div>
                   <div className="text-slate-500 font-medium">
                     Anotações transformadas com maestria.
@@ -1612,53 +1612,50 @@ ${themePrompt}
       </AnimatePresence>
 
       {/* Header Bar */}
-      <header className="h-16 border-b border-slate-200 bg-white/95 backdrop-blur-md flex items-center justify-between px-4 sm:px-6 z-20 shrink-0 shadow-xs">
+      <header className="h-20 border-b border-slate-200 bg-[#FAFAFA] flex items-center justify-between px-4 sm:px-6 z-20 shrink-0">
         <div className="flex items-center gap-3">
           <button
             onClick={() => setSidebarOpen(!sidebarOpen)}
-            className="p-1.5 hover:bg-slate-100 rounded-md text-slate-500 hover:text-slate-800 transition-colors cursor-pointer"
+            className="p-1.5 hover:bg-slate-200 rounded-md text-slate-900 transition-colors cursor-pointer"
             title="Toggle Sidebar"
             id="toggle-sidebar-btn"
           >
-            <Menu className="w-5 h-5" />
+            <Menu className="w-6 h-6" />
           </button>
           
-          <div className="flex items-center gap-2">
-            <div className="w-9 h-9 rounded-lg bg-gradient-to-tr from-sky-500 to-blue-600 flex items-center justify-center shadow-md shadow-sky-500/10">
-              <Printer className="w-5 h-5 text-white" />
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-lg bg-sky-400 border border-slate-200 flex items-center justify-center shadow-sm">
+              <Printer className="w-6 h-6 text-slate-900" />
             </div>
             <div>
-              <span className="font-extrabold text-lg tracking-tight text-slate-800">
-                Print<span className="text-sky-600">Web</span>
-              </span>
-              <span className="hidden sm:inline-block ml-2 text-[10px] font-mono px-2 py-0.5 bg-sky-50 rounded text-sky-700 border border-sky-100/50">
-                
+              <span className="font-bold text-2xl tracking-tighter text-slate-900">
+                PrintWeb
               </span>
             </div>
           </div>
 
-          <div className="hidden md:block w-px h-6 bg-slate-200 mx-2"></div>
+          <div className="hidden md:block w-0.5 h-8 bg-slate-900 mx-2 opacity-20"></div>
           
           {/* Title display & Save State badge */}
-          <div className="hidden md:flex items-center gap-2.5 max-w-[250px] lg:max-w-[400px]">
-            <span className="text-[10px] font-mono text-slate-400 uppercase">Título:</span>
-            <div className="flex items-center gap-1.5 border-b border-transparent hover:border-slate-200 focus-within:border-sky-500 transition-all pb-0.5">
+          <div className="hidden md:flex items-center gap-3 max-w-[250px] lg:max-w-[400px]">
+            <span className="text-[10px] font-bold tracking-widest text-slate-500 uppercase">Título</span>
+            <div className="flex items-center gap-2">
               <input
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="bg-transparent text-xs font-bold text-slate-800 focus:outline-none px-1 min-w-[150px]"
+                className="bg-white border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:shadow-sm px-2 py-1.5 min-w-[200px] rounded-md transition-all"
                 placeholder="Título do Documento..."
                 id="document-title-input"
               />
               {isDirty ? (
-                <span className="text-[9px] font-bold px-1.5 py-0.5 bg-amber-50 text-amber-700 border border-amber-200/50 rounded flex items-center gap-1 shrink-0 animate-pulse" title="Alterações não salvas">
-                  <span className="w-1.5 h-1.5 bg-amber-500 rounded-full" />
+                <span className="text-[9px] font-bold uppercase px-2 py-1 bg-slate-50 text-slate-900 border border-slate-200 rounded-md flex items-center gap-1 shrink-0 shadow-[1px_1px_0px_#0f172a]" title="Alterações não salvas">
+                  <span className="w-1.5 h-1.5 bg-slate-900 rounded-full animate-pulse" />
                   Alterado
                 </span>
               ) : (
-                <span className="text-[9px] font-bold px-1.5 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200/50 rounded flex items-center gap-1 shrink-0" title="Todas as alterações foram salvas">
-                  <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full" />
+                <span className="text-[9px] font-bold uppercase px-2 py-1 bg-emerald-200 text-slate-900 border border-slate-200 rounded-md flex items-center gap-1 shrink-0 shadow-[1px_1px_0px_#0f172a]" title="Todas as alterações foram salvas">
+                  <span className="w-1.5 h-1.5 bg-slate-900 rounded-full" />
                   Salvo
                 </span>
               )}
@@ -1671,29 +1668,29 @@ ${themePrompt}
           {/* Copy Prompt Button */}
           <button
             onClick={copyPromptToClipboard}
-            className="flex items-center gap-2 px-3 py-1.5 bg-white text-slate-600 border border-slate-200 hover:border-sky-300 hover:text-sky-600 hover:bg-sky-50 active:bg-sky-100 text-xs font-semibold rounded-lg shadow-sm transition-all cursor-pointer"
+            className="flex items-center gap-2 px-3 py-2 bg-white text-slate-900 border border-slate-200 hover:bg-yellow-300 text-xs font-bold rounded-lg shadow-sm hover:-translate-y-0.5 hover:shadow-none transition-all cursor-pointer"
             title="Copie o prompt e cole no ChatGPT se a geração interna estiver fora do ar."
           >
             <Copy className="w-4 h-4" />
-            <span className="hidden sm:inline">Copiar Prompt (IA Externa)</span>
+            <span className="hidden sm:inline">Copiar Prompt</span>
             <span className="sm:hidden">Prompt</span>
           </button>
 
           {isAuthenticated ? (
-            <div className="flex items-center gap-2.5 bg-slate-100 pl-3 pr-1 py-1 rounded-full border border-slate-200/60">
+            <div className="flex items-center gap-2.5 bg-white pl-3 pr-1 py-1 rounded-full border border-slate-200 shadow-sm">
               <div className="hidden sm:flex flex-col text-right">
-                <span className="text-xs font-semibold text-slate-700">{username}</span>
-                <span className="text-[9px] text-slate-500 font-mono">{userEmail}</span>
+                <span className="text-xs font-bold text-slate-900">{username}</span>
+                <span className="text-[9px] text-slate-500 font-bold">{userEmail}</span>
               </div>
-              <div className="w-7 h-7 rounded-full bg-sky-600 flex items-center justify-center text-xs font-bold text-white uppercase shadow-sm">
+              <div className="w-7 h-7 rounded-full bg-sky-400 border border-slate-200 flex items-center justify-center text-xs font-bold text-slate-900 uppercase">
                 {username ? username[0] : "U"}
               </div>
               <button
                 onClick={() => setActiveTab("profile")}
                 className={`p-1.5 rounded-full transition-colors cursor-pointer ${
                   activeTab === "profile" 
-                    ? "bg-sky-200 text-sky-700" 
-                    : "hover:bg-slate-200 text-slate-500 hover:text-sky-600"
+                    ? "bg-slate-900 text-white" 
+                    : "hover:bg-slate-200 text-slate-500 hover:text-slate-900"
                 }`}
                 title="Perfil"
                 id="profile-header-btn"
@@ -1707,7 +1704,7 @@ ${themePrompt}
                 setAuthMode("login");
                 setAuthModalOpen(true);
               }}
-              className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-sky-600 hover:bg-sky-500 active:bg-sky-700 text-white text-xs font-semibold rounded-lg shadow-sm shadow-sky-600/10 transition-all cursor-pointer"
+              className="flex items-center gap-2 px-4 py-2 bg-slate-900 text-white hover:bg-slate-800 text-xs font-bold rounded-lg border border-slate-200 shadow-[2px_2px_0px_#cbd5e1] hover:-translate-y-0.5 hover:shadow-[0px_0px_0px_#cbd5e1] transition-all cursor-pointer"
               id="open-login-btn"
             >
               <LogIn className="w-4 h-4" />
@@ -1739,40 +1736,40 @@ ${themePrompt}
           {sidebarOpen && (
             <motion.aside
               initial={{ width: 0, opacity: 0 }}
-              animate={{ width: 300, opacity: 1 }}
+              animate={{ width: 320, opacity: 1 }}
               exit={{ width: 0, opacity: 0 }}
               transition={{ duration: 0.2, ease: "easeInOut" }}
-              className="fixed lg:relative inset-y-0 left-0 z-30 h-full border-r border-slate-200 bg-slate-50 flex flex-col shrink-0 overflow-hidden shadow-xl lg:shadow-none"
+              className="fixed lg:relative inset-y-0 left-0 z-30 h-full border-r border-slate-200 bg-[#FAFAFA] flex flex-col shrink-0 overflow-hidden shadow-2xl lg:shadow-none"
               id="sidebar-panel"
             >
               {/* Sidebar Header */}
               <div className="p-4 border-b border-slate-200 bg-white flex items-center justify-between">
-                <span className="font-bold text-xs tracking-wider text-slate-700 uppercase flex items-center gap-2">
+                <span className="font-bold text-xs tracking-widest text-slate-900 uppercase flex items-center gap-2">
                   <History className="w-4 h-4 text-sky-500" />
-                  Suas Fichas & Histórico
+                  Histórico
                 </span>
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-2">
                   <button
                     onClick={startNewDocument}
-                    className="px-2 py-1 text-xs font-semibold text-sky-600 hover:text-sky-700 hover:bg-sky-50 border border-sky-100 rounded flex items-center gap-1 transition-colors cursor-pointer bg-white"
+                    className="px-2 py-1 text-xs font-bold text-white bg-slate-900 hover:bg-yellow-400 border border-slate-200 rounded flex items-center gap-1 shadow-sm hover:-translate-y-0.5 hover:shadow-none transition-all cursor-pointer"
                     title="Criar novo rascunho em branco"
                     id="new-draft-btn"
                   >
-                    <Plus className="w-3.5 h-3.5" />
+                    <Plus className="w-4 h-4" />
                     Novo
                   </button>
                   <button
                     onClick={() => setSidebarOpen(false)}
-                    className="lg:hidden p-1 text-slate-400 hover:text-slate-600 rounded"
+                    className="lg:hidden p-1 text-slate-400 hover:text-slate-900 rounded"
                     title="Fechar Histórico"
                   >
-                    <XCircle className="w-4 h-4" />
+                    <XCircle className="w-5 h-5" />
                   </button>
                 </div>
               </div>
 
               {/* Saved Document History List */}
-              <div className="flex-1 overflow-y-auto p-3 space-y-1">
+              <div className="flex-1 overflow-y-auto p-4 space-y-2">
                 {isAuthenticated ? (
                   pdfsList.length > 0 ? (
                     pdfsList.map((item) => (
@@ -1789,39 +1786,39 @@ ${themePrompt}
                             setSidebarOpen(false);
                           }
                         }}
-                        className={`group p-3 rounded-lg flex items-center justify-between text-left cursor-pointer transition-all border ${
+                        className={`group p-3 rounded-lg flex items-center justify-between text-left cursor-pointer transition-all border-2 ${
                           currentPdfId === item.id
-                            ? "bg-sky-50/80 border-sky-200 text-sky-800"
-                            : "bg-transparent hover:bg-slate-200/50 border-transparent text-slate-600 hover:text-slate-800"
+                            ? "bg-slate-100 border-slate-200 shadow-sm"
+                            : "bg-white border-slate-200 hover:border-slate-200 hover:shadow-sm"
                         }`}
                         id={`pdf-history-item-${item.id}`}
                       >
                         <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                          <FileText className={`w-4 h-4 shrink-0 ${currentPdfId === item.id ? "text-sky-500" : "text-slate-400"}`} />
-                          <span className="text-xs font-semibold truncate">{item.title}</span>
+                          <FileText className={`w-4 h-4 shrink-0 ${currentPdfId === item.id ? "text-slate-900" : "text-slate-400 group-hover:text-slate-900"}`} />
+                          <span className={`text-xs font-bold truncate ${currentPdfId === item.id ? "text-slate-900" : "text-slate-600 group-hover:text-slate-900"}`}>{item.title}</span>
                         </div>
                         <button
                           onClick={(e) => requestDeletePdf(item.id, e)}
-                          className="p-1 hover:bg-slate-200/80 rounded text-slate-400 hover:text-rose-600 opacity-0 group-hover:opacity-100 transition-all cursor-pointer"
+                          className="p-1 hover:bg-slate-200 rounded text-slate-400 hover:text-rose-600 opacity-0 group-hover:opacity-100 transition-all cursor-pointer"
                           title="Excluir do histórico"
                           id={`delete-pdf-btn-${item.id}`}
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
                     ))
                   ) : (
                     <div className="h-40 flex flex-col items-center justify-center text-center p-4">
-                      <p className="text-xs text-slate-400 leading-relaxed">
+                      <p className="text-xs text-slate-500 font-medium leading-relaxed">
                         Nenhum documento salvo ainda. Escreva ou use a IA e salve para manter seu histórico.
                       </p>
                     </div>
                   )
                 ) : (
-                  <div className="h-48 flex flex-col items-center justify-center text-center p-4 bg-white rounded-lg border border-slate-200 shadow-xs mt-2">
-                    <HelpCircle className="w-8 h-8 text-sky-400 mb-2" />
-                    <h4 className="text-xs font-bold text-slate-700 mb-1">Modo Visitante (Offline)</h4>
-                    <p className="text-[10px] text-slate-500 max-w-[200px] leading-relaxed mb-3">
+                  <div className="h-48 flex flex-col items-center justify-center text-center p-4 bg-white rounded-lg border border-slate-200 shadow-md mt-2">
+                    <HelpCircle className="w-8 h-8 text-sky-500 mb-3" />
+                    <h4 className="text-sm font-bold text-slate-900 mb-1">Modo Visitante</h4>
+                    <p className="text-[10px] text-slate-600 font-medium max-w-[200px] leading-relaxed mb-4">
                       Seu progresso atual é temporário. Faça login para persistir suas fichas em nuvem.
                     </p>
                     <button
@@ -1829,7 +1826,7 @@ ${themePrompt}
                         setAuthMode("login");
                         setAuthModalOpen(true);
                       }}
-                      className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-[10px] font-bold rounded text-slate-700 border border-slate-300 cursor-pointer"
+                      className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-lg shadow-[2px_2px_0px_#cbd5e1] hover:-translate-y-0.5 hover:shadow-[0px_0px_0px_#cbd5e1] transition-all cursor-pointer"
                     >
                       Acessar Conta
                     </button>
@@ -1838,33 +1835,33 @@ ${themePrompt}
               </div>
 
               {/* Sidebar Footer: Selection Options */}
-              <div className="p-4 border-t border-slate-200 bg-white space-y-4">
+              <div className="p-4 border-t border-slate-200 bg-white space-y-5">
                 {/* Format selection */}
                 <div>
-                  <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
-                    Formato de Saída
+                  <label className="block text-xs font-bold font-medium text-slate-900 mb-2">
+                    Formato
                   </label>
-                  <div className="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-lg border border-slate-200/60">
+                  <div className="grid grid-cols-2 gap-3">
                     <button
                       onClick={() => handleFormatChange("pdf")}
-                      className={`py-1.5 px-2 text-xs font-semibold rounded-md flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                      className={`py-2 px-2 text-xs font-bold rounded-lg flex items-center justify-center gap-1.5 transition-all cursor-pointer border-2 ${
                         selectedFormat === "pdf"
-                          ? "bg-sky-600 text-white shadow-sm"
-                          : "text-slate-600 hover:text-slate-800 hover:bg-slate-200/50"
+                          ? "bg-sky-400 border-slate-200 text-slate-900 shadow-sm"
+                          : "bg-white border-slate-200 text-slate-500 hover:border-slate-200 hover:text-slate-900 hover:shadow-sm"
                       }`}
                     >
-                      <BookOpenText className="w-3.5 h-3.5" />
+                      <BookOpenText className="w-4 h-4" />
                       Ficha PDF
                     </button>
                     <button
                       onClick={() => handleFormatChange("mindmap")}
-                      className={`py-1.5 px-2 text-xs font-semibold rounded-md flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                      className={`py-2 px-2 text-xs font-bold rounded-lg flex items-center justify-center gap-1.5 transition-all cursor-pointer border-2 ${
                         selectedFormat === "mindmap"
-                          ? "bg-sky-600 text-white shadow-sm"
-                          : "text-slate-600 hover:text-slate-800 hover:bg-slate-200/50"
+                          ? "bg-sky-400 border-slate-200 text-slate-900 shadow-sm"
+                          : "bg-white border-slate-200 text-slate-500 hover:border-slate-200 hover:text-slate-900 hover:shadow-sm"
                       }`}
                     >
-                      <GitFork className="w-3.5 h-3.5" />
+                      <GitFork className="w-4 h-4" />
                       Mapa Mental
                     </button>
                   </div>
@@ -1872,13 +1869,13 @@ ${themePrompt}
 
                 {/* Theme selection */}
                 <div>
-                  <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                  <label className="block text-xs font-bold font-medium text-slate-900 mb-2">
                     Tema Visual
                   </label>
                   <select
                     value={selectedTheme}
                     onChange={(e) => setSelectedTheme(e.target.value)}
-                    className="w-full bg-white border border-slate-200 rounded-lg p-2 text-xs font-semibold text-slate-700 focus:outline-none focus:border-sky-500 cursor-pointer shadow-xs"
+                    className="w-full bg-white border border-slate-200 rounded-lg p-2 text-xs font-bold text-slate-900 focus:outline-none focus:shadow-sm shadow-sm cursor-pointer"
                     id="theme-select-dropdown"
                   >
                     {FORMAT_THEMES[selectedFormat].map((t) => (
@@ -1890,16 +1887,16 @@ ${themePrompt}
                 </div>
 
                 {/* Info Note description */}
-                <div className="p-3 bg-sky-50/50 rounded-lg border border-sky-100">
-                  <div className="flex gap-2 text-[10px] leading-relaxed text-slate-600">
-                    <Info className="w-3.5 h-3.5 shrink-0 text-sky-500" />
+                <div className="p-3 bg-slate-100 rounded-lg border border-slate-200 shadow-sm">
+                  <div className="flex gap-2 text-[10px] leading-relaxed text-slate-900 font-medium">
+                    <Info className="w-4 h-4 shrink-0 text-slate-900" />
                     <div>
                       {selectedTheme === "classic" && "Azul escuro clássico com toques dourados finos, ideal para resumos acadêmicos e corporativos."}
                       {selectedTheme === "minimalist" && "Estilo moderno e escandinavo sem serifa, focado no conteúdo e elegância do espaço vazio."}
                       {selectedTheme === "executive" && "Editorial serifado sóbrio na cor Borgonha, ideal para leituras jurídicas e históricas de peso."}
                       {selectedTheme === "notebook" && "Caderno escolar pautado horizontalmente com linhas azuis de caneta e detalhes de post-it."}
                       {selectedTheme === "timeline" && "Design cronológico por marcos de linha vertical contínua, fantástico para história e processos seqüenciais."}
-                      {selectedTheme === "mindmap" && "Neo-brutalist de alta energia. Distribui o assunto em ramos coloridos em disposição paisagem (landscape)."}
+                      {selectedTheme === "mindmap" && "Neo-brutalist de alta energia. Distribui o assunto em ramos coloridos em disposição paisagem."}
                     </div>
                   </div>
                 </div>
@@ -1912,42 +1909,42 @@ ${themePrompt}
         <section className={`flex-1 lg:flex flex-col min-w-0 bg-slate-50 border-r border-slate-200 ${mobileView === "edit" ? "flex" : "hidden"}`}>
           
           {/* Header Tab Menu */}
-          <div className="h-12 border-b border-slate-200 bg-white flex items-center justify-between px-4 shrink-0">
-            <div className="flex gap-1">
+          <div className="h-14 border-b border-slate-200 bg-white flex items-center justify-between px-4 shrink-0">
+            <div className="flex gap-2">
               <button
                 onClick={() => setActiveTab("ai")}
-                className={`h-9 px-3 sm:px-4 rounded-lg text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer ${
+                className={`h-9 px-4 rounded-lg text-xs font-bold flex items-center gap-2 transition-all cursor-pointer border-2 ${
                   activeTab === "ai"
-                    ? "bg-slate-50 text-sky-600 border border-slate-200/60 shadow-xs"
-                    : "text-slate-500 hover:text-slate-800"
+                    ? "bg-slate-900 text-white border-slate-200 shadow-sm"
+                    : "bg-transparent text-slate-500 border-transparent hover:bg-slate-100 hover:text-slate-900"
                 }`}
                 id="ai-tab-btn"
               >
-                <Sparkles className="w-3.5 h-3.5 text-sky-500" />
+                <Sparkles className={`w-4 h-4 ${activeTab === "ai" ? "text-slate-900" : "text-slate-400"}`} />
                 Gerador com IA
               </button>
               <button
                 onClick={() => setActiveTab("editor")}
-                className={`h-9 px-3 sm:px-4 rounded-lg text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer ${
+                className={`h-9 px-4 rounded-lg text-xs font-bold flex items-center gap-2 transition-all cursor-pointer border-2 ${
                   activeTab === "editor"
-                    ? "bg-slate-50 text-sky-600 border border-slate-200/60 shadow-xs"
-                    : "text-slate-500 hover:text-slate-800"
+                    ? "bg-slate-900 text-white border-slate-200 shadow-sm"
+                    : "bg-transparent text-slate-500 border-transparent hover:bg-slate-100 hover:text-slate-900"
                 }`}
                 id="editor-tab-btn"
               >
-                <Code className="w-3.5 h-3.5 text-slate-500" />
+                <Code className={`w-4 h-4 ${activeTab === "editor" ? "text-slate-900" : "text-slate-400"}`} />
                 Editor HTML
               </button>
               <button
                 onClick={() => setActiveTab("components")}
-                className={`h-9 px-3 sm:px-4 rounded-lg text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer ${
+                className={`h-9 px-4 rounded-lg text-xs font-bold flex items-center gap-2 transition-all cursor-pointer border-2 ${
                   activeTab === "components"
-                    ? "bg-slate-50 text-sky-600 border border-slate-200/60 shadow-xs"
-                    : "text-slate-500 hover:text-slate-800"
+                    ? "bg-slate-900 text-white border-slate-200 shadow-sm"
+                    : "bg-transparent text-slate-500 border-transparent hover:bg-slate-100 hover:text-slate-900"
                 }`}
                 id="components-tab-btn"
               >
-                <Plus className="w-3.5 h-3.5 text-slate-500" />
+                <Plus className={`w-4 h-4 ${activeTab === "components" ? "text-slate-900" : "text-slate-400"}`} />
                 Blocos & Design
               </button>
             </div>
@@ -1965,36 +1962,36 @@ ${themePrompt}
                   transition={{ duration: 0.15 }}
                   className="h-full flex flex-col p-4 sm:p-6 overflow-y-auto space-y-6"
                 >
-                  <div className="max-w-xl mx-auto w-full space-y-6 py-2 sm:py-4">
-                    <div className="space-y-2">
-                      <h2 className="text-xl font-extrabold text-slate-800 tracking-tight">
+                  <div className="max-w-xl mx-auto w-full space-y-8 py-2 sm:py-6">
+                    <div className="space-y-3">
+                      <h2 className="text-3xl font-bold text-slate-900 tracking-tighter">
                         Seu Perfil
                       </h2>
-                      <p className="text-xs text-slate-500 leading-relaxed font-medium">
+                      <p className="text-sm text-slate-600 leading-relaxed font-medium">
                         Gerencie suas informações e verifique sua conta.
                       </p>
                     </div>
 
-                    <div className="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm space-y-6">
-                      <div className="space-y-4">
+                    <div className="bg-white border border-slate-200 rounded-2xl p-8 shadow-lg space-y-8">
+                      <div className="space-y-6">
                         <div>
-                          <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Usuário</label>
-                          <div className="text-sm font-semibold text-slate-800 bg-slate-50 p-3 rounded-lg border border-slate-200">{userProfile?.username || username}</div>
+                          <label className="block text-xs font-bold text-slate-900 font-medium mb-2">Usuário</label>
+                          <div className="text-sm font-bold text-slate-900 bg-white p-3 rounded-lg border border-slate-200 shadow-sm">{userProfile?.username || username}</div>
                         </div>
                         <div>
-                          <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">E-mail</label>
-                          <div className="text-sm font-semibold text-slate-800 bg-slate-50 p-3 rounded-lg border border-slate-200">{userProfile?.email || userEmail}</div>
+                          <label className="block text-xs font-bold text-slate-900 font-medium mb-2">E-mail</label>
+                          <div className="text-sm font-bold text-slate-900 bg-white p-3 rounded-lg border border-slate-200 shadow-sm">{userProfile?.email || userEmail}</div>
                         </div>
                         <div>
-                          <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Status da Conta</label>
+                          <label className="block text-xs font-bold text-slate-900 font-medium mb-2">Status da Conta</label>
                           <div className="flex items-center gap-3">
                             {userProfile?.emailVerified ? (
-                              <div className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg text-xs font-bold">
+                              <div className="inline-flex items-center gap-2 px-3 py-2 bg-emerald-100 text-emerald-900 border-2 border-emerald-900 rounded-lg text-xs font-bold shadow-[2px_2px_0px_#064e3b]">
                                 <CheckCircle className="w-4 h-4" />
-                                E-mail Verificado (Acesso IA Liberado)
+                                E-mail Verificado (Acesso Liberado)
                               </div>
                             ) : (
-                              <div className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-50 text-amber-700 border border-amber-200 rounded-lg text-xs font-bold">
+                              <div className="inline-flex items-center gap-2 px-3 py-2 bg-slate-50 text-slate-900 border border-slate-200 rounded-lg text-xs font-bold shadow-sm">
                                 <AlertCircle className="w-4 h-4" />
                                 E-mail Não Verificado
                               </div>
@@ -2004,14 +2001,14 @@ ${themePrompt}
                       </div>
 
                       {!userProfile?.emailVerified && (
-                        <div className="pt-4 border-t border-slate-200 space-y-4">
-                          <p className="text-xs text-slate-600 font-medium">
+                        <div className="pt-6 border-t border-slate-100 space-y-4">
+                          <p className="text-sm text-slate-600 font-bold">
                             Verifique seu e-mail para utilizar o gerador de IA.
                           </p>
                           <div className="flex gap-2">
                             <button
                               onClick={handleRequestVerification}
-                              className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold rounded-lg transition-colors"
+                              className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-lg border border-slate-200 shadow-[2px_2px_0px_#cbd5e1] hover:-translate-y-0.5 hover:shadow-[0px_0px_0px_#cbd5e1] transition-all"
                             >
                               Enviar Código
                             </button>
@@ -2020,12 +2017,12 @@ ${themePrompt}
                               value={verificationInput}
                               onChange={(e) => setVerificationInput(e.target.value)}
                               placeholder="Código recebido"
-                              className="flex-1 px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
+                              className="flex-1 px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm font-bold focus:outline-none focus:shadow-sm transition-all"
                             />
                             <button
                               onClick={handleVerifyCode}
                               disabled={!verificationInput}
-                              className="px-4 py-2 bg-sky-500 hover:bg-sky-600 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-bold rounded-lg transition-colors"
+                              className="px-4 py-2 bg-yellow-300 hover:bg-yellow-400 disabled:opacity-50 text-slate-900 text-xs font-bold border border-slate-200 rounded-lg shadow-sm hover:-translate-y-0.5 hover:shadow-none transition-all"
                             >
                               Verificar
                             </button>
@@ -2033,10 +2030,10 @@ ${themePrompt}
                         </div>
                       )}
 
-                      <div className="pt-6 border-t border-slate-200 flex justify-end">
+                      <div className="pt-6 border-t border-slate-100 flex justify-end">
                         <button
                           onClick={handleLogoutLocal}
-                          className="flex items-center gap-2 px-4 py-2 bg-rose-50 text-rose-600 hover:bg-rose-100 hover:text-rose-700 text-xs font-bold rounded-lg transition-colors cursor-pointer"
+                          className="flex items-center gap-2 px-4 py-2 bg-white text-rose-600 hover:bg-rose-50 text-xs font-bold border-2 border-rose-500 rounded-lg shadow-[2px_2px_0px_#f43f5e] hover:-translate-y-0.5 hover:shadow-[0px_0px_0px_#f43f5e] transition-all cursor-pointer"
                         >
                           <LogOut className="w-4 h-4" />
                           Sair da Conta
@@ -2056,84 +2053,84 @@ ${themePrompt}
                   transition={{ duration: 0.15 }}
                   className="h-full flex flex-col p-4 sm:p-6 overflow-y-auto space-y-6"
                 >
-                  <div className="max-w-2xl mx-auto w-full space-y-6 py-2 sm:py-4">
-                    <div className="space-y-2">
+                  <div className="max-w-2xl mx-auto w-full space-y-6 py-2 sm:py-6">
+                    <div className="space-y-3">
                       <div className="flex items-center gap-2">
-                        <span className="px-2 py-0.5 bg-sky-50 text-sky-600 rounded text-[10px] font-bold font-mono tracking-wider uppercase border border-sky-100/50">
+                        <span className="px-3 py-1 bg-slate-900 text-white border border-slate-200 rounded font-bold text-[10px] font-medium shadow-sm">
                           Inteligência Artificial
                         </span>
                       </div>
-                      <h2 className="text-xl font-extrabold text-slate-800 tracking-tight">
-                        Crie Materiais de Estudo em Segundos
+                      <h2 className="text-3xl font-bold text-slate-900 tracking-tighter">
+                        Crie Materiais em Segundos
                       </h2>
-                      <p className="text-xs text-slate-500 leading-relaxed font-medium">
-                        Digite um assunto, conceitos chaves, ou escolha um dos nossos modelos didáticos rápidos abaixo. O assistente Gemini formatará o material instantaneamente seguindo a risca a identidade visual do tema.
+                      <p className="text-sm text-slate-600 leading-relaxed font-bold">
+                        Digite um assunto, conceitos chaves, ou escolha um dos nossos modelos didáticos rápidos abaixo. O assistente formata o material instantaneamente seguindo a risca a identidade visual do tema.
                       </p>
                     </div>
 
-                    <div className="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-6 shadow-sm space-y-4 relative overflow-hidden">
+                    <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-lg space-y-6 relative overflow-hidden">
                       {/* Live Process Tracker (Heuristic 1: Visibility of system status) */}
                       {isGenerating && (
-                        <div className="absolute inset-0 bg-white/95 backdrop-blur-xs z-15 flex flex-col items-center justify-center p-6 space-y-4 text-center">
-                          <Loader2 className="w-10 h-10 animate-spin text-sky-500" />
-                          <div className="space-y-1.5">
-                            <p className="text-xs font-bold text-slate-800">Processando com Inteligência Artificial...</p>
-                            <p className="text-[10px] text-slate-500 max-w-xs animate-pulse">
-                              Organizando dados estruturais, gerando tabelas didáticas e injetando as classes do tema. Por favor, aguarde.
+                        <div className="absolute inset-0 bg-white/90 backdrop-blur-sm z-15 flex flex-col items-center justify-center p-6 space-y-4 text-center">
+                          <Loader2 className="w-12 h-12 animate-spin text-slate-900" />
+                          <div className="space-y-2">
+                            <p className="text-sm font-bold text-slate-900">Processando com Inteligência Artificial...</p>
+                            <p className="text-xs text-slate-700 font-bold max-w-xs animate-pulse">
+                              Organizando dados estruturais e gerando tabelas didáticas. Por favor, aguarde.
                             </p>
                           </div>
                         </div>
                       )}
 
-                      <div className="flex bg-slate-100 p-1 rounded-lg border border-slate-200/60 mb-2">
+                      <div className="flex flex-wrap gap-2 mb-4">
                         <button
                           onClick={() => setAiMode("generate")}
-                          className={`flex-1 py-1.5 px-3 text-[10px] font-bold rounded-md uppercase tracking-wider transition-all cursor-pointer ${
+                          className={`flex-1 py-2 px-3 text-xs font-bold rounded-lg font-medium transition-all cursor-pointer border-2 ${
                             aiMode === "generate"
-                              ? "bg-white text-sky-600 shadow-sm"
-                              : "text-slate-500 hover:text-slate-700"
+                              ? "bg-yellow-300 border-slate-200 text-slate-900 shadow-sm"
+                              : "bg-transparent border-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100 hover:border-slate-200 hover:shadow-sm"
                           }`}
                         >
-                          Gerar por Tema
+                          Gerar Tema
                         </button>
                         <button
                           onClick={() => setAiMode("format")}
-                          className={`flex-1 py-1.5 px-3 text-[10px] font-bold rounded-md uppercase tracking-wider transition-all cursor-pointer ${
+                          className={`flex-1 py-2 px-3 text-xs font-bold rounded-lg font-medium transition-all cursor-pointer border-2 ${
                             aiMode === "format"
-                              ? "bg-white text-sky-600 shadow-sm"
-                              : "text-slate-500 hover:text-slate-700"
+                              ? "bg-sky-400 border-slate-200 text-slate-900 shadow-sm"
+                              : "bg-transparent border-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100 hover:border-slate-200 hover:shadow-sm"
                           }`}
                         >
-                          Formatar Resumo
+                          Formatar
                         </button>
                         <button
                           onClick={() => setAiMode("flashcard")}
-                          className={`flex-1 py-1.5 px-3 text-[10px] font-bold rounded-md uppercase tracking-wider transition-all cursor-pointer ${
+                          className={`flex-1 py-2 px-3 text-xs font-bold rounded-lg font-medium transition-all cursor-pointer border-2 ${
                             aiMode === "flashcard"
-                              ? "bg-white text-sky-600 shadow-sm"
-                              : "text-slate-500 hover:text-slate-700"
+                              ? "bg-rose-400 border-slate-200 text-slate-900 shadow-sm"
+                              : "bg-transparent border-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100 hover:border-slate-200 hover:shadow-sm"
                           }`}
                         >
-                          Gerar Flashcards
+                          Flashcards
                         </button>
                         <button
                           onClick={() => setAiMode("quiz")}
-                          className={`flex-1 py-1.5 px-3 text-[10px] font-bold rounded-md uppercase tracking-wider transition-all cursor-pointer ${
+                          className={`flex-1 py-2 px-3 text-xs font-bold rounded-lg font-medium transition-all cursor-pointer border-2 ${
                             aiMode === "quiz"
-                              ? "bg-white text-sky-600 shadow-sm"
-                              : "text-slate-500 hover:text-slate-700"
+                              ? "bg-emerald-400 border-slate-200 text-slate-900 shadow-sm"
+                              : "bg-transparent border-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100 hover:border-slate-200 hover:shadow-sm"
                           }`}
                         >
-                          Gerar Questões
+                          Questões
                         </button>
                       </div>
 
                       {aiMode === "generate" && (
                         <div className="space-y-3">
-                          <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                            Modelos Rápidos (Gerador Mágico):
+                          <label className="block text-xs font-bold font-medium text-slate-900">
+                            Modelos Rápidos (Gerador Mágico)
                           </label>
-                          <div className="flex flex-wrap gap-1.5 pb-1">
+                          <div className="flex flex-wrap gap-2 pb-1">
                             {QUICK_TEMPLATES.map((tpl, idx) => (
                               <button
                                 key={idx}
@@ -2142,7 +2139,7 @@ ${themePrompt}
                                   setAiNotes(tpl.text);
                                   showToast(`Modelo "${tpl.label.split(" ")[1]}" carregado!`, "info");
                                 }}
-                                className="px-2.5 py-1 bg-slate-50 hover:bg-sky-50 border border-slate-200 hover:border-sky-200 rounded-full text-[10px] font-semibold text-slate-600 hover:text-sky-700 transition-all cursor-pointer shadow-2xs"
+                                className="px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-900 transition-all cursor-pointer shadow-sm hover:-translate-y-0.5 hover:shadow-none"
                               >
                                 {tpl.label}
                               </button>
@@ -2152,7 +2149,7 @@ ${themePrompt}
                       )}
 
                       <div className="space-y-2">
-                        <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                        <label className="block text-xs font-bold font-medium text-slate-900">
                           {aiMode === "generate" ? "Digite o assunto (ex: Revolução Francesa):" : (aiMode === "flashcard" ? "Cole o texto para gerar os flashcards:" : (aiMode === "quiz" ? "Cole o texto ou assunto para o simulado:" : "Cole suas anotações bagunçadas de aula:"))}
                         </label>
                         <div className="relative">
@@ -2160,11 +2157,11 @@ ${themePrompt}
                             value={aiNotes}
                             onChange={(e) => setAiNotes(e.target.value)}
                             rows={8}
-                            className="w-full bg-white border border-slate-200 rounded-xl p-4 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition-all font-sans leading-relaxed resize-none shadow-2xs"
+                            className="w-full bg-[#FAFAFA] border border-slate-200 rounded-xl p-4 text-sm font-bold text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:shadow-md transition-all resize-none shadow-sm"
                             placeholder={aiMode === "generate" ? "O que vamos criar hoje? Ex: Fazer um resumo de Física sobre Leis de Newton com dicas e fórmulas." : (aiMode === "flashcard" ? "Cole aqui seu texto para a IA ler e gerar 10 flashcards de perguntas e respostas..." : (aiMode === "quiz" ? "Ex: Faça 10 questões difíceis sobre a Segunda Guerra Mundial." : "Cole aqui seu texto cru para a IA ler, destacar palavras-chave, criar subtítulos e organizar perfeitamente no template PDF..."))}
                             id="ai-notes-textarea"
                           />
-                          <div className="absolute bottom-3 right-3 text-[10px] text-slate-400 font-mono">
+                          <div className="absolute bottom-3 right-3 text-xs font-bold bg-slate-900 text-yellow-300 px-2 py-1 rounded-md border border-slate-200 shadow-sm">
                             {aiNotes.length} caracteres
                           </div>
                         </div>
@@ -2172,12 +2169,12 @@ ${themePrompt}
 
                       {/* Sparkle Generation Button */}
                       {!userProfile?.emailVerified ? (
-                        <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl flex items-start gap-3">
-                          <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+                        <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl flex items-start gap-3 shadow-sm">
+                          <AlertCircle className="w-6 h-6 text-slate-900 shrink-0 mt-0.5" />
                           <div>
-                            <h4 className="text-sm font-bold text-amber-800">Verificação Necessária</h4>
-                            <p className="text-xs text-amber-700 mt-1">Para utilizar a Inteligência Artificial, você precisa verificar o seu e-mail.</p>
-                            <button onClick={() => setActiveTab("profile")} className="mt-2 text-xs font-bold text-amber-600 hover:text-amber-800 underline cursor-pointer">
+                            <h4 className="text-sm font-bold text-slate-900">Verificação Necessária</h4>
+                            <p className="text-xs font-bold text-slate-800 mt-1">Para utilizar a Inteligência Artificial, você precisa verificar o seu e-mail.</p>
+                            <button onClick={() => setActiveTab("profile")} className="mt-2 text-xs font-bold text-sky-600 hover:text-sky-800 underline cursor-pointer">
                               Ir para o Perfil
                             </button>
                           </div>
@@ -2186,14 +2183,14 @@ ${themePrompt}
                         <button
                           onClick={generateWithAI}
                           disabled={isGenerating || !aiNotes.trim()}
-                          className={`w-full py-3 px-6 rounded-xl flex items-center justify-center gap-2 text-xs font-bold transition-all ${
+                          className={`w-full py-4 px-6 rounded-xl flex items-center justify-center gap-2 text-sm font-bold font-medium transition-all border border-slate-200 ${
                             isGenerating
-                              ? "bg-slate-100 text-slate-400 cursor-not-allowed border border-slate-200"
-                              : "bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500 active:from-sky-700 active:to-blue-700 text-white shadow-sm shadow-sky-600/10 cursor-pointer pulsing-effect"
+                              ? "bg-slate-200 text-slate-500 cursor-not-allowed shadow-none"
+                              : "bg-slate-900 hover:bg-slate-800 text-white shadow-md hover:-translate-y-0.5 hover:shadow-none cursor-pointer pulsing-effect"
                           }`}
                           id="generate-ai-btn"
                         >
-                          <Sparkles className="w-4 h-4 text-sky-200" />
+                          <Sparkles className="w-5 h-5 text-slate-900" />
                           {aiMode === "generate" ? "Criar Ficha do Zero" : (aiMode === "flashcard" ? "Gerar 10 Flashcards" : (aiMode === "quiz" ? "Gerar Simulado / Questões" : "Diagramar meu Texto"))}
                         </button>
                       )}
@@ -2204,10 +2201,10 @@ ${themePrompt}
                         <motion.div
                           initial={{ opacity: 0, y: 5 }}
                           animate={{ opacity: 1, y: 0 }}
-                          className="p-3 bg-sky-50/60 border border-sky-100 rounded-xl text-center space-y-1"
+                          className="p-4 bg-sky-100 border border-slate-200 rounded-xl text-center space-y-2 shadow-sm"
                         >
-                          <p className="text-xs font-bold text-sky-700">Heurística: Visibilidade de Status</p>
-                          <p className="text-[10px] text-slate-500 italic">
+                          <p className="text-xs font-bold text-slate-900 font-medium">Aviso de Sistema</p>
+                          <p className="text-xs text-slate-700 font-bold">
                             O assistente Gemini está aplicando estruturas ergonômicas para otimizar sua leitura e memorização.
                           </p>
                         </motion.div>
@@ -2271,132 +2268,132 @@ ${themePrompt}
                 >
                   <div className="max-w-2xl mx-auto w-full space-y-6">
                     <div>
-                      <h3 className="text-base font-extrabold text-slate-800">Blocos Interativos (Drag & Drop)</h3>
-                      <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                      <h3 className="text-2xl font-bold text-slate-900 tracking-tighter">Blocos Interativos (Drag & Drop)</h3>
+                      <p className="text-sm font-bold text-slate-600 mt-2 leading-relaxed">
                         Clique ou arraste um bloco abaixo para inseri-lo no documento e edite diretamente na folha A4 ao lado.
                       </p>
                     </div>
 
-                    <div className="grid grid-cols-1 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       {selectedFormat === 'pdf' ? (
                         <>
                           <button
                             onMouseDown={(e) => e.preventDefault()}
                             onClick={() => insertSnippet('<h1 style="font-size: 24px; font-weight: bold; margin-bottom: 10px;">Título Principal</h1>')}
-                            className="p-3 bg-white hover:bg-slate-50 border border-slate-200 hover:border-sky-300 rounded-xl flex items-center gap-3 transition-colors cursor-pointer text-left shadow-2xs"
+                            className="p-4 bg-white border border-slate-200 rounded-xl flex items-center gap-4 transition-all cursor-pointer text-left shadow-md hover:-translate-y-0.5 hover:shadow-none"
                           >
-                            <div className="w-10 h-10 rounded-lg bg-slate-100 flex items-center justify-center font-bold text-slate-600 text-sm border border-slate-200">H1</div>
+                            <div className="w-12 h-12 rounded-lg bg-sky-400 flex items-center justify-center font-bold text-slate-900 text-lg border border-slate-200 shadow-sm">H1</div>
                             <div>
-                              <p className="text-xs font-bold text-slate-700">Título Principal</p>
-                              <p className="text-[10px] text-slate-400">Insere um título de nível 1.</p>
+                              <p className="text-sm font-bold text-slate-900">Título Principal</p>
+                              <p className="text-[10px] font-bold text-slate-500 uppercase">Título de nível 1.</p>
                             </div>
                           </button>
 
                           <button
                             onMouseDown={(e) => e.preventDefault()}
                             onClick={() => insertSnippet('<p style="font-size: 14px; line-height: 1.5; margin-bottom: 10px;">Escreva seu texto aqui...</p>')}
-                            className="p-3 bg-white hover:bg-slate-50 border border-slate-200 hover:border-sky-300 rounded-xl flex items-center gap-3 transition-colors cursor-pointer text-left shadow-2xs"
+                            className="p-4 bg-white border border-slate-200 rounded-xl flex items-center gap-4 transition-all cursor-pointer text-left shadow-md hover:-translate-y-0.5 hover:shadow-none"
                           >
-                            <div className="w-10 h-10 rounded-lg bg-slate-100 flex items-center justify-center font-bold text-slate-600 text-sm border border-slate-200">P</div>
+                            <div className="w-12 h-12 rounded-lg bg-yellow-300 flex items-center justify-center font-bold text-slate-900 text-lg border border-slate-200 shadow-sm">P</div>
                             <div>
-                              <p className="text-xs font-bold text-slate-700">Parágrafo Padrão</p>
-                              <p className="text-[10px] text-slate-400">Insere um bloco de texto normal.</p>
+                              <p className="text-sm font-bold text-slate-900">Parágrafo</p>
+                              <p className="text-[10px] font-bold text-slate-500 uppercase">Bloco de texto normal.</p>
                             </div>
                           </button>
                           
                           <button
                             onMouseDown={(e) => e.preventDefault()}
                             onClick={() => insertSnippet('<div class="info"><span class="tag">Dica</span>Escreva sua dica aqui...</div>')}
-                            className="p-3 bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-300 rounded-xl flex items-center gap-3 transition-colors cursor-pointer text-left shadow-2xs"
+                            className="p-4 bg-white border border-slate-200 rounded-xl flex items-center gap-4 transition-all cursor-pointer text-left shadow-md hover:-translate-y-0.5 hover:shadow-none"
                           >
-                            <div className="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center font-bold text-blue-600 text-lg border border-blue-200">💡</div>
+                            <div className="w-12 h-12 rounded-lg bg-emerald-400 flex items-center justify-center font-bold text-slate-900 text-2xl border border-slate-200 shadow-sm">💡</div>
                             <div>
-                              <p className="text-xs font-bold text-slate-700">Caixa de Dica (Info)</p>
-                              <p className="text-[10px] text-slate-400">Bloco formatado de informação.</p>
+                              <p className="text-sm font-bold text-slate-900">Caixa de Dica</p>
+                              <p className="text-[10px] font-bold text-slate-500 uppercase">Info formatada.</p>
                             </div>
                           </button>
 
                           <button
                             onMouseDown={(e) => e.preventDefault()}
                             onClick={() => insertSnippet('<div class="warn"><span class="tag">Atenção</span>Escreva seu aviso aqui...</div>')}
-                            className="p-3 bg-white hover:bg-amber-50 border border-slate-200 hover:border-amber-300 rounded-xl flex items-center gap-3 transition-colors cursor-pointer text-left shadow-2xs"
+                            className="p-4 bg-white border border-slate-200 rounded-xl flex items-center gap-4 transition-all cursor-pointer text-left shadow-md hover:-translate-y-0.5 hover:shadow-none"
                           >
-                            <div className="w-10 h-10 rounded-lg bg-amber-100 flex items-center justify-center font-bold text-amber-600 text-lg border border-amber-200">⚠️</div>
+                            <div className="w-12 h-12 rounded-lg bg-rose-400 flex items-center justify-center font-bold text-slate-900 text-2xl border border-slate-200 shadow-sm">⚠️</div>
                             <div>
-                              <p className="text-xs font-bold text-slate-700">Caixa de Alerta (Warning)</p>
-                              <p className="text-[10px] text-slate-400">Bloco destacado para chamar atenção.</p>
+                              <p className="text-sm font-bold text-slate-900">Alerta / Warning</p>
+                              <p className="text-[10px] font-bold text-slate-500 uppercase">Chamar atenção.</p>
                             </div>
                           </button>
 
                           <button
                             onMouseDown={(e) => e.preventDefault()}
                             onClick={() => insertSnippet('<table class="lines" style="width: 100%; border-collapse: collapse; margin-bottom: 10px;"><thead><tr><th>Coluna 1</th><th>Coluna 2</th></tr></thead><tbody><tr><td>Dado 1</td><td>Dado 2</td></tr></tbody></table>')}
-                            className="p-3 bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 rounded-xl flex items-center gap-3 transition-colors cursor-pointer text-left shadow-2xs"
+                            className="p-4 bg-white border border-slate-200 rounded-xl flex items-center gap-4 transition-all cursor-pointer text-left shadow-md hover:-translate-y-0.5 hover:shadow-none"
                           >
-                            <div className="w-10 h-10 rounded-lg bg-emerald-100 flex items-center justify-center font-bold text-emerald-600 text-lg border border-emerald-200">📊</div>
+                            <div className="w-12 h-12 rounded-lg bg-blue-400 flex items-center justify-center font-bold text-slate-900 text-2xl border border-slate-200 shadow-sm">📊</div>
                             <div>
-                              <p className="text-xs font-bold text-slate-700">Tabela de Dados</p>
-                              <p className="text-[10px] text-slate-400">Insere uma tabela estruturada e estilizada.</p>
+                              <p className="text-sm font-bold text-slate-900">Tabela de Dados</p>
+                              <p className="text-[10px] font-bold text-slate-500 uppercase">Grade estruturada.</p>
                             </div>
                           </button>
 
                           <button
                             onMouseDown={(e) => e.preventDefault()}
                             onClick={() => insertSnippet('<blockquote style="border-left: 4px solid #38bdf8; padding-left: 16px; margin: 16px 0; font-style: italic; color: #475569;">"Escreva uma citação ou texto importante aqui..."</blockquote>')}
-                            className="p-3 bg-white hover:bg-sky-50 border border-slate-200 hover:border-sky-300 rounded-xl flex items-center gap-3 transition-colors cursor-pointer text-left shadow-2xs"
+                            className="p-4 bg-white border border-slate-200 rounded-xl flex items-center gap-4 transition-all cursor-pointer text-left shadow-md hover:-translate-y-0.5 hover:shadow-none"
                           >
-                            <div className="w-10 h-10 rounded-lg bg-sky-100 flex items-center justify-center font-bold text-sky-600 text-lg border border-sky-200">💬</div>
+                            <div className="w-12 h-12 rounded-lg bg-purple-400 flex items-center justify-center font-bold text-slate-900 text-2xl border border-slate-200 shadow-sm">💬</div>
                             <div>
-                              <p className="text-xs font-bold text-slate-700">Citação (Citação em Bloco)</p>
-                              <p className="text-[10px] text-slate-400">Bloco destacado para citações importantes.</p>
+                              <p className="text-sm font-bold text-slate-900">Citação (Quote)</p>
+                              <p className="text-[10px] font-bold text-slate-500 uppercase">Bloco destacado.</p>
                             </div>
                           </button>
 
                           <button
                             onMouseDown={(e) => e.preventDefault()}
                             onClick={() => insertSnippet('<div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin-bottom: 16px;"><h3 style="margin-top: 0; color: #0f172a; font-size: 16px;">Título do Cartão</h3><p style="margin-bottom: 0; color: #475569; font-size: 14px;">Conteúdo do cartão...</p></div>')}
-                            className="p-3 bg-white hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 rounded-xl flex items-center gap-3 transition-colors cursor-pointer text-left shadow-2xs"
+                            className="p-4 bg-white border border-slate-200 rounded-xl flex items-center gap-4 transition-all cursor-pointer text-left shadow-md hover:-translate-y-0.5 hover:shadow-none"
                           >
-                            <div className="w-10 h-10 rounded-lg bg-indigo-100 flex items-center justify-center font-bold text-indigo-600 text-lg border border-indigo-200">🗂️</div>
+                            <div className="w-12 h-12 rounded-lg bg-indigo-400 flex items-center justify-center font-bold text-slate-900 text-2xl border border-slate-200 shadow-sm">🗂️</div>
                             <div>
-                              <p className="text-xs font-bold text-slate-700">Cartão de Resumo</p>
-                              <p className="text-[10px] text-slate-400">Um cartão simples para separar ideias ou resumos.</p>
+                              <p className="text-sm font-bold text-slate-900">Cartão de Resumo</p>
+                              <p className="text-[10px] font-bold text-slate-500 uppercase">Cartão simples.</p>
                             </div>
                           </button>
 
                           <button
                             onMouseDown={(e) => e.preventDefault()}
                             onClick={() => insertSnippet('<ul style="list-style-type: none; padding-left: 0;"><li style="margin-bottom: 8px;"><input type="checkbox" style="margin-right: 8px;"> Tarefa 1</li><li style="margin-bottom: 8px;"><input type="checkbox" style="margin-right: 8px;"> Tarefa 2</li></ul>')}
-                            className="p-3 bg-white hover:bg-teal-50 border border-slate-200 hover:border-teal-300 rounded-xl flex items-center gap-3 transition-colors cursor-pointer text-left shadow-2xs"
+                            className="p-4 bg-white border border-slate-200 rounded-xl flex items-center gap-4 transition-all cursor-pointer text-left shadow-md hover:-translate-y-0.5 hover:shadow-none"
                           >
-                            <div className="w-10 h-10 rounded-lg bg-teal-100 flex items-center justify-center font-bold text-teal-600 text-lg border border-teal-200">✅</div>
+                            <div className="w-12 h-12 rounded-lg bg-teal-400 flex items-center justify-center font-bold text-slate-900 text-2xl border border-slate-200 shadow-sm">✅</div>
                             <div>
-                              <p className="text-xs font-bold text-slate-700">Lista de Tarefas</p>
-                              <p className="text-[10px] text-slate-400">Insere checkboxes interativos (para impressão).</p>
+                              <p className="text-sm font-bold text-slate-900">Lista de Tarefas</p>
+                              <p className="text-[10px] font-bold text-slate-500 uppercase">Checkboxes interativos.</p>
                             </div>
                           </button>
 
                           <button
                             onMouseDown={(e) => e.preventDefault()}
                             onClick={() => insertSnippet('<div style="text-align: center; margin: 20px 0;"><img src="https://via.placeholder.com/600x300?text=Sua+Imagem+Aqui" alt="Imagem" style="max-width: 100%; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);" /><p style="font-size: 12px; color: #64748b; margin-top: 8px;">Legenda da Imagem</p></div>')}
-                            className="p-3 bg-white hover:bg-fuchsia-50 border border-slate-200 hover:border-fuchsia-300 rounded-xl flex items-center gap-3 transition-colors cursor-pointer text-left shadow-2xs"
+                            className="p-4 bg-white border border-slate-200 rounded-xl flex items-center gap-4 transition-all cursor-pointer text-left shadow-md hover:-translate-y-0.5 hover:shadow-none"
                           >
-                            <div className="w-10 h-10 rounded-lg bg-fuchsia-100 flex items-center justify-center font-bold text-fuchsia-600 text-lg border border-fuchsia-200">🖼️</div>
+                            <div className="w-12 h-12 rounded-lg bg-fuchsia-400 flex items-center justify-center font-bold text-slate-900 text-2xl border border-slate-200 shadow-sm">🖼️</div>
                             <div>
-                              <p className="text-xs font-bold text-slate-700">Bloco de Imagem</p>
-                              <p className="text-[10px] text-slate-400">Insere um espaço reservado para imagens com legenda.</p>
+                              <p className="text-sm font-bold text-slate-900">Bloco de Imagem</p>
+                              <p className="text-[10px] font-bold text-slate-500 uppercase">Espaço para imagens.</p>
                             </div>
                           </button>
 
                           <button
                             onMouseDown={(e) => e.preventDefault()}
                             onClick={() => insertSnippet('<div class="pagebreak"></div>')}
-                            className="p-3 bg-white hover:bg-slate-50 border border-slate-200 hover:border-slate-400 rounded-xl flex items-center gap-3 transition-colors cursor-pointer text-left shadow-2xs"
+                            className="p-4 bg-white border border-slate-200 rounded-xl flex items-center gap-4 transition-all cursor-pointer text-left shadow-md hover:-translate-y-0.5 hover:shadow-none"
                           >
-                            <div className="w-10 h-10 rounded-lg bg-slate-100 flex items-center justify-center font-bold text-slate-600 text-lg border border-slate-200">📄</div>
+                            <div className="w-12 h-12 rounded-lg bg-slate-300 flex items-center justify-center font-bold text-slate-900 text-2xl border border-slate-200 shadow-sm">📄</div>
                             <div>
-                              <p className="text-xs font-bold text-slate-700">Quebra de Página</p>
-                              <p className="text-[10px] text-slate-400">Força o conteúdo a ir para a próxima folha.</p>
+                              <p className="text-sm font-bold text-slate-900">Quebra de Página</p>
+                              <p className="text-[10px] font-bold text-slate-500 uppercase">Força próxima folha.</p>
                             </div>
                           </button>
                         </>
@@ -2405,36 +2402,36 @@ ${themePrompt}
                           <button
                             onMouseDown={(e) => e.preventDefault()}
                             onClick={() => insertSnippet('<div class="mindmap-node node-blue"><h2>Novo Tópico Simples</h2><p>Escreva um resumo rápido aqui sobre esse ramo.</p></div>')}
-                            className="p-3 bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-300 rounded-xl flex items-center gap-3 transition-colors cursor-pointer text-left shadow-2xs"
+                            className="p-4 bg-white border border-slate-200 rounded-xl flex items-center gap-4 transition-all cursor-pointer text-left shadow-md hover:-translate-y-0.5 hover:shadow-none"
                           >
-                            <div className="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center font-bold text-blue-600 text-lg border border-blue-200">🟦</div>
+                            <div className="w-12 h-12 rounded-lg bg-blue-400 flex items-center justify-center font-bold text-slate-900 text-2xl border border-slate-200 shadow-sm">🟦</div>
                             <div>
-                              <p className="text-xs font-bold text-slate-700">Caixa de Tópico</p>
-                              <p className="text-[10px] text-slate-400">Caixa clássica do mapa mental (com parágrafo).</p>
+                              <p className="text-sm font-bold text-slate-900">Caixa de Tópico</p>
+                              <p className="text-[10px] font-bold text-slate-500 uppercase">Caixa clássica.</p>
                             </div>
                           </button>
 
                           <button
                             onMouseDown={(e) => e.preventDefault()}
                             onClick={() => insertSnippet('<div class="mindmap-node node-green"><h2>Tópico em Lista</h2><ul><li>Primeiro detalhe chave</li><li>Segundo detalhe chave</li><li>Terceiro ponto</li></ul></div>')}
-                            className="p-3 bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 rounded-xl flex items-center gap-3 transition-colors cursor-pointer text-left shadow-2xs"
+                            className="p-4 bg-white border border-slate-200 rounded-xl flex items-center gap-4 transition-all cursor-pointer text-left shadow-md hover:-translate-y-0.5 hover:shadow-none"
                           >
-                            <div className="w-10 h-10 rounded-lg bg-emerald-100 flex items-center justify-center font-bold text-emerald-600 text-lg border border-emerald-200">🟩</div>
+                            <div className="w-12 h-12 rounded-lg bg-emerald-400 flex items-center justify-center font-bold text-slate-900 text-2xl border border-slate-200 shadow-sm">🟩</div>
                             <div>
-                              <p className="text-xs font-bold text-slate-700">Tópico com Lista</p>
-                              <p className="text-[10px] text-slate-400">Caixa formatada para enumeração de ideias.</p>
+                              <p className="text-sm font-bold text-slate-900">Tópico com Lista</p>
+                              <p className="text-[10px] font-bold text-slate-500 uppercase">Caixa formatada para lista.</p>
                             </div>
                           </button>
 
                           <button
                             onMouseDown={(e) => e.preventDefault()}
                             onClick={() => insertSnippet('<div class="mindmap-node node-orange"><h2>⚠️ Atenção Importante</h2><p>Destaque visual forte para avisos ou fórmulas que não podem ser esquecidas.</p></div>')}
-                            className="p-3 bg-white hover:bg-orange-50 border border-slate-200 hover:border-orange-300 rounded-xl flex items-center gap-3 transition-colors cursor-pointer text-left shadow-2xs"
+                            className="p-4 bg-white border border-slate-200 rounded-xl flex items-center gap-4 transition-all cursor-pointer text-left shadow-md hover:-translate-y-0.5 hover:shadow-none"
                           >
-                            <div className="w-10 h-10 rounded-lg bg-orange-100 flex items-center justify-center font-bold text-orange-600 text-lg border border-orange-200">🟧</div>
+                            <div className="w-12 h-12 rounded-lg bg-orange-400 flex items-center justify-center font-bold text-slate-900 text-2xl border border-slate-200 shadow-sm">🟧</div>
                             <div>
-                              <p className="text-xs font-bold text-slate-700">Tópico de Alerta</p>
-                              <p className="text-[10px] text-slate-400">Caixa laranja chamativa para o mapa.</p>
+                              <p className="text-sm font-bold text-slate-900">Tópico de Alerta</p>
+                              <p className="text-[10px] font-bold text-slate-500 uppercase">Caixa laranja chamativa.</p>
                             </div>
                           </button>
                         </>
@@ -2451,11 +2448,11 @@ ${themePrompt}
         <section className={`flex-1 lg:flex flex-col min-w-0 bg-slate-100 overflow-hidden relative ${mobileView === "preview" ? "flex" : "hidden"}`}>
           
           {/* Preview Toolbar */}
-          <div className="h-12 border-b border-slate-200 bg-white flex items-center justify-between px-4 shrink-0">
+          <div className="h-14 border-b border-slate-200 bg-white flex items-center justify-between px-4 shrink-0">
             <div className="flex items-center gap-2">
-              <Eye className="w-4 h-4 text-sky-500" />
-              <span className="text-xs font-bold text-slate-700">
-                Visualização em Tempo Real (A4)
+              <Eye className="w-5 h-5 text-slate-900" />
+              <span className="text-xs font-bold font-medium text-slate-900">
+                Visualização (A4)
               </span>
             </div>
 
@@ -2463,17 +2460,17 @@ ${themePrompt}
             <div className="flex gap-2">
               <button
                 onClick={triggerPrint}
-                className="p-1.5 hover:bg-slate-100 text-slate-600 hover:text-slate-850 rounded-lg flex items-center gap-1.5 text-xs transition-colors cursor-pointer"
+                className="p-2 hover:bg-slate-200 text-slate-900 rounded-lg flex items-center gap-2 text-xs font-bold transition-all cursor-pointer border-2 border-transparent hover:border-slate-200"
                 title="Imprimir ou salvar PDF pelo navegador"
                 id="print-btn"
               >
-                <Printer className="w-4 h-4 text-sky-500" />
+                <Printer className="w-4 h-4 text-slate-900" />
                 <span className="hidden sm:inline">Imprimir</span>
               </button>
               
               <button
                 onClick={downloadPdf}
-                className="px-3 py-1.5 bg-sky-600 hover:bg-sky-500 active:bg-sky-700 text-white rounded-lg flex items-center gap-1.5 text-xs font-bold transition-all cursor-pointer shadow-sm shadow-sky-600/10"
+                className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-lg flex items-center gap-2 text-xs font-bold transition-all cursor-pointer shadow-sm border border-slate-200 hover:-translate-y-0.5 hover:shadow-none"
                 title="Baixar PDF gerado de alta qualidade"
                 id="download-pdf-btn"
               >
@@ -2483,33 +2480,33 @@ ${themePrompt}
 
               <button
                 onClick={savePdfDocument}
-                className="p-1.5 hover:bg-slate-100 text-slate-600 hover:text-sky-600 rounded-lg flex items-center gap-1.5 text-xs transition-colors cursor-pointer"
+                className="p-2 hover:bg-slate-200 text-slate-900 rounded-lg flex items-center gap-2 text-xs font-bold transition-all cursor-pointer border-2 border-transparent hover:border-slate-200"
                 title="Salvar alterações no banco de dados"
                 id="save-draft-btn"
               >
-                <Save className="w-4 h-4 text-sky-500" />
+                <Save className="w-4 h-4 text-slate-900" />
                 <span className="hidden sm:inline">Salvar</span>
               </button>
             </div>
           </div>
 
           {/* IFrame Area with sandboxed responsive styling */}
-          <div className="flex-1 bg-slate-100 p-2 sm:p-4 overflow-y-auto flex flex-col items-center">
-            <div className="w-full max-w-4xl flex gap-2 p-2 bg-white rounded-t-xl border border-slate-200 border-b-0">
-              <button onMouseDown={(e) => e.preventDefault()} onClick={() => execIframeCommand('bold')} className="p-1 px-2 font-bold bg-slate-100 rounded hover:bg-slate-200 text-xs">N</button>
-              <button onMouseDown={(e) => e.preventDefault()} onClick={() => execIframeCommand('italic')} className="p-1 px-2 italic bg-slate-100 rounded hover:bg-slate-200 text-xs">I</button>
-              <button onMouseDown={(e) => e.preventDefault()} onClick={() => execIframeCommand('underline')} className="p-1 px-2 underline bg-slate-100 rounded hover:bg-slate-200 text-xs">S</button>
-              <input type="color" onMouseDown={(e) => e.preventDefault()} onChange={(e) => execIframeCommand('foreColor', e.target.value)} title="Cor do Texto" className="w-6 h-6 p-0 border-none cursor-pointer rounded" />
-              <input type="color" onMouseDown={(e) => e.preventDefault()} defaultValue="#ffff00" onChange={(e) => execIframeCommand('hiliteColor', e.target.value)} title="Cor de Fundo" className="w-6 h-6 p-0 border-none cursor-pointer rounded" />
-              <button onMouseDown={(e) => e.preventDefault()} onClick={triggerImageUpload} className="p-1 px-2 bg-slate-100 rounded hover:bg-slate-200 text-xs" title="Inserir Imagem">🖼️</button>
+          <div className="flex-1 bg-[#FAFAFA] p-4 sm:p-6 overflow-y-auto flex flex-col items-center">
+            <div className="w-full max-w-4xl flex gap-2 p-3 bg-white rounded-t-xl border border-slate-200 border-b-0 shadow-sm">
+              <button onMouseDown={(e) => e.preventDefault()} onClick={() => execIframeCommand('bold')} className="p-1 px-3 font-bold bg-white border border-slate-200 rounded-lg shadow-sm hover:-translate-y-0.5 hover:shadow-none text-slate-900 text-xs">N</button>
+              <button onMouseDown={(e) => e.preventDefault()} onClick={() => execIframeCommand('italic')} className="p-1 px-3 italic font-bold bg-white border border-slate-200 rounded-lg shadow-sm hover:-translate-y-0.5 hover:shadow-none text-slate-900 text-xs">I</button>
+              <button onMouseDown={(e) => e.preventDefault()} onClick={() => execIframeCommand('underline')} className="p-1 px-3 underline font-bold bg-white border border-slate-200 rounded-lg shadow-sm hover:-translate-y-0.5 hover:shadow-none text-slate-900 text-xs">S</button>
+              <input type="color" onMouseDown={(e) => e.preventDefault()} onChange={(e) => execIframeCommand('foreColor', e.target.value)} title="Cor do Texto" className="w-8 h-8 p-0 border border-slate-200 cursor-pointer rounded-lg shadow-sm" />
+              <input type="color" onMouseDown={(e) => e.preventDefault()} defaultValue="#ffff00" onChange={(e) => execIframeCommand('hiliteColor', e.target.value)} title="Cor de Fundo" className="w-8 h-8 p-0 border border-slate-200 cursor-pointer rounded-lg shadow-sm" />
+              <button onMouseDown={(e) => e.preventDefault()} onClick={triggerImageUpload} className="p-1 px-3 font-bold bg-white border border-slate-200 rounded-lg shadow-sm hover:-translate-y-0.5 hover:shadow-none text-slate-900 text-xs" title="Inserir Imagem">🖼️</button>
             </div>
-            <div className="w-full h-full max-w-4xl bg-white rounded-b-xl overflow-hidden shadow-md relative border border-slate-200">
+            <div className="w-full h-full max-w-4xl bg-white rounded-b-xl overflow-hidden relative border border-slate-200 shadow-lg mb-8">
               <iframe
                 ref={iframeRef}
                 key={previewRefreshKey + selectedTheme}
                 srcDoc={getBaseIframeHtml()}
                 title="Visual Preview Frame"
-                className="w-full h-full border-none bg-[#faf9f6]"
+                className="w-full h-full border-none bg-white"
                 sandbox="allow-same-origin allow-scripts allow-modals"
               />
             </div>
@@ -2518,30 +2515,30 @@ ${themePrompt}
       </div>
 
       {/* Mobile Bottom Navigation Bar (Toggle between Edit and Preview tabs) */}
-      <div className="lg:hidden h-14 bg-white border-t border-slate-200 flex items-center justify-around px-6 shrink-0 shadow-[0_-4px_12px_rgba(0,0,0,0.03)] z-10">
+      <div className="lg:hidden h-16 bg-white border-t border-slate-200 flex items-center justify-around px-4 shrink-0 z-10">
         <button
           onClick={() => setMobileView("edit")}
-          className={`flex flex-col items-center gap-1 py-1.5 px-4 rounded-xl transition-all cursor-pointer ${
+          className={`flex flex-col items-center gap-1 py-1.5 px-6 rounded-lg transition-all cursor-pointer border-2 ${
             mobileView === "edit"
-              ? "text-sky-600 bg-sky-50 font-bold"
-              : "text-slate-500 hover:text-slate-800"
+              ? "bg-slate-900 text-white border-slate-200 shadow-sm"
+              : "border-transparent text-slate-500 hover:text-slate-900"
           }`}
           id="mobile-nav-edit-btn"
         >
-          <Code className="w-4.5 h-4.5" />
-          <span className="text-[10px] tracking-tight">Editar & IA</span>
+          <Code className={`w-5 h-5 ${mobileView === "edit" ? "text-slate-900" : ""}`} />
+          <span className="text-[10px] font-bold tracking-widest uppercase">Editar</span>
         </button>
         <button
           onClick={() => setMobileView("preview")}
-          className={`flex flex-col items-center gap-1 py-1.5 px-4 rounded-xl transition-all cursor-pointer ${
+          className={`flex flex-col items-center gap-1 py-1.5 px-6 rounded-lg transition-all cursor-pointer border-2 ${
             mobileView === "preview"
-              ? "text-sky-600 bg-sky-50 font-bold"
-              : "text-slate-500 hover:text-slate-800"
+              ? "bg-slate-900 text-white border-slate-200 shadow-sm"
+              : "border-transparent text-slate-500 hover:text-slate-900"
           }`}
           id="mobile-nav-preview-btn"
         >
-          <Eye className="w-4.5 h-4.5" />
-          <span className="text-[10px] tracking-tight">Ficha (A4)</span>
+          <Eye className={`w-5 h-5 ${mobileView === "preview" ? "text-slate-900" : ""}`} />
+          <span className="text-[10px] font-bold tracking-widest uppercase">Ficha</span>
         </button>
       </div>
 
@@ -2552,21 +2549,21 @@ ${themePrompt}
             initial={{ opacity: 0, y: 50, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
-            className={`fixed bottom-6 right-6 z-50 p-4 rounded-xl shadow-lg border flex items-start gap-3 max-w-sm backdrop-blur-md ${
+            className={`fixed bottom-6 right-6 z-[999] p-4 rounded-xl border border-slate-200 shadow-md flex items-start gap-3 max-w-sm ${
               notification.type === "success"
-                ? "bg-emerald-50/95 border-emerald-200 text-emerald-800"
+                ? "bg-emerald-300 text-slate-900"
                 : notification.type === "error"
-                ? "bg-rose-50/95 border-rose-200 text-rose-800"
-                : "bg-sky-50/95 border-sky-200 text-sky-800"
+                ? "bg-rose-300 text-slate-900"
+                : "bg-sky-300 text-slate-900"
             }`}
             id="notification-toast"
           >
-            {notification.type === "success" && <CheckCircle2 className="w-5 h-5 shrink-0 text-emerald-600" />}
-            {notification.type === "error" && <XCircle className="w-5 h-5 shrink-0 text-rose-600" />}
-            {notification.type === "info" && <AlertTriangle className="w-5 h-5 shrink-0 text-sky-600" />}
+            {notification.type === "success" && <CheckCircle2 className="w-5 h-5 shrink-0 text-slate-900" />}
+            {notification.type === "error" && <XCircle className="w-5 h-5 shrink-0 text-slate-900" />}
+            {notification.type === "info" && <AlertTriangle className="w-5 h-5 shrink-0 text-slate-900" />}
             
             <div className="space-y-1">
-              <p className="text-xs font-bold leading-relaxed">
+              <p className="text-sm font-bold tracking-tight text-slate-900">
                 {notification.message}
               </p>
             </div>
@@ -2577,14 +2574,17 @@ ${themePrompt}
       {/* Authentication Modal Backdrop */}
       <AnimatePresence>
         {authModalOpen && (
-          <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+          <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
             <motion.div
-              initial={{ scale: 0.95, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-white border border-slate-200 rounded-2xl w-full max-w-md p-6 shadow-2xl relative overflow-hidden"
+              initial={{ scale: 0.95, opacity: 0, y: 10 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.95, opacity: 0, y: 10 }}
+              className="bg-white border border-slate-200 rounded-xl w-full max-w-md p-8 shadow-lg relative overflow-hidden"
               id="auth-modal"
             >
+              {/* Decorative tape for presentation style */}
+              <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-24 h-8 bg-slate-50/50 backdrop-blur-sm rotate-2"></div>
+
               {/* Close Button */}
               {isAuthenticated && (
                 <button
@@ -2592,33 +2592,33 @@ ${themePrompt}
                     setAuthModalOpen(false);
                     setServerOtpHint(null);
                   }}
-                  className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 p-1 rounded-lg transition-colors cursor-pointer"
+                  className="absolute top-4 right-4 text-slate-400 hover:text-slate-900 p-1 transition-colors cursor-pointer"
                   id="close-auth-modal-btn"
                 >
-                  <XCircle className="w-5 h-5" />
+                  <XCircle className="w-6 h-6" />
                 </button>
               )}
 
-              <div className="text-center mb-6 space-y-2">
-                <h3 className="text-lg font-black text-slate-900 tracking-tight">
+              <div className="text-center mb-8 mt-2 space-y-3">
+                <h3 className="text-3xl font-bold text-slate-900 tracking-tighter">
                   {authMode === "login" && "Acesse sua Conta"}
-                  {authMode === "register" && "Crie sua Conta Grátis"}
-                  {authMode === "forgot" && "Esqueceu sua senha?"}
-                  {authMode === "reset" && "Defina sua Nova Senha"}
+                  {authMode === "register" && "Crie sua Conta"}
+                  {authMode === "forgot" && "Recuperar Acesso"}
+                  {authMode === "reset" && "Nova Senha"}
                 </h3>
-                <p className="text-xs text-slate-500 max-w-[280px] mx-auto leading-relaxed">
-                  {authMode === "login" && "Entre para salvar suas fichas de estudo e manter seu histórico sincronizado."}
-                  {authMode === "register" && "Cadastre-se para obter acesso a todos os recursos de formatação inteligente."}
-                  {authMode === "forgot" && "Forneça seu e-mail registrado. Um código OTP de 6 dígitos será enviado."}
-                  {authMode === "reset" && "Insira o código de 6 dígitos e sua nova senha de acesso."}
+                <p className="text-sm text-slate-600 font-medium max-w-[280px] mx-auto leading-relaxed">
+                  {authMode === "login" && "Entre para salvar suas fichas de estudo e manter seu histórico."}
+                  {authMode === "register" && "Cadastre-se grátis para recursos de formatação inteligente."}
+                  {authMode === "forgot" && "Forneça seu e-mail. Enviaremos um código OTP de 6 dígitos."}
+                  {authMode === "reset" && "Insira o código de 6 dígitos e sua nova senha."}
                 </p>
               </div>
 
               {/* Form Submission */}
-              <form onSubmit={handleAuthSubmit} className="space-y-4">
+              <form onSubmit={handleAuthSubmit} className="space-y-5">
                 {authMode === "register" && (
                   <div>
-                    <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                    <label className="block text-xs font-bold font-medium text-slate-900 mb-2">
                       Nome de Usuário
                     </label>
                     <div className="relative">
@@ -2627,17 +2627,17 @@ ${themePrompt}
                         required
                         value={authUsername}
                         onChange={(e) => setAuthUsername(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-200 rounded-lg py-2 pl-9 pr-3 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition-all"
+                        className="w-full bg-white border border-slate-200 rounded-lg py-3 pl-11 pr-4 text-sm font-medium text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-0 focus:shadow-md transition-all"
                         placeholder="Ex: João da Silva"
                         id="auth-username-input"
                       />
-                      <User className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+                      <User className="w-5 h-5 text-slate-400 absolute left-4 top-3" />
                     </div>
                   </div>
                 )}
 
                 <div>
-                  <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                  <label className="block text-xs font-bold font-medium text-slate-900 mb-2">
                     Endereço de E-mail
                   </label>
                   <div className="relative">
@@ -2646,25 +2646,25 @@ ${themePrompt}
                       required
                       value={authEmail}
                       onChange={(e) => setAuthEmail(e.target.value)}
-                      className="w-full bg-slate-50 border border-slate-200 rounded-lg py-2 pl-9 pr-3 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition-all"
+                      className="w-full bg-white border border-slate-200 rounded-lg py-3 pl-11 pr-4 text-sm font-medium text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-0 focus:shadow-md transition-all"
                       placeholder="seu-email@provedor.com"
                       id="auth-email-input"
                     />
-                    <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+                    <Mail className="w-5 h-5 text-slate-400 absolute left-4 top-3" />
                   </div>
                 </div>
 
                 {authMode === "reset" && (
                   <div>
-                    <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-                      Código de Verificação (OTP de 6 dígitos)
+                    <label className="block text-xs font-bold font-medium text-slate-900 mb-2">
+                      Código de Verificação
                     </label>
                     <input
                       type="text"
                       required
                       value={authCode}
                       onChange={(e) => setAuthCode(e.target.value)}
-                      className="w-full bg-slate-50 border border-slate-200 rounded-lg py-2 px-3 text-xs text-slate-800 text-center font-mono tracking-widest placeholder-slate-400 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition-all"
+                      className="w-full bg-white border border-slate-200 rounded-lg py-3 px-4 text-lg text-slate-900 text-center font-bold tracking-[0.3em] placeholder-slate-300 focus:outline-none focus:ring-0 focus:shadow-md transition-all uppercase"
                       placeholder="000000"
                       maxLength={6}
                       id="auth-otp-code-input"
@@ -2674,15 +2674,15 @@ ${themePrompt}
 
                 {(authMode === "login" || authMode === "register" || authMode === "reset") && (
                   <div>
-                    <div className="flex justify-between mb-1.5">
-                      <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                        {authMode === "reset" ? "Nova Senha" : "Senha de Acesso"}
+                    <div className="flex justify-between items-end mb-2">
+                      <label className="block text-xs font-bold font-medium text-slate-900">
+                        {authMode === "reset" ? "Nova Senha" : "Senha"}
                       </label>
                       {authMode === "login" && (
                         <button
                           type="button"
                           onClick={() => setAuthMode("forgot")}
-                          className="text-[10px] font-semibold text-sky-600 hover:text-sky-500 transition-colors cursor-pointer"
+                          className="text-xs font-bold text-slate-500 hover:text-slate-900 underline decoration-2 decoration-transparent hover:decoration-yellow-300 transition-all cursor-pointer"
                         >
                           Esqueceu a senha?
                         </button>
@@ -2694,17 +2694,17 @@ ${themePrompt}
                         required
                         value={authPassword}
                         onChange={(e) => setAuthPassword(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-200 rounded-lg py-2 pl-9 pr-10 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition-all"
+                        className="w-full bg-white border border-slate-200 rounded-lg py-3 pl-11 pr-11 text-sm font-medium text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-0 focus:shadow-md transition-all"
                         placeholder="••••••••"
                         id="auth-password-input"
                       />
-                      <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+                      <Lock className="w-5 h-5 text-slate-400 absolute left-4 top-3" />
                       <button 
                         type="button" 
                         onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 focus:outline-none cursor-pointer transition-colors"
+                        className="absolute right-4 top-3 text-slate-400 hover:text-slate-900 focus:outline-none cursor-pointer transition-colors"
                       >
-                        {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                        {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                       </button>
                     </div>
                   </div>
@@ -2712,7 +2712,7 @@ ${themePrompt}
 
                 {authMode === "reset" && (
                   <div>
-                    <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                    <label className="block text-xs font-bold font-medium text-slate-900 mb-2">
                       Confirme a Nova Senha
                     </label>
                     <div className="relative">
@@ -2721,17 +2721,17 @@ ${themePrompt}
                         required
                         value={authConfirmPassword}
                         onChange={(e) => setAuthConfirmPassword(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-200 rounded-lg py-2 pl-9 pr-10 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition-all"
+                        className="w-full bg-white border border-slate-200 rounded-lg py-3 pl-11 pr-11 text-sm font-medium text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-0 focus:shadow-md transition-all"
                         placeholder="••••••••"
                         id="auth-confirm-password-input"
                       />
-                      <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+                      <Lock className="w-5 h-5 text-slate-400 absolute left-4 top-3" />
                       <button 
                         type="button" 
                         onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                        className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 focus:outline-none cursor-pointer transition-colors"
+                        className="absolute right-4 top-3 text-slate-400 hover:text-slate-900 focus:outline-none cursor-pointer transition-colors"
                       >
-                        {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                        {showConfirmPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                       </button>
                     </div>
                   </div>
@@ -2739,42 +2739,43 @@ ${themePrompt}
 
                 <button
                   type="submit"
-                  className="w-full py-2.5 px-4 bg-sky-600 hover:bg-sky-500 active:bg-sky-700 text-white text-xs font-bold rounded-lg transition-all shadow-md shadow-sky-600/10 cursor-pointer mt-2"
+                  className="w-full py-4 px-4 bg-slate-900 text-white text-sm font-bold rounded-xl shadow-[4px_4px_0px_#cbd5e1] hover:shadow-[2px_2px_0px_#cbd5e1] hover:-translate-y-0.5 transition-all cursor-pointer mt-4 flex items-center justify-center gap-2"
                   id="submit-auth-btn"
                 >
                   {authMode === "login" && "Entrar na Conta"}
                   {authMode === "register" && "Criar minha Conta"}
                   {authMode === "forgot" && "Solicitar Código"}
                   {authMode === "reset" && "Redefinir minha Senha"}
+                  <ChevronRight className="w-4 h-4" />
                 </button>
               </form>
 
               {/* Server OTP Hint Block for sandbox visual help */}
               {serverOtpHint && (
-                <div className="mt-4 p-3 bg-sky-50 border border-sky-100 rounded-lg text-[10px] leading-relaxed text-sky-700 font-semibold">
+                <div className="mt-5 p-4 bg-slate-100 border border-slate-200 rounded-lg text-xs leading-relaxed text-slate-900 font-bold shadow-sm">
                   {serverOtpHint}
                 </div>
               )}
 
               {/* Mode Toggles */}
-              <div className="mt-6 pt-4 border-t border-slate-100 text-center">
+              <div className="mt-8 pt-6 border-t border-slate-100 text-center">
                 {authMode === "login" && (
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-sm font-medium text-slate-600">
                     Não possui uma conta?{" "}
                     <button
                       onClick={() => setAuthMode("register")}
-                      className="font-bold text-sky-600 hover:text-sky-500 hover:underline transition-colors cursor-pointer"
+                      className="font-bold text-slate-900 underline decoration-2 decoration-yellow-300 hover:bg-yellow-300 transition-colors cursor-pointer px-1"
                     >
-                      Cadastre-se gratuitamente
+                      Cadastre-se
                     </button>
                   </p>
                 )}
                 {authMode === "register" && (
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-sm font-medium text-slate-600">
                     Já possui registro?{" "}
                     <button
                       onClick={() => setAuthMode("login")}
-                      className="font-bold text-sky-600 hover:text-sky-500 hover:underline transition-colors cursor-pointer"
+                      className="font-bold text-slate-900 underline decoration-2 decoration-yellow-300 hover:bg-yellow-300 transition-colors cursor-pointer px-1"
                     >
                       Faça seu login
                     </button>
@@ -2786,7 +2787,7 @@ ${themePrompt}
                       setAuthMode("login");
                       setServerOtpHint(null);
                     }}
-                    className="text-[11px] font-bold text-sky-600 hover:text-sky-500 hover:underline transition-colors cursor-pointer"
+                    className="text-sm font-bold text-slate-900 underline decoration-2 decoration-yellow-300 hover:bg-yellow-300 transition-colors cursor-pointer px-1"
                   >
                     Voltar para o Login
                   </button>
@@ -2813,7 +2814,7 @@ ${themePrompt}
               </div>
 
               <div className="space-y-1.5">
-                <h3 className="text-sm font-black text-slate-800 tracking-tight">Excluir Ficha de Estudos?</h3>
+                <h3 className="text-sm font-bold text-slate-800 tracking-tight">Excluir Ficha de Estudos?</h3>
                 <p className="text-xs text-slate-500 leading-relaxed">
                   Tem certeza de que deseja remover esta ficha do seu histórico na nuvem? Esta ação pode ser desfeita imediatamente após a exclusão.
                 </p>
