@@ -215,7 +215,8 @@ export default function App() {
   const [aiNotes, setAiNotes] = useState<string>("");
   const [isGenerating, startGeneratingTransition] = useTransition();
 
-  const [authModalOpen, setAuthModalOpen] = useState<boolean>(!localStorage.getItem("printweb_token"));
+  const [showLanding, setShowLanding] = useState<boolean>(!localStorage.getItem("printweb_token"));
+  const [authModalOpen, setAuthModalOpen] = useState<boolean>(false);
   const [authMode, setAuthMode] = useState<"login" | "register" | "forgot" | "reset">("login");
   const [externalAIGuideOpen, setExternalAIGuideOpen] = useState<boolean>(false);
   
@@ -514,7 +515,8 @@ export default function App() {
     setUsername(null);
     setCurrentPdfId(null);
     showToast("Sessão encerrada.", "info");
-    setAuthModalOpen(true);
+    setAuthModalOpen(false);
+    setShowLanding(true);
   };
 
   // Authenticate (Login, Register, Forgot, Reset) submissions
@@ -1305,6 +1307,56 @@ ${themePrompt}
   return (
     <div className="min-h-screen bg-slate-100 text-slate-800 flex flex-col font-sans overflow-x-hidden antialiased select-none">
       
+      <AnimatePresence>
+        {showLanding && (
+          <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[100] bg-slate-50 flex flex-col items-center justify-center p-6 text-center overflow-y-auto"
+          >
+            <div className="max-w-4xl mx-auto space-y-8 py-12">
+              <div className="inline-flex items-center justify-center p-4 bg-sky-100 rounded-full mb-4 shadow-sm border border-sky-200">
+                <Sparkles className="w-12 h-12 text-sky-600" />
+              </div>
+              <h1 className="text-4xl md:text-6xl font-black text-slate-900 tracking-tight leading-tight">
+                Transforme anotações bagunçadas em <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-500 to-indigo-600">materiais de estudo perfeitos.</span>
+              </h1>
+              <p className="text-lg md:text-xl text-slate-600 font-medium max-w-2xl mx-auto leading-relaxed">
+                O PrintWeb é o seu editor inteligente. Use o poder da Inteligência Artificial para organizar resumos, criar mapas mentais e gerar PDFs impecáveis em segundos.
+              </p>
+              <div className="pt-8">
+                <button
+                  onClick={() => {
+                    setShowLanding(false);
+                    setAuthMode("register");
+                    setAuthModalOpen(true);
+                  }}
+                  className="px-8 py-4 bg-sky-500 hover:bg-sky-600 text-white rounded-2xl font-bold text-lg shadow-lg hover:shadow-xl transition-all cursor-pointer inline-flex items-center gap-2 hover:-translate-y-1"
+                >
+                  Começar a criar de graça 🚀
+                </button>
+              </div>
+              
+              <div className="pt-12 grid grid-cols-1 md:grid-cols-3 gap-6 text-left">
+                 <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                    <h3 className="font-bold text-slate-800 mb-2 flex items-center gap-2"><Sparkles className="w-5 h-5 text-sky-500"/> IA Integrada</h3>
+                    <p className="text-sm text-slate-600">Não perca tempo formatando. A IA cria subtítulos, listas e destaca palavras-chave automaticamente.</p>
+                 </div>
+                 <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                    <h3 className="font-bold text-slate-800 mb-2 flex items-center gap-2"><Code className="w-5 h-5 text-sky-500"/> Preview em Tempo Real</h3>
+                    <p className="text-sm text-slate-600">O que você vê é o que você imprime. Edite e visualize o resultado final na mesma tela instantaneamente.</p>
+                 </div>
+                 <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                    <h3 className="font-bold text-slate-800 mb-2 flex items-center gap-2"><Plus className="w-5 h-5 text-sky-500"/> Templates Prontos</h3>
+                    <p className="text-sm text-slate-600">Escolha entre modelos profissionais de fichas, mapas mentais e resumos com apenas um clique.</p>
+                 </div>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Header Bar */}
       <header className="h-16 border-b border-slate-200 bg-white/95 backdrop-blur-md flex items-center justify-between px-4 sm:px-6 z-20 shrink-0 shadow-xs">
         <div className="flex items-center gap-3">
