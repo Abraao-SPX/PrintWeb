@@ -33,7 +33,9 @@ import {
   Settings,
   HelpCircle,
   Copy,
-  Menu
+  Menu,
+  Moon,
+  Sun
 } from "lucide-react";
 import {
   THEME_CONFIGS,
@@ -203,6 +205,21 @@ export default function App() {
   // Theme & Format selection
   const [selectedFormat, setSelectedFormat] = useState<"pdf" | "mindmap">("pdf");
   const [selectedTheme, setSelectedTheme] = useState<string>("classic");
+  
+  // App Appearance
+  const [isAppDarkMode, setIsAppDarkMode] = useState<boolean>(() => {
+    return localStorage.getItem("printweb-dark-mode") === "true";
+  });
+
+  useEffect(() => {
+    if (isAppDarkMode) {
+      document.documentElement.classList.add("dark-theme");
+      localStorage.setItem("printweb-dark-mode", "true");
+    } else {
+      document.documentElement.classList.remove("dark-theme");
+      localStorage.setItem("printweb-dark-mode", "false");
+    }
+  }, [isAppDarkMode]);
 
   // UI Tabs & Views
   const [activeTab, setActiveTab] = useState<"ai" | "editor" | "components" | "profile">("ai");
@@ -2030,6 +2047,35 @@ ${themePrompt}
                           </div>
                         </div>
                       )}
+
+                      <div className="pt-6 border-t border-slate-100 space-y-4">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <h3 className="text-sm font-bold text-slate-900">Aparência do Aplicativo</h3>
+                            <p className="text-xs text-slate-500 font-medium mt-1">
+                              Alterne entre o tema claro e escuro.
+                            </p>
+                          </div>
+                          <button
+                            onClick={() => setIsAppDarkMode(!isAppDarkMode)}
+                            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-slate-500 focus:ring-offset-2 ${
+                              isAppDarkMode ? 'bg-slate-900' : 'bg-slate-200'
+                            }`}
+                          >
+                            <span
+                              className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                                isAppDarkMode ? 'translate-x-6' : 'translate-x-1'
+                              } flex items-center justify-center`}
+                            >
+                              {isAppDarkMode ? (
+                                <Moon className="h-3 w-3 text-slate-900" />
+                              ) : (
+                                <Sun className="h-3 w-3 text-amber-500" />
+                              )}
+                            </span>
+                          </button>
+                        </div>
+                      </div>
 
                       <div className="pt-6 border-t border-slate-100 flex justify-end">
                         <button
