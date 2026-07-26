@@ -8,11 +8,14 @@ import me.printweb.dto.RegisterRequest;
 import me.printweb.dto.ResetPasswordRequest;
 import me.printweb.service.AuthService;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import java.time.Duration;
 import java.util.Map;
 
@@ -28,27 +31,47 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<?> register(@Valid @RequestBody RegisterRequest request, HttpServletRequest httpRequest) {
+    public ResponseEntity<?> register(@Valid @RequestBody RegisterRequest request, HttpServletRequest httpRequest, HttpServletResponse httpResponse) {
         String ip = httpRequest.getRemoteAddr();
         io.github.bucket4j.Bucket bucket = rateLimitingService.resolveBucket("register:" + ip, 3, Duration.ofHours(1));
         if (!bucket.tryConsume(1)) {
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(Map.of("error", "Muitas tentativas de registro por este IP. Tente novamente em 1 hora."));
         }
 
-        AuthResponse response = authService.register(request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        AuthResponse authResponse = authService.register(request);
+        
+        ResponseCookie cookie = ResponseCookie.from("jwt", authResponse.accessToken())
+                .httpOnly(true)
+                .secure(false) // Mudar para true em HTTPS
+                .path("/")
+                .maxAge(3600)
+                .sameSite("Strict")
+                .build();
+        httpResponse.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+        
+        return ResponseEntity.status(HttpStatus.CREATED).body(authResponse);
     }
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(@Valid @RequestBody AuthRequest request, HttpServletRequest httpRequest) {
+    public ResponseEntity<?> login(@Valid @RequestBody AuthRequest request, HttpServletRequest httpRequest, HttpServletResponse httpResponse) {
         String ip = httpRequest.getRemoteAddr();
         io.github.bucket4j.Bucket bucket = rateLimitingService.resolveBucket("login:" + ip, 5, Duration.ofMinutes(15));
         if (!bucket.tryConsume(1)) {
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(Map.of("error", "Muitas tentativas de login. Tente novamente em 15 minutos."));
         }
 
-        AuthResponse response = authService.login(request);
-        return ResponseEntity.ok(response);
+        AuthResponse authResponse = authService.login(request);
+        
+        ResponseCookie cookie = ResponseCookie.from("jwt", authResponse.accessToken())
+                .httpOnly(true)
+                .secure(false) // Mudar para true em HTTPS
+                .path("/")
+                .maxAge(3600)
+                .sameSite("Strict")
+                .build();
+        httpResponse.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+        
+        return ResponseEntity.ok(authResponse);
     }
 
     @PostMapping("/forgot-password")
@@ -62,7 +85,12 @@ public class AuthController {
     }
 
     @PostMapping("/reset-password")
-    public ResponseEntity<?> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
+    public ResponseEntity<?> resetPassword(@Valid @RequestBody ResetPasswordRequest request, HttpServletRequest httpRequest) {
+        String ip = httpRequest.getRemoteAddr();
+        io.github.bucket4j.Bucket bucket = rateLimitingService.resolveBucket("reset:" + ip, 5, Duration.ofHours(1));
+        if (!bucket.tryConsume(1)) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(Map.of("error", "Muitas tentativas de reset de senha por este IP. Tente novamente em 1 hora."));
+        }
         return ResponseEntity.ok(authService.verifyAndResetPassword(request));
     }
 
@@ -104,10 +132,18 @@ public class AuthController {
     }
 
     @PostMapping("/logout")
-    public ResponseEntity<?> logout() {
+    public ResponseEntity<?> logout(HttpServletResponse httpResponse) {
+        ResponseCookie cookie = ResponseCookie.from("jwt", "")
+                .httpOnly(true)
+                .secure(false)
+                .path("/")
+                .maxAge(0) // Invalidar o cookie imediatamente
+                .sameSite("Strict")
+                .build();
+        httpResponse.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+        
         return ResponseEntity.ok(Map.of(
-                "message", "Logout sinalizado com sucesso no servidor.",
-                "guidance", "Como o sistema utiliza tokens stateless (JWT), certifique-se de descartar e deletar o token do lado do cliente (ex: localStorage, sessionStorage ou cookies de sessão) para garantir o encerramento completo da sessão."
+                "message", "Logout efetuado com sucesso. Cookie invalidado."
         ));
     }
 

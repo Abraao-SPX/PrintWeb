@@ -1,3 +1,5 @@
 package me.printweb.dto;
 
-public record AuthResponse(String message, String accessToken, String tokenType, String expiresIn) {}
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
+public record AuthResponse(String message, @JsonIgnore String accessToken, String tokenType, String expiresIn) {}

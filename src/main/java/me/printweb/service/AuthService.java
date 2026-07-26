@@ -17,9 +17,13 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Service
 public class AuthService {
+
+    private static final Logger logger = LoggerFactory.getLogger(AuthService.class);
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
@@ -41,6 +45,7 @@ public class AuthService {
         User user = new User(request.username(), request.email(), passwordEncoder.encode(request.password()));
         userRepository.save(user);
 
+        logger.info("Novo usuário registrado: {}", request.email());
         return createAuthResponse(user, "Usuário registrado com sucesso!");
     }
 
@@ -48,9 +53,11 @@ public class AuthService {
         Optional<User> userOpt = userRepository.findByEmail(request.email());
 
         if (userOpt.isEmpty() || !passwordEncoder.matches(request.password(), userOpt.get().getPassword())) {
+            logger.warn("Falha de autenticação para o e-mail: {}", request.email());
             throw new RuntimeException("AUTH_ERROR: Credenciais inválidas.");
         }
 
+        logger.info("Login bem sucedido para o e-mail: {}", request.email());
         return createAuthResponse(userOpt.get(), "Login realizado com sucesso!");
     }
 
@@ -61,7 +68,11 @@ public class AuthService {
 
         Optional<User> userOpt = userRepository.findByEmail(email);
         if (userOpt.isEmpty()) {
-            throw new RuntimeException("VALIDATION_ERROR: Nenhum usuário encontrado com este e-mail.");
+            logger.warn("Solicitação de reset para e-mail inexistente: {}", email);
+            return Map.of(
+                "message", "Se o e-mail estiver cadastrado, um código de redefinição foi enviado.",
+                "simulation", true
+            );
         }
 
         User user = userOpt.get();
@@ -72,9 +83,10 @@ public class AuthService {
         userRepository.save(user);
 
         boolean emailSent = emailService.sendResetEmail(email, code);
+        logger.info("Código de reset gerado para o e-mail: {}", email);
 
         return Map.of(
-            "message", "Código de redefinição enviado com sucesso para o seu e-mail.",
+            "message", "Se o e-mail estiver cadastrado, um código de redefinição foi enviado.",
             "simulation", !emailSent
         );
     }

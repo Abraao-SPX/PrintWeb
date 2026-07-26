@@ -208,16 +208,16 @@ export default function App() {
   
   // App Appearance
   const [isAppDarkMode, setIsAppDarkMode] = useState<boolean>(() => {
-    return localStorage.getItem("printweb-dark-mode") === "true";
+    return false;
   });
 
   useEffect(() => {
     if (isAppDarkMode) {
       document.documentElement.classList.add("dark-theme");
-      localStorage.setItem("printweb-dark-mode", "true");
+      
     } else {
       document.documentElement.classList.remove("dark-theme");
-      localStorage.setItem("printweb-dark-mode", "false");
+      
     }
   }, [isAppDarkMode]);
 
@@ -232,7 +232,7 @@ export default function App() {
   const [aiNotes, setAiNotes] = useState<string>("");
   const [isGenerating, startGeneratingTransition] = useTransition();
 
-  const [showLanding, setShowLanding] = useState<boolean>(!localStorage.getItem("printweb_token"));
+  const [showLanding, setShowLanding] = useState<boolean>(!null);
   const [authModalOpen, setAuthModalOpen] = useState<boolean>(false);
   const [authMode, setAuthMode] = useState<"login" | "register" | "forgot" | "reset">("login");
   const [externalAIGuideOpen, setExternalAIGuideOpen] = useState<boolean>(false);
@@ -394,9 +394,9 @@ export default function App() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [token, isAuthenticated, currentPdfId, title, htmlContent, isDirty]);
 
-  // Load session from localStorage on initial render
+  // Load session on initial render
   useEffect(() => {
-    const savedToken = localStorage.getItem("printweb_token");
+    const savedToken = null;
     if (savedToken) {
       setToken(savedToken);
       fetchProtectedProfile(savedToken);
@@ -441,7 +441,7 @@ export default function App() {
   const fetchProtectedProfile = async (sessionToken: string) => {
     try {
       const res = await fetch("/me", {
-        headers: { Authorization: `Bearer ${sessionToken}` }
+        headers: { /* Authorization via cookie */ }
       });
       if (res.ok) {
         const data = await res.json();
@@ -459,12 +459,12 @@ export default function App() {
   };
 
   const handleRequestVerification = async () => {
-    const token = localStorage.getItem("printweb_token");
+    const token = null;
     if (!token) return;
     try {
       const res = await fetch("/request-verification", {
         method: "POST",
-        headers: { Authorization: `Bearer ${token}` }
+        headers: { /* Authorization via cookie */ }
       });
       const data = await res.json();
       if (res.ok) {
@@ -478,14 +478,14 @@ export default function App() {
   };
 
   const handleVerifyCode = async () => {
-    const token = localStorage.getItem("printweb_token");
+    const token = null;
     if (!token) return;
     try {
       const res = await fetch("/verify-email", {
         method: "POST",
         headers: { 
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}` 
+          /* Authorization via cookie */ 
         },
         body: JSON.stringify({ code: verificationInput })
       });
@@ -507,7 +507,7 @@ export default function App() {
     if (!token) return;
     try {
       const res = await fetch("/pdfs", {
-        headers: { Authorization: `Bearer ${token}` }
+        headers: { /* Authorization via cookie */ }
       });
       if (res.ok) {
         const data = await res.json();
@@ -525,7 +525,7 @@ export default function App() {
 
   // Trigger Local Logout
   const handleLogoutLocal = () => {
-    localStorage.removeItem("printweb_token");
+    
     setToken(null);
     setIsAuthenticated(false);
     setUserEmail(null);
@@ -548,7 +548,7 @@ export default function App() {
         });
         const data = await res.json();
         if (res.ok) {
-          localStorage.setItem("printweb_token", data.accessToken);
+          
           setToken(data.accessToken);
           setIsAuthenticated(true);
           setAuthModalOpen(false);
@@ -566,7 +566,7 @@ export default function App() {
         });
         const data = await res.json();
         if (res.ok) {
-          localStorage.setItem("printweb_token", data.accessToken);
+          
           setToken(data.accessToken);
           setIsAuthenticated(true);
           setAuthModalOpen(false);
@@ -621,7 +621,7 @@ export default function App() {
     if (!token) return;
     try {
       const res = await fetch(`/pdfs/${id}`, {
-        headers: { Authorization: `Bearer ${token}` }
+        headers: { /* Authorization via cookie */ }
       });
       if (res.ok) {
         const data = await res.json();
@@ -675,7 +675,7 @@ export default function App() {
         method,
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`
+          /* Authorization via cookie */
         },
         body: JSON.stringify({ 
            title, 
@@ -719,7 +719,7 @@ export default function App() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`
+          /* Authorization via cookie */
         },
         body: JSON.stringify({
           title: lastDeletedPdf.title,
@@ -761,7 +761,7 @@ export default function App() {
       } else {
         try {
           const detailRes = await fetch(`/pdfs/${id}`, {
-            headers: { Authorization: `Bearer ${token}` }
+            headers: { /* Authorization via cookie */ }
           });
           if (detailRes.ok) {
             const detailData = await detailRes.json();
@@ -779,7 +779,7 @@ export default function App() {
     try {
       const res = await fetch(`/pdfs/${id}`, {
         method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` }
+        headers: { /* Authorization via cookie */ }
       });
       if (res.ok) {
         showToast("Documento excluído. Clique em 'Desfazer' para restaurar.", "success");
@@ -873,12 +873,12 @@ ${themePrompt}`;
 
     startGeneratingTransition(async () => {
       try {
-        const token = localStorage.getItem("printweb_token");
+        const token = null;
         const res = await fetch("/api/generate", {
           method: "POST",
           headers: { 
             "Content-Type": "application/json",
-            "Authorization": token ? `Bearer ${token}` : ""
+            /* Authorization via cookie */
           },
           body: JSON.stringify({
             notes: aiNotes,
@@ -984,18 +984,16 @@ ${themePrompt}
     const iframe = iframeRef.current;
     
     const updateIframe = () => {
-      if (iframe && iframe.contentDocument) {
-        if (!isSyncingRef.current) {
-          const editorNode = iframe.contentDocument.getElementById('editor-content') || iframe.contentDocument.body;
-          const displayHtml = selectedFormat === 'mindmap' ? (mindmapHtmlContent || formatMindMapHTML(htmlContent)) : getCleanHtmlContent();
-          if (editorNode && editorNode.innerHTML !== displayHtml) {
-            const scrollTop = iframe.contentWindow?.scrollY || 0;
-            editorNode.innerHTML = displayHtml;
-            // Only scroll if there's actually a height to scroll to
-            if (scrollTop > 0) {
-              iframe.contentWindow?.scrollTo(0, scrollTop);
+      if (iframe && iframe.contentWindow && iframe.contentDocument && !isSyncingRef.current) {
+        isSyncingRef.current = true;
+        const body = iframe.contentDocument.getElementById('editor-content');
+        if (body) {
+            // Apply HTML
+            if (selectedFormat === 'mindmap') {
+                body.innerHTML = mindmapHtmlContent || formatMindMapHTML(htmlContent);
+            } else {
+                body.innerHTML = getCleanHtmlContent();
             }
-          }
         }
         isSyncingRef.current = false;
       }
@@ -1010,7 +1008,9 @@ ${themePrompt}
 
   // Strip <style> tags generated by AI so the Theme CSS takes full effect
   const getCleanHtmlContent = () => {
-    return htmlContent.replace(/<style[^>]*>([\s\S]*?)<\/style>/gi, '');
+    const bodyMatch = htmlContent.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
+    let clean = bodyMatch ? bodyMatch[1] : htmlContent;
+    return clean.replace(/<style[^>]*>([\s\S]*?)<\/style>/gi, '');
   };
 
   // Build the live visual preview styled code to put in iframe srcDoc (without content to prevent reloads)
@@ -1022,6 +1022,9 @@ ${themePrompt}
       <html lang="pt-BR">
         <head>
           <meta charset="UTF-8">
+          <link rel="preconnect" href="https://fonts.googleapis.com">
+          <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+          <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Fira+Code:wght@300..700&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Outfit:wght@100..900&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
           <style>
             html {
               background-color: #f1f5f9;
@@ -2939,3 +2942,5 @@ ${themePrompt}
     </div>
   );
 }
+
+

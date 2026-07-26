@@ -9,8 +9,13 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private static final Logger logger = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     // Trata erros de validação do Bean Validation (@Valid)
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -24,7 +29,6 @@ public class GlobalExceptionHandler {
     // Trata exceções de negócio com prefixos de mensagem
     @ExceptionHandler(RuntimeException.class)
     public ResponseEntity<?> handleRuntimeException(RuntimeException e) {
-        e.printStackTrace();
         String msg = e.getMessage();
         if (msg != null) {
             if (msg.startsWith("VALIDATION_ERROR: ")) {
@@ -37,6 +41,8 @@ public class GlobalExceptionHandler {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", msg.substring("NOT_FOUND: ".length())));
             }
         }
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("error", "Erro interno no servidor: " + e.getMessage()));
+        
+        logger.error("Erro interno não tratado: ", e);
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("error", "Ocorreu um erro interno no servidor."));
     }
 }

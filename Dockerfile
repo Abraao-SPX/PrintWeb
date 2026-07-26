@@ -36,5 +36,9 @@ COPY --from=backend-build /app/target/*.jar app.jar
 # Expõe a porta 3000
 EXPOSE 3000
 
+# Cria usuário não-root por segurança
+RUN addgroup --system app && adduser --system --ingroup app app
+USER app
+
 # Executa a aplicação
 ENTRYPOINT ["java", "-jar", "app.jar"]

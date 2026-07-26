@@ -5,7 +5,7 @@ services:
     image: mysql:8.0
     container_name: printweb-mysql
     environment:
-      MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+      MYSQL_ROOT_PASSWORD: '${DB_PASS:-REDACTED_DB_PASS_FALLBACK}'
       MYSQL_DATABASE: 'secure_auth_db'
     ports:
       - "3306:3306"
