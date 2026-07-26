@@ -35,7 +35,9 @@ import {
   Copy,
   Menu,
   Moon,
-  Sun
+  Sun,
+  Maximize,
+  Minimize
 } from "lucide-react";
 import {
   THEME_CONFIGS,
@@ -226,6 +228,7 @@ export default function App() {
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(true);
   const [mobileView, setMobileView] = useState<"edit" | "preview">("edit");
   const [previewRefreshKey, setPreviewRefreshKey] = useState<number>(0);
+  const [previewExpanded, setPreviewExpanded] = useState<boolean>(false);
 
   // AI Generator Form States
   const [aiMode, setAiMode] = useState<"generate" | "format" | "flashcard" | "quiz">("generate");
@@ -1929,7 +1932,7 @@ ${themePrompt}
         </AnimatePresence>
 
         {/* Center Section: AI Generator, HTML Code Editor or Guide Tabs */}
-        <section className={`flex-1 lg:flex flex-col min-w-0 bg-slate-50 border-r border-slate-200 ${mobileView === "edit" ? "flex" : "hidden"}`}>
+        <section className={`flex-1 lg:flex flex-col min-w-0 bg-slate-50 border-r border-slate-200 ${mobileView === "edit" ? "flex" : "hidden"} ${previewExpanded ? "lg:hidden" : ""}`}>
           
           {/* Header Tab Menu */}
           <div className="h-14 border-b border-slate-200 bg-white flex items-center justify-between px-4 shrink-0">
@@ -2510,6 +2513,15 @@ ${themePrompt}
 
             {/* Print & Download actions */}
             <div className="flex gap-2">
+              <button
+                onClick={() => setPreviewExpanded(!previewExpanded)}
+                className="p-2 hover:bg-slate-200 text-slate-900 rounded-lg flex items-center gap-2 text-xs font-bold transition-all cursor-pointer border-2 border-transparent hover:border-slate-200"
+                title={previewExpanded ? "Restaurar layout" : "Expandir PDF"}
+              >
+                {previewExpanded ? <Minimize className="w-4 h-4 text-slate-900" /> : <Maximize className="w-4 h-4 text-slate-900" />}
+                <span className="hidden sm:inline">{previewExpanded ? "Minimizar" : "Expandir"}</span>
+              </button>
+              
               <button
                 onClick={triggerPrint}
                 className="p-2 hover:bg-slate-200 text-slate-900 rounded-lg flex items-center gap-2 text-xs font-bold transition-all cursor-pointer border-2 border-transparent hover:border-slate-200"
