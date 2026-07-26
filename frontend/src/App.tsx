@@ -1244,11 +1244,16 @@ ${themePrompt}
       <html lang="pt-BR">
         <head>
           <meta charset="UTF-8">
+          <title>${title}</title>
           <link rel="preconnect" href="https://fonts.googleapis.com">
           <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
           <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Fira+Code:wght@300..700&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Outfit:wght@100..900&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
           <style>
             ${config.css}
+            @media print {
+              @page { margin: 0; }
+              body { padding: 1.5cm !important; }
+            }
           </style>
         </head>
         <body style="outline: none;">
