@@ -10,6 +10,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.RestTemplate;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.time.Duration;
 import java.util.List;
@@ -24,6 +26,8 @@ import org.jsoup.safety.Safelist;
 @RestController
 @RequestMapping("/api")
 public class GenerateController {
+
+    private static final Logger logger = LoggerFactory.getLogger(GenerateController.class);
 
     @Value("${gemini.api.key}")
     private String geminiApiKey;
@@ -110,7 +114,7 @@ public class GenerateController {
             return ResponseEntity.ok(Map.of("htmlContent", safeHtml));
 
         } catch (Exception e) {
-            e.printStackTrace();
+            logger.error("Erro seguro registrado: falha ao processar requisição com IA: {}", e.getMessage());
             return ResponseEntity.status(500).body(Map.of("htmlContent", "<div class=\"p-6 text-red-500\">Erro ao processar com IA: " + e.getMessage() + "</div>"));
         }
     }

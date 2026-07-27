@@ -50,6 +50,10 @@ public class User {
     @Column(name = "verification_code")
     private String verificationCode;
 
+    @JsonIgnore
+    @Column(name = "verification_attempts")
+    private Integer verificationAttempts = 0;
+
     public User() {
     }
 
@@ -150,5 +154,13 @@ public class User {
 
     public void setVerificationCode(String verificationCode) {
         this.verificationCode = verificationCode;
+    }
+
+    public Integer getVerificationAttempts() {
+        return verificationAttempts == null ? 0 : verificationAttempts;
+    }
+
+    public void setVerificationAttempts(Integer verificationAttempts) {
+        this.verificationAttempts = verificationAttempts;
     }
 }

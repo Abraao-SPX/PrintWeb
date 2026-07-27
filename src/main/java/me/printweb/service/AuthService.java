@@ -135,6 +135,7 @@ public class AuthService {
 
         String code = generateMixedCode();
         user.setVerificationCode(code);
+        user.setVerificationAttempts(0);
         userRepository.save(user);
 
         boolean emailSent = emailService.sendVerificationEmail(email, code);
@@ -154,11 +155,20 @@ public class AuthService {
         }
 
         if (user.getVerificationCode() == null || !user.getVerificationCode().equals(code)) {
+            user.setVerificationAttempts(user.getVerificationAttempts() + 1);
+            if (user.getVerificationAttempts() >= 3) {
+                user.setVerificationCode(null);
+                user.setVerificationAttempts(0);
+                userRepository.save(user);
+                throw new RuntimeException("Limite de 3 tentativas excedido. O código foi invalidado. Solicite um novo código.");
+            }
+            userRepository.save(user);
             throw new RuntimeException("Código de verificação inválido.");
         }
 
         user.setEmailVerified(true);
         user.setVerificationCode(null);
+        user.setVerificationAttempts(0);
         userRepository.save(user);
 
         return Map.of("message", "E-mail verificado com sucesso!");

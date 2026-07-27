@@ -112,6 +112,12 @@ public class AuthController {
     @PostMapping("/verify-email")
     public ResponseEntity<?> verifyEmail(@RequestBody Map<String, String> request) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        
+        io.github.bucket4j.Bucket bucket = rateLimitingService.resolveBucket("verify_email_attempt:" + auth.getName(), 5, Duration.ofMinutes(15));
+        if (!bucket.tryConsume(1)) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(Map.of("error", "Muitas tentativas de verificação de e-mail. Tente novamente em 15 minutos."));
+        }
+
         String code = request.get("code");
         if (code == null || code.isBlank()) {
             return ResponseEntity.badRequest().body(Map.of("error", "Código é obrigatório."));
