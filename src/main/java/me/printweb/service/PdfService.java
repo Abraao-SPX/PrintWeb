@@ -6,6 +6,8 @@ import me.printweb.model.User;
 import me.printweb.repository.PdfHistoryRepository;
 import me.printweb.repository.UserRepository;
 import org.springframework.stereotype.Service;
+import org.jsoup.Jsoup;
+import org.jsoup.safety.Safelist;
 
 import java.util.List;
 
@@ -24,7 +26,8 @@ public class PdfService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("NOT_FOUND: Usuário não encontrado"));
 
-        PdfHistory newPdf = new PdfHistory(request.title(), request.htmlContent(), user);
+        String safeHtml = request.htmlContent() != null ? Jsoup.clean(request.htmlContent(), Safelist.relaxed()) : "";
+        PdfHistory newPdf = new PdfHistory(request.title(), safeHtml, user);
         newPdf.setTheme(request.theme());
         newPdf.setFormat(request.format());
         return pdfRepository.save(newPdf);
@@ -56,7 +59,7 @@ public class PdfService {
             pdf.setTitle(request.title());
         }
         if (request.htmlContent() != null) {
-            pdf.setHtmlContent(request.htmlContent());
+            pdf.setHtmlContent(Jsoup.clean(request.htmlContent(), Safelist.relaxed()));
         }
         if (request.theme() != null) {
             pdf.setTheme(request.theme());

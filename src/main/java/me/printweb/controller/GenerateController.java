@@ -18,6 +18,8 @@ import me.printweb.model.User;
 import me.printweb.repository.UserRepository;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.jsoup.Jsoup;
+import org.jsoup.safety.Safelist;
 
 @RestController
 @RequestMapping("/api")
@@ -102,8 +104,10 @@ public class GenerateController {
             if (generatedText.endsWith("```")) {
                 generatedText = generatedText.substring(0, generatedText.length() - 3);
             }
+            
+            String safeHtml = Jsoup.clean(generatedText.trim(), Safelist.relaxed());
 
-            return ResponseEntity.ok(Map.of("htmlContent", generatedText.trim()));
+            return ResponseEntity.ok(Map.of("htmlContent", safeHtml));
 
         } catch (Exception e) {
             e.printStackTrace();

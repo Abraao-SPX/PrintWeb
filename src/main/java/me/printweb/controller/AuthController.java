@@ -22,6 +22,14 @@ import java.util.Map;
 @RestController
 public class AuthController {
 
+    private String getClientIp(HttpServletRequest request) {
+        String xfHeader = request.getHeader("X-Forwarded-For");
+        if (xfHeader == null || xfHeader.isEmpty()) {
+            return request.getRemoteAddr();
+        }
+        return xfHeader.split(",")[0].trim();
+    }
+
     private final AuthService authService;
     private final me.printweb.service.RateLimitingService rateLimitingService;
 
@@ -31,46 +39,26 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<?> register(@Valid @RequestBody RegisterRequest request, HttpServletRequest httpRequest, HttpServletResponse httpResponse) {
-        String ip = httpRequest.getRemoteAddr();
+    public ResponseEntity<?> register(@Valid @RequestBody RegisterRequest request, HttpServletRequest httpRequest) {
+        String ip = getClientIp(httpRequest);
         io.github.bucket4j.Bucket bucket = rateLimitingService.resolveBucket("register:" + ip, 3, Duration.ofHours(1));
         if (!bucket.tryConsume(1)) {
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(Map.of("error", "Muitas tentativas de registro por este IP. Tente novamente em 1 hora."));
         }
 
         AuthResponse authResponse = authService.register(request);
-        
-        ResponseCookie cookie = ResponseCookie.from("jwt", authResponse.accessToken())
-                .httpOnly(true)
-                .secure(false) // Mudar para true em HTTPS
-                .path("/")
-                .maxAge(3600)
-                .sameSite("Strict")
-                .build();
-        httpResponse.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
-        
         return ResponseEntity.status(HttpStatus.CREATED).body(authResponse);
     }
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(@Valid @RequestBody AuthRequest request, HttpServletRequest httpRequest, HttpServletResponse httpResponse) {
-        String ip = httpRequest.getRemoteAddr();
+    public ResponseEntity<?> login(@Valid @RequestBody AuthRequest request, HttpServletRequest httpRequest) {
+        String ip = getClientIp(httpRequest);
         io.github.bucket4j.Bucket bucket = rateLimitingService.resolveBucket("login:" + ip, 5, Duration.ofMinutes(15));
         if (!bucket.tryConsume(1)) {
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(Map.of("error", "Muitas tentativas de login. Tente novamente em 15 minutos."));
         }
 
         AuthResponse authResponse = authService.login(request);
-        
-        ResponseCookie cookie = ResponseCookie.from("jwt", authResponse.accessToken())
-                .httpOnly(true)
-                .secure(false) // Mudar para true em HTTPS
-                .path("/")
-                .maxAge(3600)
-                .sameSite("Strict")
-                .build();
-        httpResponse.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
-        
         return ResponseEntity.ok(authResponse);
     }
 
@@ -86,7 +74,7 @@ public class AuthController {
 
     @PostMapping("/reset-password")
     public ResponseEntity<?> resetPassword(@Valid @RequestBody ResetPasswordRequest request, HttpServletRequest httpRequest) {
-        String ip = httpRequest.getRemoteAddr();
+        String ip = getClientIp(httpRequest);
         io.github.bucket4j.Bucket bucket = rateLimitingService.resolveBucket("reset:" + ip, 5, Duration.ofHours(1));
         if (!bucket.tryConsume(1)) {
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(Map.of("error", "Muitas tentativas de reset de senha por este IP. Tente novamente em 1 hora."));
@@ -132,18 +120,10 @@ public class AuthController {
     }
 
     @PostMapping("/logout")
-    public ResponseEntity<?> logout(HttpServletResponse httpResponse) {
-        ResponseCookie cookie = ResponseCookie.from("jwt", "")
-                .httpOnly(true)
-                .secure(false)
-                .path("/")
-                .maxAge(0) // Invalidar o cookie imediatamente
-                .sameSite("Strict")
-                .build();
-        httpResponse.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
-        
+    public ResponseEntity<?> logout() {
+        // Sem cookies, o logout apenas informa ao cliente para deletar o token localmente.
         return ResponseEntity.ok(Map.of(
-                "message", "Logout efetuado com sucesso. Cookie invalidado."
+                "message", "Logout efetuado com sucesso."
         ));
     }
 
