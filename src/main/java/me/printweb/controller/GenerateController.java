@@ -116,7 +116,10 @@ public class GenerateController {
 
         } catch (Exception e) {
             logger.error("Erro seguro registrado: falha ao processar requisição com IA: {}", e.getMessage());
-            return ResponseEntity.status(500).body(Map.of("htmlContent", "<div class=\"p-6 text-red-500\">Erro ao processar com IA: " + e.getMessage() + "</div>"));
+            return ResponseEntity.status(500).body(Map.of(
+                "error", "Erro ao processar com IA: " + e.getMessage(),
+                "htmlContent", "<div class=\"p-6 text-red-500\">Erro ao processar com IA: " + e.getMessage() + "</div>"
+            ));
         }
     }
 
@@ -170,7 +173,10 @@ public class GenerateController {
 
         } catch (Exception e) {
             logger.error("Erro seguro registrado: falha ao processar requisição de humanização: {}", e.getMessage());
-            return ResponseEntity.status(500).body(Map.of("humanizedText", "Erro ao processar com IA: " + e.getMessage()));
+            return ResponseEntity.status(500).body(Map.of(
+                "error", "Erro ao processar com IA: " + e.getMessage(),
+                "humanizedText", "Erro ao processar com IA: " + e.getMessage()
+            ));
         }
     }
 }
