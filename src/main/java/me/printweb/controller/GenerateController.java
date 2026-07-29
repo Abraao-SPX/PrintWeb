@@ -1,6 +1,7 @@
 package me.printweb.controller;
 
 import me.printweb.dto.GenerateRequest;
+import me.printweb.dto.HumanizeRequest;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -83,7 +84,7 @@ public class GenerateController {
                 return ResponseEntity.ok(Map.of("htmlContent", "<div class=\"p-6 text-red-500 font-bold\">Erro: A chave da API do Gemini (GEMINI_API_KEY) não foi configurada no backend.</div>"));
             }
 
-            String url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent?key=" + geminiApiKey;
+            String url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=" + geminiApiKey;
 
             Map<String, Object> part = Map.of("text", prompt);
             Map<String, Object> content = Map.of("parts", List.of(part));
@@ -116,6 +117,60 @@ public class GenerateController {
         } catch (Exception e) {
             logger.error("Erro seguro registrado: falha ao processar requisição com IA: {}", e.getMessage());
             return ResponseEntity.status(500).body(Map.of("htmlContent", "<div class=\"p-6 text-red-500\">Erro ao processar com IA: " + e.getMessage() + "</div>"));
+        }
+    }
+
+    @PostMapping("/humanize")
+    public ResponseEntity<?> humanize(@RequestBody HumanizeRequest request) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.isAuthenticated() && !auth.getName().equals("anonymousUser")) {
+            User user = userRepository.findByEmail(auth.getName()).orElse(null);
+            if (user == null || !user.isEmailVerified()) {
+                return ResponseEntity.status(403).body(Map.of("error", "Você precisa verificar seu e-mail no perfil para utilizar os recursos de IA."));
+            }
+            
+            io.github.bucket4j.Bucket bucket = rateLimitingService.resolveBucket("ai_humanize:" + auth.getName(), 15, Duration.ofDays(1));
+            if (!bucket.tryConsume(1)) {
+                return ResponseEntity.status(429).body(Map.of("error", "Você atingiu o limite de 15 humanizações por dia. Tente novamente amanhã."));
+            }
+        } else {
+            return ResponseEntity.status(401).body(Map.of("error", "Você precisa estar logado para usar a IA."));
+        }
+
+        if (request.getText() == null || request.getText().trim().isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "O texto não pode estar vazio."));
+        }
+
+        String prompt = "Atue como um redator humano experiente e persuasivo. Seu único objetivo é pegar o texto abaixo, que foi gerado por uma Inteligência Artificial, e reescrevê-lo para que pareça 100% autêntico e escrito por uma pessoa real. \n" +
+                "Quebre os padrões da IA: Aumente a variação do tamanho das frases (burstiness) usando frases curtas de impacto intercaladas com frases mais longas. Aumente a perplexidade usando vocabulário natural, evite listas padronizadas, e jamais use expressões clichês de IA como 'em resumo', 'é importante notar', ou 'além disso'. Mantenha todo o significado original do texto.\n\n" +
+                "Texto original:\n" + request.getText();
+
+        try {
+            if (geminiApiKey == null || geminiApiKey.trim().isEmpty()) {
+                return ResponseEntity.ok(Map.of("humanizedText", "Erro: A chave da API do Gemini não foi configurada."));
+            }
+
+            String url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=" + geminiApiKey;
+
+            Map<String, Object> part = Map.of("text", prompt);
+            Map<String, Object> content = Map.of("parts", List.of(part));
+            Map<String, Object> body = Map.of("contents", List.of(content));
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+
+            HttpEntity<Map<String, Object>> entity = new HttpEntity<>(body, headers);
+            ResponseEntity<String> response = restTemplate.postForEntity(url, entity, String.class);
+
+            ObjectMapper mapper = new ObjectMapper();
+            JsonNode rootNode = mapper.readTree(response.getBody());
+            String generatedText = rootNode.path("candidates").get(0).path("content").path("parts").get(0).path("text").asText();
+
+            return ResponseEntity.ok(Map.of("humanizedText", generatedText.trim()));
+
+        } catch (Exception e) {
+            logger.error("Erro seguro registrado: falha ao processar requisição de humanização: {}", e.getMessage());
+            return ResponseEntity.status(500).body(Map.of("humanizedText", "Erro ao processar com IA: " + e.getMessage()));
         }
     }
 }

@@ -99,7 +99,7 @@ public class AuthService {
             throw new RuntimeException("VALIDATION_ERROR: O código de verificação expirou. Solicite um novo código.");
         }
 
-        if (user.getResetCode() == null || !user.getResetCode().equals(request.code())) {
+        if (user.getResetCode() == null || !user.getResetCode().equalsIgnoreCase(request.code().trim())) {
             user.setResetAttempts(user.getResetAttempts() + 1);
             if (user.getResetAttempts() >= 3) {
                 user.setResetCode(null);
@@ -127,10 +127,10 @@ public class AuthService {
 
     public Map<String, Object> requestEmailVerification(String email) {
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("Usuário não encontrado."));
+                .orElseThrow(() -> new RuntimeException("NOT_FOUND: Usuário não encontrado."));
         
         if (user.isEmailVerified()) {
-            throw new RuntimeException("E-mail já verificado.");
+            throw new RuntimeException("VALIDATION_ERROR: E-mail já verificado.");
         }
 
         String code = generateMixedCode();
@@ -148,22 +148,22 @@ public class AuthService {
 
     public Map<String, String> verifyEmail(String email, String code) {
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("Usuário não encontrado."));
+                .orElseThrow(() -> new RuntimeException("NOT_FOUND: Usuário não encontrado."));
 
         if (user.isEmailVerified()) {
-            throw new RuntimeException("E-mail já verificado.");
+            throw new RuntimeException("VALIDATION_ERROR: E-mail já verificado.");
         }
 
-        if (user.getVerificationCode() == null || !user.getVerificationCode().equals(code)) {
+        if (user.getVerificationCode() == null || !user.getVerificationCode().equalsIgnoreCase(code.trim())) {
             user.setVerificationAttempts(user.getVerificationAttempts() + 1);
             if (user.getVerificationAttempts() >= 3) {
                 user.setVerificationCode(null);
                 user.setVerificationAttempts(0);
                 userRepository.save(user);
-                throw new RuntimeException("Limite de 3 tentativas excedido. O código foi invalidado. Solicite um novo código.");
+                throw new RuntimeException("VALIDATION_ERROR: Limite de 3 tentativas excedido. O código foi invalidado. Solicite um novo código.");
             }
             userRepository.save(user);
-            throw new RuntimeException("Código de verificação inválido.");
+            throw new RuntimeException("VALIDATION_ERROR: Código de verificação inválido.");
         }
 
         user.setEmailVerified(true);
@@ -176,7 +176,7 @@ public class AuthService {
 
     public Map<String, Object> getUserProfile(String email) {
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("Usuário não encontrado."));
+                .orElseThrow(() -> new RuntimeException("NOT_FOUND: Usuário não encontrado."));
         return Map.of(
             "id", user.getId(),
             "username", user.getUsername(),
