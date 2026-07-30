@@ -110,7 +110,8 @@ public class GenerateController {
                 generatedText = generatedText.substring(0, generatedText.length() - 3);
             }
             
-            String safeHtml = Jsoup.clean(generatedText.trim(), Safelist.relaxed());
+            Safelist safelist = Safelist.relaxed().addAttributes(":all", "class", "id", "style");
+            String safeHtml = Jsoup.clean(generatedText.trim(), safelist);
 
             return ResponseEntity.ok(Map.of("htmlContent", safeHtml));
 
