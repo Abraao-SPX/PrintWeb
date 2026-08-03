@@ -28,6 +28,7 @@ export const AuthModal = () => {
   const [authConfirmPassword, setAuthConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [authTermsAccepted, setAuthTermsAccepted] = useState(false);
 
   const handleAuthSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -46,6 +47,10 @@ export const AuthModal = () => {
           showToast(data.error || "Erro ao realizar login.", "error");
         }
       } else if (authMode === "register") {
+        if (!authTermsAccepted) {
+          showToast("Você precisa aceitar a Política de Privacidade e os Termos de Uso.", "error");
+          return;
+        }
         const res = await fetchWithAuth("/register", {
           method: "POST",
           body: JSON.stringify({ username: authUsername, email: authEmail, password: authPassword })
@@ -218,6 +223,21 @@ export const AuthModal = () => {
                   {showConfirmPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                 </button>
               </div>
+            </div>
+          )}
+
+          {authMode === "register" && (
+            <div className="flex items-start gap-2 mt-4">
+              <input
+                type="checkbox"
+                id="terms-checkbox"
+                checked={authTermsAccepted}
+                onChange={(e) => setAuthTermsAccepted(e.target.checked)}
+                className="mt-1 w-4 h-4 text-sky-600 border-slate-300 rounded focus:ring-sky-500"
+              />
+              <label htmlFor="terms-checkbox" className="text-xs text-slate-600 leading-relaxed font-medium">
+                Ao enviar, você concorda com nossa <a href="/privacy" className="text-sky-600 underline font-bold" target="_blank">Política de Privacidade</a> e <a href="/terms" className="text-sky-600 underline font-bold" target="_blank">Termos de Uso</a>.
+              </label>
             </div>
           )}
 

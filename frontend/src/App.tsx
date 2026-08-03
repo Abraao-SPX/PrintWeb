@@ -46,6 +46,9 @@ import {
   SAMPLE_MINDMAP
 } from "./themes";
 import Editor from "@monaco-editor/react";
+import CookieConsent from "./components/modals/CookieConsent";
+import TermsOfService from "./components/modals/TermsOfService";
+import PrivacyPolicy from "./components/modals/PrivacyPolicy";
 
 declare var html2pdf: any;
 
@@ -250,6 +253,9 @@ export default function App() {
   const [serverOtpHint, setServerOtpHint] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState<boolean>(false);
+  const [termsModalOpen, setTermsModalOpen] = useState<boolean>(false);
+  const [privacyPolicyOpen, setPrivacyPolicyOpen] = useState<boolean>(false);
+  const [termsAccepted, setTermsAccepted] = useState<boolean>(false);
 
   // Notification Toast state
   const [notification, setNotification] = useState<{
@@ -406,6 +412,17 @@ export default function App() {
     } else {
       setAuthModalOpen(true);
     }
+    
+    // LGPD Modal listeners
+    const openPrivacy = () => setPrivacyPolicyOpen(true);
+    const openTerms = () => setTermsModalOpen(true);
+    window.addEventListener('open-privacy-policy', openPrivacy);
+    window.addEventListener('open-terms', openTerms);
+    
+    return () => {
+      window.removeEventListener('open-privacy-policy', openPrivacy);
+      window.removeEventListener('open-terms', openTerms);
+    };
   }, []);
 
   // Sync historical document list when logged in
@@ -537,6 +554,29 @@ export default function App() {
     showToast("Sessão encerrada.", "info");
     setAuthModalOpen(false);
     setShowLanding(true);
+  };
+
+  const handleDeleteAccount = async () => {
+    if (!window.confirm("ATENÇÃO! Esta ação não pode ser desfeita. Tem certeza que deseja excluir sua conta e todos os seus dados permanentemente?")) {
+      return;
+    }
+    
+    try {
+      const res = await fetch("/api/lgpd/my-data", { 
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (res.ok) {
+        showToast("Conta excluída com sucesso. Lamentamos ver você partir.", "success");
+        handleLogoutLocal();
+      } else {
+        const data = await res.json().catch(() => ({}));
+        showToast(data.error || "Erro ao excluir conta.", "error");
+      }
+    } catch (err) {
+      console.error(err);
+      showToast("Erro de conexão ao excluir conta.", "error");
+    }
   };
 
   // Authenticate (Login, Register, Forgot, Reset) submissions
@@ -1342,6 +1382,11 @@ ${themePrompt}
 
   return (
     <div className="min-h-screen bg-slate-100 text-slate-800 flex flex-col font-sans overflow-x-hidden antialiased select-none">
+      <CookieConsent />
+      <PrivacyPolicy isOpen={privacyPolicyOpen} onClose={() => setPrivacyPolicyOpen(false)} />
+      <AnimatePresence>
+        {termsModalOpen && <TermsOfService onClose={() => setTermsModalOpen(false)} />}
+      </AnimatePresence>
       
       <AnimatePresence>
         {showLanding && (
@@ -2096,7 +2141,14 @@ ${themePrompt}
                         </div>
                       </div>
 
-                      <div className="pt-6 border-t border-slate-100 flex justify-end">
+                      <div className="pt-6 border-t border-slate-100 flex justify-between">
+                        <button
+                          onClick={handleDeleteAccount}
+                          className="flex items-center gap-2 px-4 py-2 bg-white text-red-600 hover:bg-red-50 text-xs font-bold border-2 border-red-500 rounded-lg shadow-[2px_2px_0px_#ef4444] hover:-translate-y-0.5 hover:shadow-[0px_0px_0px_#ef4444] transition-all cursor-pointer"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                          Excluir Conta
+                        </button>
                         <button
                           onClick={handleLogoutLocal}
                           className="flex items-center gap-2 px-4 py-2 bg-white text-rose-600 hover:bg-rose-50 text-xs font-bold border-2 border-rose-500 rounded-lg shadow-[2px_2px_0px_#f43f5e] hover:-translate-y-0.5 hover:shadow-[0px_0px_0px_#f43f5e] transition-all cursor-pointer"

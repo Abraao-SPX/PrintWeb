@@ -24,7 +24,7 @@ services:
       - DB_PORT=3306
       - DB_NAME=secure_auth_db
       - DB_USER=root
-      - DB_PASS=
+      - DB_PASS=${DB_PASS:-}
       - DB_SSL_MODE=DISABLED
       - PORT=3000
       - JWT_SECRET=${JWT_SECRET:-REDACTED_DEV_JWT_FALLBACK}
@@ -35,6 +35,9 @@ services:
       - SMTP_PASS=${SMTP_PASS}
       - SMTP_SECURE=${SMTP_SECURE}
       - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - RESEND_API_KEY=${RESEND_API_KEY}
+      - APP_ADMIN_EMAIL=${APP_ADMIN_EMAIL}
+      - DDL_AUTO=${DDL_AUTO:-update}
     depends_on:
       - mysql
 

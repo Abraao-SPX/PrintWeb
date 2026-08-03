@@ -9,6 +9,7 @@ import me.printweb.repository.UserRepository;
 import me.printweb.security.JwtUtils;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
@@ -49,16 +50,37 @@ public class AuthService {
         return createAuthResponse(user, "Usuário registrado com sucesso!");
     }
 
+    @Transactional
     public AuthResponse login(AuthRequest request) {
         Optional<User> userOpt = userRepository.findByEmail(request.email());
+        
+        // Se não encontrar o ativo, tenta buscar incluindo deletados
+        if (userOpt.isEmpty()) {
+            userOpt = userRepository.findByEmailIncludingDeleted(request.email());
+        }
 
         if (userOpt.isEmpty() || !passwordEncoder.matches(request.password(), userOpt.get().getPassword())) {
             logger.warn("Falha de autenticação para o e-mail: {}", request.email());
             throw new RuntimeException("AUTH_ERROR: Credenciais inválidas.");
         }
+        
+        User user = userOpt.get();
+        
+        // Verifica se a conta está marcada para exclusão (soft delete)
+        if (user.getDeletedAt() != null) {
+            if (user.getDeletedAt().isBefore(LocalDateTime.now().minusDays(7))) {
+                // Teoricamente não deve cair aqui porque o job anonimiza, mas por precaução:
+                throw new RuntimeException("AUTH_ERROR: Esta conta foi excluída permanentemente.");
+            } else {
+                // Reativa a conta limpando o deletedAt
+                user.setDeletedAt(null);
+                userRepository.save(user);
+                logger.info("Conta reativada com sucesso para o e-mail: {}", request.email());
+            }
+        }
 
         logger.info("Login bem sucedido para o e-mail: {}", request.email());
-        return createAuthResponse(userOpt.get(), "Login realizado com sucesso!");
+        return createAuthResponse(user, "Login realizado com sucesso!");
     }
 
     public Map<String, Object> requestPasswordReset(String email) {
@@ -208,5 +230,17 @@ public class AuthService {
             sb.append(c);
         }
         return sb.toString();
+    }
+
+    public void deleteUserAccount(String email, String password) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("VALIDATION_ERROR: Usuário não encontrado."));
+        
+        if (!passwordEncoder.matches(password, user.getPassword())) {
+            throw new RuntimeException("AUTH_ERROR: Senha incorreta.");
+        }
+        
+        userRepository.delete(user);
+        logger.info("Conta excluída (soft delete) pelo usuário: {}", email);
     }
 }

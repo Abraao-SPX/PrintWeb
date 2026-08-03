@@ -2,6 +2,7 @@ package me.printweb.controller;
 
 import me.printweb.dto.GenerateRequest;
 import me.printweb.dto.HumanizeRequest;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -43,7 +44,7 @@ public class GenerateController {
     }
 
     @PostMapping("/generate")
-    public ResponseEntity<?> generate(@RequestBody GenerateRequest request) {
+    public ResponseEntity<?> generate(@Valid @RequestBody GenerateRequest request) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth != null && auth.isAuthenticated() && !auth.getName().equals("anonymousUser")) {
             User user = userRepository.findByEmail(auth.getName()).orElse(null);
@@ -61,6 +62,13 @@ public class GenerateController {
         }
         String notes = request.getNotes() != null ? request.getNotes() : "";
         String theme = request.getTheme() != null ? request.getTheme() : "Padrão";
+
+        if (notes.length() > 10000) {
+            return ResponseEntity.badRequest().body(Map.of("error", "As anotações não podem exceder 10.000 caracteres."));
+        }
+        if (theme.length() > 200) {
+            return ResponseEntity.badRequest().body(Map.of("error", "O tema não pode exceder 200 caracteres."));
+        }
 
         String prompt;
         if (request.getPromptTemplate() != null && !request.getPromptTemplate().trim().isEmpty()) {
@@ -98,7 +106,11 @@ public class GenerateController {
 
             ObjectMapper mapper = new ObjectMapper();
             JsonNode rootNode = mapper.readTree(response.getBody());
-            String generatedText = rootNode.path("candidates").get(0).path("content").path("parts").get(0).path("text").asText();
+            JsonNode candidates = rootNode.path("candidates");
+            if (candidates.isMissingNode() || !candidates.isArray() || candidates.isEmpty()) {
+                return ResponseEntity.status(502).body(Map.of("error", "A IA não retornou uma resposta válida.", "htmlContent", "<div class=\"p-6 text-red-500\">A IA não retornou uma resposta válida.</div>"));
+            }
+            String generatedText = candidates.get(0).path("content").path("parts").get(0).path("text").asText();
 
             // Limpa formatação markdown caso a IA responda com ```html ... ```
             if (generatedText.startsWith("```html")) {
@@ -110,22 +122,22 @@ public class GenerateController {
                 generatedText = generatedText.substring(0, generatedText.length() - 3);
             }
             
-            Safelist safelist = Safelist.relaxed().addAttributes(":all", "class", "id", "style");
+            Safelist safelist = Safelist.relaxed().addAttributes(":all", "class", "id");
             String safeHtml = Jsoup.clean(generatedText.trim(), safelist);
 
             return ResponseEntity.ok(Map.of("htmlContent", safeHtml));
 
         } catch (Exception e) {
-            logger.error("Erro seguro registrado: falha ao processar requisição com IA: {}", e.getMessage());
+            logger.error("Falha ao processar requisição com IA: {}", e.getMessage(), e);
             return ResponseEntity.status(500).body(Map.of(
-                "error", "Erro ao processar com IA: " + e.getMessage(),
-                "htmlContent", "<div class=\"p-6 text-red-500\">Erro ao processar com IA: " + e.getMessage() + "</div>"
+                "error", "Ocorreu um erro interno ao processar a requisição com IA.",
+                "htmlContent", "<div class=\"p-6 text-red-500\">Ocorreu um erro interno ao processar a requisição.</div>"
             ));
         }
     }
 
     @PostMapping("/humanize")
-    public ResponseEntity<?> humanize(@RequestBody HumanizeRequest request) {
+    public ResponseEntity<?> humanize(@Valid @RequestBody HumanizeRequest request) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth != null && auth.isAuthenticated() && !auth.getName().equals("anonymousUser")) {
             User user = userRepository.findByEmail(auth.getName()).orElse(null);
@@ -168,15 +180,18 @@ public class GenerateController {
 
             ObjectMapper mapper = new ObjectMapper();
             JsonNode rootNode = mapper.readTree(response.getBody());
-            String generatedText = rootNode.path("candidates").get(0).path("content").path("parts").get(0).path("text").asText();
+            JsonNode candidates = rootNode.path("candidates");
+            if (candidates.isMissingNode() || !candidates.isArray() || candidates.isEmpty()) {
+                return ResponseEntity.status(502).body(Map.of("error", "A IA não retornou uma resposta válida."));
+            }
+            String generatedText = candidates.get(0).path("content").path("parts").get(0).path("text").asText();
 
             return ResponseEntity.ok(Map.of("humanizedText", generatedText.trim()));
 
         } catch (Exception e) {
-            logger.error("Erro seguro registrado: falha ao processar requisição de humanização: {}", e.getMessage());
+            logger.error("Falha ao processar requisição de humanização: {}", e.getMessage(), e);
             return ResponseEntity.status(500).body(Map.of(
-                "error", "Erro ao processar com IA: " + e.getMessage(),
-                "humanizedText", "Erro ao processar com IA: " + e.getMessage()
+                "error", "Ocorreu um erro interno ao processar a requisição com IA."
             ));
         }
     }

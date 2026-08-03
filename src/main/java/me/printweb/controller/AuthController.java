@@ -22,12 +22,13 @@ import java.util.Map;
 @RestController
 public class AuthController {
 
+    /**
+     * Obtém o IP do cliente. Em produção, confie no X-Forwarded-For apenas
+     * quando vindo de um proxy reverso confiável (configurar no servidor).
+     * Usa o IP remoto direto como fonte mais segura.
+     */
     private String getClientIp(HttpServletRequest request) {
-        String xfHeader = request.getHeader("X-Forwarded-For");
-        if (xfHeader == null || xfHeader.isEmpty()) {
-            return request.getRemoteAddr();
-        }
-        return xfHeader.split(",")[0].trim();
+        return request.getRemoteAddr();
     }
 
     private final AuthService authService;
@@ -133,5 +134,14 @@ public class AuthController {
         ));
     }
 
+    @DeleteMapping("/me")
+    public ResponseEntity<?> deleteAccount(Authentication authentication, @RequestBody Map<String, String> request) {
+        String password = request != null ? request.get("password") : null;
+        if (password == null || password.isBlank()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "A senha é obrigatória para excluir a conta."));
+        }
+        authService.deleteUserAccount(authentication.getName(), password);
+        return ResponseEntity.ok(Map.of("message", "Conta excluída com sucesso."));
+    }
 
 }

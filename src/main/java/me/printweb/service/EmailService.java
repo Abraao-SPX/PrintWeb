@@ -95,4 +95,50 @@ public class EmailService {
             return false;
         }
     }
+
+    public boolean sendFeedbackEmail(String type, String userEmail, String messageText) {
+        if (mailSender == null) {
+            log.warn("[EMAIL] JavaMailSender não configurado. Feedback simulado.");
+            return false;
+        }
+
+        try {
+            MimeMessage message = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+            
+            // Usar o e-mail configurado como remetente
+            if (senderEmail != null && !senderEmail.isEmpty()) {
+                helper.setFrom(senderEmail);
+            }
+
+            // Enviar para o e-mail de administrador/suporte configurado
+            String toEmail = (adminEmail != null && !adminEmail.isEmpty()) ? adminEmail : senderEmail;
+            if (toEmail == null || toEmail.isEmpty()) {
+                log.warn("[EMAIL] Nenhum e-mail de destino configurado (app.admin.email ou spring.mail.username). Feedback não enviado.");
+                return false;
+            }
+            helper.setTo(toEmail);
+            
+            // Definir o Reply-To como o email do usuário
+            if (userEmail != null && !userEmail.isEmpty()) {
+                helper.setReplyTo(userEmail);
+            }
+            
+            String subject = "[PrintWeb Feedback] " + (type != null ? type.toUpperCase() : "Mensagem");
+            helper.setSubject(subject);
+
+            String htmlContent = "<h3>Novo feedback recebido</h3>" +
+                    "<p><strong>Tipo:</strong> " + type + "</p>" +
+                    "<p><strong>E-mail do Usuário:</strong> " + (userEmail != null ? userEmail : "Não informado") + "</p>" +
+                    "<p><strong>Mensagem:</strong><br>" + messageText.replace("\n", "<br>") + "</p>";
+
+            helper.setText("Feedback recebido:\nTipo: " + type + "\nDe: " + userEmail + "\nMensagem:\n" + messageText, htmlContent);
+            mailSender.send(message);
+            log.info("[EMAIL] Feedback enviado com sucesso para: {}", toEmail);
+            return true;
+        } catch (Exception e) {
+            log.error("[EMAIL] Falha ao enviar feedback via SMTP.", e);
+            return false;
+        }
+    }
 }

@@ -283,10 +283,16 @@ export const LandingPage = () => {
               </div>
               <span className="font-bold text-2xl text-slate-900 tracking-tight">PrintWeb</span>
             </div>
-            <div className="text-slate-500 font-medium">
-              Anotações transformadas com maestria.
+            <div className="text-slate-500 font-medium text-center text-xs">
+              <span>PrintWeb - CNPJ/CPF a definir</span><br/>
+              <span>Contato DPO: privacidade@printweb.me</span><br/>
+              <button onClick={() => window.dispatchEvent(new Event('open-cookie-preferences'))} className="text-sky-600 hover:underline mt-2 font-bold cursor-pointer">
+                Gerenciar Preferências de Cookies
+              </button>
             </div>
-            <div className="flex gap-6 font-bold text-sm">
+            <div className="flex gap-4 font-bold text-sm">
+              <button onClick={() => window.dispatchEvent(new Event('open-privacy-policy'))} className="text-slate-400 hover:text-slate-900 transition-colors cursor-pointer">Privacidade</button>
+              <button onClick={() => window.dispatchEvent(new Event('open-terms'))} className="text-slate-400 hover:text-slate-900 transition-colors cursor-pointer">Termos</button>
               <a href="https://github.com/abraao-spx" target="_blank" className="text-slate-400 hover:text-slate-900 transition-colors">GITHUB</a>
             </div>
           </div>

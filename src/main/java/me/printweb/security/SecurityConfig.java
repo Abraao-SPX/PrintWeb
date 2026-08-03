@@ -55,7 +55,7 @@ public class SecurityConfig {
             )
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/protected", "/me", "/request-verification", "/verify-email", "/logout", "/pdfs/**", "/api/generate/**", "/api/generate").authenticated()
+                .requestMatchers("/protected", "/me", "/request-verification", "/verify-email", "/logout", "/pdfs/**", "/api/generate/**", "/api/generate", "/api/humanize", "/api/feedback", "/api/lgpd/**").authenticated()
                 .anyRequest().permitAll()
             )
             .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
