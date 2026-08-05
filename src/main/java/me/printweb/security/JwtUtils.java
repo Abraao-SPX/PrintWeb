@@ -23,6 +23,9 @@ public class JwtUtils {
     @Value("${jwt.expiration:3600000}") // 1h in ms
     private long jwtExpirationMs;
 
+    @Value("${jwt.refresh.expiration:2592000000}") // 30 days in ms
+    private long jwtRefreshExpirationMs;
+
     private SecretKey signingKey;
     private JwtParser jwtParser;
 
@@ -38,8 +41,20 @@ public class JwtUtils {
         return Jwts.builder()
                 .subject(email)
                 .claim("userId", userId)
+                .claim("type", "access")
                 .issuedAt(new Date())
                 .expiration(new Date(System.currentTimeMillis() + jwtExpirationMs))
+                .signWith(signingKey)
+                .compact();
+    }
+
+    public String generateRefreshToken(String email, Long userId) {
+        return Jwts.builder()
+                .subject(email)
+                .claim("userId", userId)
+                .claim("type", "refresh")
+                .issuedAt(new Date())
+                .expiration(new Date(System.currentTimeMillis() + jwtRefreshExpirationMs))
                 .signWith(signingKey)
                 .compact();
     }
@@ -60,8 +75,17 @@ public class JwtUtils {
     public boolean isTokenValid(String token, String userEmail) {
         final Claims claims = extractAllClaims(token);
         final String email = claims.getSubject();
+        final String type = claims.get("type", String.class);
         final boolean isExpired = claims.getExpiration().before(new Date());
-        return Objects.equals(email, userEmail) && !isExpired;
+        return Objects.equals(email, userEmail) && !isExpired && "access".equals(type);
+    }
+
+    public boolean isRefreshTokenValid(String token, String userEmail) {
+        final Claims claims = extractAllClaims(token);
+        final String email = claims.getSubject();
+        final String type = claims.get("type", String.class);
+        final boolean isExpired = claims.getExpiration().before(new Date());
+        return Objects.equals(email, userEmail) && !isExpired && "refresh".equals(type);
     }
 
     private boolean isTokenExpired(String token) {

@@ -209,8 +209,33 @@ public class AuthService {
     }
 
     private AuthResponse createAuthResponse(User user, String message) {
-        String token = jwtUtils.generateToken(user.getEmail(), user.getId());
-        return new AuthResponse(message, token, "Bearer", "1h");
+        String accessToken = jwtUtils.generateToken(user.getEmail(), user.getId());
+        String refreshToken = jwtUtils.generateRefreshToken(user.getEmail(), user.getId());
+        return new AuthResponse(message, accessToken, refreshToken, "Bearer", "3600");
+    }
+
+    public AuthResponse refreshToken(String refreshToken) {
+        try {
+            String email = jwtUtils.extractEmail(refreshToken);
+            
+            if (email == null) {
+                throw new RuntimeException("AUTH_ERROR: Token inválido.");
+            }
+            
+            if (!jwtUtils.isRefreshTokenValid(refreshToken, email)) {
+                throw new RuntimeException("AUTH_ERROR: Refresh Token expirado ou inválido.");
+            }
+            
+            User user = userRepository.findByEmail(email)
+                    .orElseThrow(() -> new RuntimeException("AUTH_ERROR: Usuário não encontrado."));
+                    
+            String newAccessToken = jwtUtils.generateToken(user.getEmail(), user.getId());
+            String newRefreshToken = jwtUtils.generateRefreshToken(user.getEmail(), user.getId());
+            
+            return new AuthResponse("Token atualizado com sucesso", newAccessToken, newRefreshToken, "Bearer", "3600");
+        } catch (Exception e) {
+            throw new RuntimeException("AUTH_ERROR: Ocorreu um erro ao renovar o token: " + e.getMessage());
+        }
     }
 
     private String generateMixedCode() {

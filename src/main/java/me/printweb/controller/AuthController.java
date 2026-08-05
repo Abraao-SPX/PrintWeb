@@ -6,6 +6,7 @@ import me.printweb.dto.AuthResponse;
 import me.printweb.dto.ForgotPasswordRequest;
 import me.printweb.dto.RegisterRequest;
 import me.printweb.dto.ResetPasswordRequest;
+import me.printweb.dto.TokenRefreshRequest;
 import me.printweb.service.AuthService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpHeaders;
@@ -60,6 +61,18 @@ public class AuthController {
         }
 
         AuthResponse authResponse = authService.login(request);
+        return ResponseEntity.ok(authResponse);
+    }
+
+    @PostMapping("/refresh")
+    public ResponseEntity<?> refresh(@Valid @RequestBody TokenRefreshRequest request, HttpServletRequest httpRequest) {
+        String ip = getClientIp(httpRequest);
+        io.github.bucket4j.Bucket bucket = rateLimitingService.resolveBucket("refresh:" + ip, 10, Duration.ofMinutes(15));
+        if (!bucket.tryConsume(1)) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(Map.of("error", "Muitas tentativas de renovação de token."));
+        }
+
+        AuthResponse authResponse = authService.refreshToken(request.refreshToken());
         return ResponseEntity.ok(authResponse);
     }
 
