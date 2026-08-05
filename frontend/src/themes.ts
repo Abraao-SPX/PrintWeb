@@ -1096,16 +1096,16 @@ Retorne APENAS o código HTML completo final, sem blocos de texto explicativos a
       content: '';
       position: absolute;
       top: 50%;
-      width: 40px;
+      width: 140px;
       height: 2px;
       background-color: #1e293b;
       z-index: 1;
     }
     .column-left .mindmap-node::after {
-      right: -42px;
+      right: -142px;
     }
     .column-right .mindmap-node::after {
-      left: -42px;
+      left: -142px;
     }
     .pagebreak { page-break-before: always; clear: both; }`
   }

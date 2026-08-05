@@ -4,6 +4,9 @@ import App from './App.tsx';
 import './index.css';
 
 import { AppProvider } from './contexts/AppProvider';
+import { setupFetchInterceptor } from './utils/fetchInterceptor.ts';
+
+setupFetchInterceptor();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

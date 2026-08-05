@@ -77,6 +77,10 @@ export const formatMindMapHTML = (htmlContent: string) => {
       const colorClass = colors[(i + index) % colors.length];
       return `
         <div class="mindmap-node ${colorClass}">
+          <div class="mindmap-handles" contenteditable="false">
+            <button class="mm-ligar">🔗 Ligar</button>
+            <button class="mm-mover">✋ Mover</button>
+          </div>
           <h2>${branch.title}</h2>
           ${branch.content.join('\n')}
         </div>
