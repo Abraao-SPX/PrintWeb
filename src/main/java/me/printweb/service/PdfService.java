@@ -8,6 +8,8 @@ import me.printweb.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.jsoup.Jsoup;
 import org.jsoup.safety.Safelist;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 
@@ -33,8 +35,8 @@ public class PdfService {
         return pdfRepository.save(newPdf);
     }
 
-    public List<PdfHistory> getPdfsByUser(Long userId) {
-        return pdfRepository.findByUserId(userId);
+    public Page<PdfHistory> getPdfsByUser(Long userId, Pageable pageable) {
+        return pdfRepository.findByUserIdOrderByUpdatedAtDesc(userId, pageable);
     }
 
     public PdfHistory getPdfById(Long userId, Long pdfId) {
@@ -69,5 +71,16 @@ public class PdfService {
         }
 
         return pdfRepository.save(pdf);
+    }
+
+    public PdfHistory togglePublic(Long userId, Long pdfId) {
+        PdfHistory pdf = getPdfById(userId, pdfId);
+        pdf.setPublic(!pdf.isPublic());
+        return pdfRepository.save(pdf);
+    }
+
+    public PdfHistory getPublicPdf(String publicToken) {
+        return pdfRepository.findByPublicTokenAndIsPublicTrue(publicToken)
+                .orElseThrow(() -> new RuntimeException("NOT_FOUND: Documento público não encontrado ou inválido."));
     }
 }

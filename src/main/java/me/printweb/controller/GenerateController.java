@@ -195,4 +195,113 @@ public class GenerateController {
             ));
         }
     }
+    @PostMapping("/chat-tutor")
+    public ResponseEntity<?> chatTutor(@Valid @RequestBody me.printweb.dto.ChatTutorRequest request) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.isAuthenticated() && !auth.getName().equals("anonymousUser")) {
+            User user = userRepository.findByEmail(auth.getName()).orElse(null);
+            if (user == null || !user.isEmailVerified()) {
+                return ResponseEntity.status(403).body(Map.of("error", "Você precisa verificar seu e-mail no perfil para utilizar os recursos de IA."));
+            }
+            io.github.bucket4j.Bucket bucket = rateLimitingService.resolveBucket("ai_chat:" + auth.getName(), 30, Duration.ofDays(1));
+            if (!bucket.tryConsume(1)) {
+                return ResponseEntity.status(429).body(Map.of("error", "Você atingiu o limite de perguntas ao tutor por dia. Tente novamente amanhã."));
+            }
+        } else {
+            return ResponseEntity.status(401).body(Map.of("error", "Você precisa estar logado para usar a IA."));
+        }
+
+        String prompt = "Atue como um Tutor Particular extremamente didático. Seu objetivo é ajudar o aluno a entender uma dúvida específica baseada no documento que ele está estudando.\n" +
+                "Dúvida do aluno: " + request.getQuestion() + "\n\n" +
+                "Contexto do documento (para sua referência):\n" + request.getDocumentContext() + "\n\n" +
+                "Responda diretamente à dúvida de forma clara e amigável. Use formatação HTML básica se necessário (<p>, <strong>, <ul>).";
+
+        try {
+            if (geminiApiKey == null || geminiApiKey.trim().isEmpty()) {
+                return ResponseEntity.ok(Map.of("answer", "Erro: A chave da API do Gemini não foi configurada."));
+            }
+            String url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=" + geminiApiKey;
+            Map<String, Object> part = Map.of("text", prompt);
+            Map<String, Object> content = Map.of("parts", List.of(part));
+            Map<String, Object> body = Map.of("contents", List.of(content));
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+            HttpEntity<Map<String, Object>> entity = new HttpEntity<>(body, headers);
+            ResponseEntity<String> response = restTemplate.postForEntity(url, entity, String.class);
+
+            ObjectMapper mapper = new ObjectMapper();
+            JsonNode rootNode = mapper.readTree(response.getBody());
+            JsonNode candidates = rootNode.path("candidates");
+            if (candidates.isMissingNode() || !candidates.isArray() || candidates.isEmpty()) {
+                return ResponseEntity.status(502).body(Map.of("error", "A IA não retornou uma resposta válida."));
+            }
+            String generatedText = candidates.get(0).path("content").path("parts").get(0).path("text").asText();
+            
+            Safelist safelist = Safelist.relaxed().addAttributes(":all", "class", "id");
+            String safeHtml = Jsoup.clean(generatedText.trim(), safelist);
+            return ResponseEntity.ok(Map.of("answer", safeHtml));
+
+        } catch (Exception e) {
+            logger.error("Falha ao processar requisição do chat tutor: {}", e.getMessage(), e);
+            return ResponseEntity.status(500).body(Map.of("error", "Ocorreu um erro interno ao processar a requisição com IA."));
+        }
+    }
+
+    @PostMapping("/generate-partial")
+    public ResponseEntity<?> generatePartial(@Valid @RequestBody me.printweb.dto.GeneratePartialRequest request) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.isAuthenticated() && !auth.getName().equals("anonymousUser")) {
+            User user = userRepository.findByEmail(auth.getName()).orElse(null);
+            if (user == null || !user.isEmailVerified()) {
+                return ResponseEntity.status(403).body(Map.of("error", "Você precisa verificar seu e-mail no perfil para utilizar os recursos de IA."));
+            }
+            io.github.bucket4j.Bucket bucket = rateLimitingService.resolveBucket("ai_partial:" + auth.getName(), 20, Duration.ofDays(1));
+            if (!bucket.tryConsume(1)) {
+                return ResponseEntity.status(429).body(Map.of("error", "Você atingiu o limite de expansões por dia. Tente novamente amanhã."));
+            }
+        } else {
+            return ResponseEntity.status(401).body(Map.of("error", "Você precisa estar logado para usar a IA."));
+        }
+
+        String prompt = "Atue como um gerador inteligente de material didático. O usuário solicitou o aprofundamento do seguinte tópico/parágrafo. " +
+                "Expanda este texto, adicionando mais detalhes, explicações e exemplos se possível. " +
+                "Retorne o texto aprofundado formatado em HTML básico (use <ul>, <li>, <p>, <strong>), adequado para ser injetado diretamente no lugar do texto original.\n\n" +
+                "Texto para aprofundar:\n" + request.getText();
+
+        try {
+            if (geminiApiKey == null || geminiApiKey.trim().isEmpty()) {
+                return ResponseEntity.ok(Map.of("expandedText", "Erro: A chave da API do Gemini não foi configurada."));
+            }
+            String url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=" + geminiApiKey;
+            Map<String, Object> part = Map.of("text", prompt);
+            Map<String, Object> content = Map.of("parts", List.of(part));
+            Map<String, Object> body = Map.of("contents", List.of(content));
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+            HttpEntity<Map<String, Object>> entity = new HttpEntity<>(body, headers);
+            ResponseEntity<String> response = restTemplate.postForEntity(url, entity, String.class);
+
+            ObjectMapper mapper = new ObjectMapper();
+            JsonNode rootNode = mapper.readTree(response.getBody());
+            JsonNode candidates = rootNode.path("candidates");
+            if (candidates.isMissingNode() || !candidates.isArray() || candidates.isEmpty()) {
+                return ResponseEntity.status(502).body(Map.of("error", "A IA não retornou uma resposta válida."));
+            }
+            String generatedText = candidates.get(0).path("content").path("parts").get(0).path("text").asText();
+            
+            if (generatedText.startsWith("```html")) generatedText = generatedText.substring(7);
+            else if (generatedText.startsWith("```")) generatedText = generatedText.substring(3);
+            if (generatedText.endsWith("```")) generatedText = generatedText.substring(0, generatedText.length() - 3);
+
+            Safelist safelist = Safelist.relaxed().addAttributes(":all", "class", "id");
+            String safeHtml = Jsoup.clean(generatedText.trim(), safelist);
+            return ResponseEntity.ok(Map.of("expandedText", safeHtml));
+
+        } catch (Exception e) {
+            logger.error("Falha ao processar requisição de geração parcial: {}", e.getMessage(), e);
+            return ResponseEntity.status(500).body(Map.of("error", "Ocorreu um erro interno ao processar a requisição com IA."));
+        }
+    }
 }

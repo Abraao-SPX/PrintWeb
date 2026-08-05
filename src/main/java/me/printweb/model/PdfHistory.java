@@ -3,6 +3,9 @@ package me.printweb.model;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
 
 @Entity
 @Table(name = "pdf_histories")
@@ -35,10 +38,31 @@ public class PdfHistory {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "folder_id")
+    private Folder folder;
+
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+        name = "pdf_tags",
+        joinColumns = @JoinColumn(name = "pdf_id"),
+        inverseJoinColumns = @JoinColumn(name = "tag_id")
+    )
+    private Set<Tag> tags = new HashSet<>();
+
+    @Column(name = "is_public")
+    private boolean isPublic = false;
+
+    @Column(name = "public_token", unique = true)
+    private String publicToken;
+
     @PrePersist
     protected void onCreate() {
         this.createdAt = LocalDateTime.now();
         this.updatedAt = LocalDateTime.now();
+        if (this.publicToken == null) {
+            this.publicToken = UUID.randomUUID().toString();
+        }
     }
 
     @PreUpdate
@@ -103,6 +127,38 @@ public class PdfHistory {
 
     public void setFormat(String format) {
         this.format = format;
+    }
+
+    public Folder getFolder() {
+        return folder;
+    }
+
+    public void setFolder(Folder folder) {
+        this.folder = folder;
+    }
+
+    public Set<Tag> getTags() {
+        return tags;
+    }
+
+    public void setTags(Set<Tag> tags) {
+        this.tags = tags;
+    }
+
+    public boolean isPublic() {
+        return isPublic;
+    }
+
+    public void setPublic(boolean isPublic) {
+        this.isPublic = isPublic;
+    }
+
+    public String getPublicToken() {
+        return publicToken;
+    }
+
+    public void setPublicToken(String publicToken) {
+        this.publicToken = publicToken;
     }
 
     public LocalDateTime getCreatedAt() {
