@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // @ts-nocheck
-import React from "react";
+import React, { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import {
   History,
@@ -11,7 +11,8 @@ import {
   HelpCircle,
   BookOpenText,
   GitFork,
-  Info
+  Info,
+  ChevronDown
 } from "lucide-react";
 import { FORMAT_THEMES } from "../../themes";
 
@@ -48,6 +49,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
   selectedTheme,
   setSelectedTheme,
 }) => {
+  const [isThemeDropdownOpen, setIsThemeDropdownOpen] = useState(false);
+
   return (
     <AnimatePresence initial={false}>
       {sidebarOpen && (
@@ -201,19 +204,48 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <label className="block text-xs font-bold font-medium text-slate-900 mb-2">
                 Tema Visual
               </label>
-              <select
-                value={selectedTheme}
-                onChange={(e) => setSelectedTheme(e.target.value)}
-                className="w-full bg-white border border-slate-200 rounded-lg p-2 text-xs font-bold text-slate-900 focus:outline-none focus:shadow-sm shadow-sm cursor-pointer"
-                id="theme-select-dropdown"
-                aria-label="Escolher Tema Visual"
-              >
-                {FORMAT_THEMES[selectedFormat].map((t) => (
-                  <option key={t.value} value={t.value}>
-                    {t.label}
-                  </option>
-                ))}
-              </select>
+              
+              {isThemeDropdownOpen && (
+                <div 
+                  className="fixed inset-0 z-40" 
+                  onClick={() => setIsThemeDropdownOpen(false)} 
+                />
+              )}
+              <div className="relative">
+                <button 
+                  onClick={() => setIsThemeDropdownOpen(!isThemeDropdownOpen)}
+                  className="w-full bg-white border border-slate-200 rounded-lg p-2 text-xs font-bold text-slate-900 flex justify-between items-center focus:outline-none focus:shadow-sm shadow-sm cursor-pointer relative z-50"
+                  id="theme-select-dropdown"
+                  aria-label="Escolher Tema Visual"
+                  type="button"
+                >
+                  {FORMAT_THEMES[selectedFormat].find(t => t.value === selectedTheme)?.label || FORMAT_THEMES[selectedFormat][0]?.label || 'Selecione'}
+                  <ChevronDown className="w-4 h-4 text-slate-500" />
+                </button>
+                
+                <AnimatePresence>
+                  {isThemeDropdownOpen && (
+                    <motion.div 
+                      initial={{ opacity: 0, y: 5 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: 5 }}
+                      transition={{ duration: 0.15 }}
+                      className="absolute bottom-full mb-1 left-0 w-full bg-white border border-slate-200 rounded-lg shadow-xl z-50 overflow-hidden"
+                    >
+                      {FORMAT_THEMES[selectedFormat].map((t) => (
+                        <button
+                          key={t.value}
+                          onClick={() => { setSelectedTheme(t.value); setIsThemeDropdownOpen(false); }}
+                          className={`w-full text-left px-3 py-2.5 text-xs font-bold hover:bg-slate-50 transition-colors ${selectedTheme === t.value ? 'bg-sky-50 text-sky-600' : 'text-slate-900'}`}
+                          type="button"
+                        >
+                          {t.label}
+                        </button>
+                      ))}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
             </div>
 
             <div className="p-3 bg-slate-100 rounded-lg border border-slate-200 shadow-sm">

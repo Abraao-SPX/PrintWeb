@@ -52,6 +52,9 @@ public class GenerateController {
                 return ResponseEntity.status(403).body(Map.of("error", "Você precisa verificar seu e-mail no perfil para utilizar os recursos de IA."));
             }
             
+            ResponseEntity<?> limitError = checkAiLimit(user);
+            if (limitError != null) return limitError;
+            
             // Rate Limit: 15 uses per day per user
             io.github.bucket4j.Bucket bucket = rateLimitingService.resolveBucket("ai_gen:" + auth.getName(), 15, Duration.ofDays(1));
             if (!bucket.tryConsume(1)) {
@@ -145,6 +148,9 @@ public class GenerateController {
                 return ResponseEntity.status(403).body(Map.of("error", "Você precisa verificar seu e-mail no perfil para utilizar os recursos de IA."));
             }
             
+            ResponseEntity<?> limitError = checkAiLimit(user);
+            if (limitError != null) return limitError;
+            
             io.github.bucket4j.Bucket bucket = rateLimitingService.resolveBucket("ai_humanize:" + auth.getName(), 15, Duration.ofDays(1));
             if (!bucket.tryConsume(1)) {
                 return ResponseEntity.status(429).body(Map.of("error", "Você atingiu o limite de 15 humanizações por dia. Tente novamente amanhã."));
@@ -203,6 +209,10 @@ public class GenerateController {
             if (user == null || !user.isEmailVerified()) {
                 return ResponseEntity.status(403).body(Map.of("error", "Você precisa verificar seu e-mail no perfil para utilizar os recursos de IA."));
             }
+            
+            ResponseEntity<?> limitError = checkAiLimit(user);
+            if (limitError != null) return limitError;
+
             io.github.bucket4j.Bucket bucket = rateLimitingService.resolveBucket("ai_chat:" + auth.getName(), 30, Duration.ofDays(1));
             if (!bucket.tryConsume(1)) {
                 return ResponseEntity.status(429).body(Map.of("error", "Você atingiu o limite de perguntas ao tutor por dia. Tente novamente amanhã."));
@@ -256,6 +266,10 @@ public class GenerateController {
             if (user == null || !user.isEmailVerified()) {
                 return ResponseEntity.status(403).body(Map.of("error", "Você precisa verificar seu e-mail no perfil para utilizar os recursos de IA."));
             }
+            
+            ResponseEntity<?> limitError = checkAiLimit(user);
+            if (limitError != null) return limitError;
+
             io.github.bucket4j.Bucket bucket = rateLimitingService.resolveBucket("ai_partial:" + auth.getName(), 20, Duration.ofDays(1));
             if (!bucket.tryConsume(1)) {
                 return ResponseEntity.status(429).body(Map.of("error", "Você atingiu o limite de expansões por dia. Tente novamente amanhã."));
@@ -302,6 +316,49 @@ public class GenerateController {
         } catch (Exception e) {
             logger.error("Falha ao processar requisição de geração parcial: {}", e.getMessage(), e);
             return ResponseEntity.status(500).body(Map.of("error", "Ocorreu um erro interno ao processar a requisição com IA."));
+        }
+    }
+
+    private ResponseEntity<?> checkAiLimit(User user) {
+        me.printweb.model.UserSubscriptions subs = user.getUserSubscriptions();
+        boolean isPremium = subs != null && subs.isPremium();
+
+        me.printweb.model.UserAiMetrics metrics = user.getUserAiMetrics();
+        if (metrics == null) {
+            metrics = new me.printweb.model.UserAiMetrics(user);
+            user.setUserAiMetrics(metrics);
+        }
+
+        java.time.LocalDate today = java.time.LocalDate.now();
+
+        if (isPremium) {
+            int currentMonth = today.getYear() * 100 + today.getMonthValue(); // e.g., 202608
+            
+            if (metrics.getLastPremiumUsageMonth() == null || !metrics.getLastPremiumUsageMonth().equals(currentMonth)) {
+                metrics.setPremiumAiUsageCount(0);
+                metrics.setLastPremiumUsageMonth(currentMonth);
+            }
+            
+            if (metrics.getPremiumAiUsageCount() >= 300) {
+                return ResponseEntity.status(402).body(Map.of("error", "Você atingiu o limite de 300 usos da IA do plano Premium neste mês."));
+            }
+            
+            metrics.setPremiumAiUsageCount(metrics.getPremiumAiUsageCount() + 1);
+            userRepository.save(user);
+            return null;
+        } else {
+            if (metrics.getLastAiUsageDate() == null || !metrics.getLastAiUsageDate().equals(today)) {
+                metrics.setAiUsageCount(0);
+                metrics.setLastAiUsageDate(today);
+            }
+            
+            if (metrics.getAiUsageCount() >= 5) {
+                return ResponseEntity.status(402).body(Map.of("error", "Você atingiu o limite de 5 usos da IA do plano Grátis. Assine o Premium para continuar!"));
+            }
+            
+            metrics.setAiUsageCount(metrics.getAiUsageCount() + 1);
+            userRepository.save(user);
+            return null;
         }
     }
 }

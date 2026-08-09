@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "folders")
+@Table(name = "folders", uniqueConstraints = @UniqueConstraint(columnNames={"user_id", "name"}))
 public class Folder {
 
     @Id

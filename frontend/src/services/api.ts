@@ -12,6 +12,11 @@ export const fetchWithAuth = async (endpoint: string, options: RequestInit = {})
     headers.set('Content-Type', 'application/json');
   }
 
+  const token = localStorage.getItem('printweb_token');
+  if (token) {
+    headers.set('Authorization', `Bearer ${token}`);
+  }
+
   const config: RequestInit = {
     ...options,
     headers,

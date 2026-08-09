@@ -51,7 +51,7 @@ public class PdfHistory {
     private Set<Tag> tags = new HashSet<>();
 
     @Column(name = "is_public")
-    private boolean isPublic = false;
+    private Boolean isPublic = false;
 
     @Column(name = "public_token", unique = true)
     private String publicToken;
@@ -145,11 +145,11 @@ public class PdfHistory {
         this.tags = tags;
     }
 
-    public boolean isPublic() {
+    public Boolean isPublic() {
         return isPublic;
     }
 
-    public void setPublic(boolean isPublic) {
+    public void setPublic(Boolean isPublic) {
         this.isPublic = isPublic;
     }
 

@@ -17,8 +17,9 @@ public class ConsentLog {
     @Column(name = "user_agent", length = 1000)
     private String userAgent;
     
-    @Column(name = "user_id")
-    private Long userId; // Pode ser nulo se o usuário não estiver logado
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id")
+    private User user; // Pode ser nulo se o usuário não estiver logado
 
     @Column(name = "consent_type", nullable = false)
     private String consentType; // ex: "COOKIES_ESSENTIAL", "COOKIES_ANALYTICS", "TERMS_OF_SERVICE"
@@ -32,10 +33,10 @@ public class ConsentLog {
     public ConsentLog() {
     }
 
-    public ConsentLog(String ipAddress, String userAgent, Long userId, String consentType, String consentVersion, LocalDateTime consentedAt) {
+    public ConsentLog(String ipAddress, String userAgent, User user, String consentType, String consentVersion, LocalDateTime consentedAt) {
         this.ipAddress = ipAddress;
         this.userAgent = userAgent;
-        this.userId = userId;
+        this.user = user;
         this.consentType = consentType;
         this.consentVersion = consentVersion;
         this.consentedAt = consentedAt;
@@ -51,8 +52,8 @@ public class ConsentLog {
     public String getUserAgent() { return userAgent; }
     public void setUserAgent(String userAgent) { this.userAgent = userAgent; }
 
-    public Long getUserId() { return userId; }
-    public void setUserId(Long userId) { this.userId = userId; }
+    public User getUser() { return user; }
+    public void setUser(User user) { this.user = user; }
 
     public String getConsentType() { return consentType; }
     public void setConsentType(String consentType) { this.consentType = consentType; }

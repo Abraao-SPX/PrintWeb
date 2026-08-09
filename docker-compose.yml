@@ -16,7 +16,7 @@ services:
       dockerfile: Dockerfile
     container_name: printweb-app
     ports:
-      - "3000:3000"
+      - "8080:3000"
     environment:
       - DB_HOST=mysql
       - DB_PORT=3306
@@ -26,7 +26,7 @@ services:
       - DB_SSL_MODE=DISABLED
       - PORT=3000
       - JWT_SECRET=${JWT_SECRET:-REDACTED_DEV_JWT_FALLBACK}
-      - CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:5173}
+      - CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:5173,http://localhost:8080}
       - SMTP_HOST=${SMTP_HOST}
       - SMTP_PORT=${SMTP_PORT}
       - SMTP_USER=${SMTP_USER}
@@ -35,6 +35,7 @@ services:
       - GEMINI_API_KEY=${GEMINI_API_KEY}
       - RESEND_API_KEY=${RESEND_API_KEY}
       - APP_ADMIN_EMAIL=${APP_ADMIN_EMAIL}
+      - MERCADO_PAGO_ACCESS_TOKEN=${MERCADO_PAGO_ACCESS_TOKEN}
       - DDL_AUTO=${DDL_AUTO:-update}
     depends_on:
       - mysql

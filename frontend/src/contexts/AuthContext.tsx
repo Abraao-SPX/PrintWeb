@@ -7,6 +7,9 @@ interface UserProfile {
   email: string;
   role: string;
   emailVerified: boolean;
+  isPremium: boolean;
+  aiUsageCount: number;
+  subscriptionExpiresAt?: string;
 }
 
 interface AuthContextData {

@@ -5,6 +5,7 @@ import jakarta.persistence.*;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.SQLRestriction;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -61,6 +62,12 @@ public class User {
     @JsonIgnore
     @Column(name = "verification_attempts")
     private Integer verificationAttempts = 0;
+
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private UserAiMetrics userAiMetrics;
+
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private UserSubscriptions userSubscriptions;
 
     public User() {
     }
@@ -178,5 +185,23 @@ public class User {
 
     public void setDeletedAt(LocalDateTime deletedAt) {
         this.deletedAt = deletedAt;
+    }
+
+    public UserAiMetrics getUserAiMetrics() {
+        return userAiMetrics;
+    }
+
+    public void setUserAiMetrics(UserAiMetrics userAiMetrics) {
+        this.userAiMetrics = userAiMetrics;
+        if (userAiMetrics != null) userAiMetrics.setUser(this);
+    }
+
+    public UserSubscriptions getUserSubscriptions() {
+        return userSubscriptions;
+    }
+
+    public void setUserSubscriptions(UserSubscriptions userSubscriptions) {
+        this.userSubscriptions = userSubscriptions;
+        if (userSubscriptions != null) userSubscriptions.setUser(this);
     }
 }

@@ -1000,7 +1000,7 @@ ${themePrompt}
             }
           </style>
         </head>
-        <body>
+        <body class="${!auth.isAuthenticated || !auth.userProfile?.isPremium ? 'free-watermark' : ''}">
           <div id="editor-content" contenteditable="true"></div>
           <div id="floating-toolbar" contenteditable="false">
             <button onclick="document.execCommand('bold', false, null); document.getElementById('editor-content').dispatchEvent(new Event('input', {bubbles:true}))" title="Negrito">B</button>
@@ -1383,7 +1383,7 @@ ${themePrompt}
             }
           </style>
         </head>
-        <body style="outline: none;">
+        <body style="outline: none;" class="${!auth.isAuthenticated || !auth.userProfile?.isPremium ? 'free-watermark' : ''}">
           ${displayHtml}
         </body>
       </html>
@@ -1438,7 +1438,7 @@ ${themePrompt}
           </style>
           ${overrideStyle}
         </head>
-        <body style="outline: none;">
+        <body style="outline: none;" class="${!auth.isAuthenticated || !auth.userProfile?.isPremium ? 'free-watermark' : ''}">
           ${displayHtml}
         </body>
       </html>

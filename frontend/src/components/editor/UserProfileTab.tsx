@@ -8,8 +8,10 @@ import {
   Moon,
   Sun,
   Trash2,
-  LogOut
+  LogOut,
+  Crown
 } from "lucide-react";
+import { Link } from "react-router-dom";
 
 interface UserProfileTabProps {
   userProfile: any;
@@ -121,6 +123,36 @@ export const UserProfileTab: React.FC<UserProfileTabProps> = ({
                 >
                   Verificar
                 </button>
+              </div>
+            </div>
+          )}
+
+          {!userProfile?.isPremium ? (
+            <div className="pt-6 border-t border-slate-100 space-y-4">
+              <div className="flex flex-col items-center justify-center p-6 bg-gradient-to-br from-indigo-50 to-purple-50 rounded-xl border border-indigo-100">
+                <Crown className="w-8 h-8 text-indigo-500 mb-3" />
+                <h3 className="text-lg font-bold text-slate-900 mb-1">Upgrade para Premium</h3>
+                <p className="text-sm text-slate-600 text-center mb-4 font-medium">Desbloqueie uso ilimitado da IA e remova a marca d'água dos seus PDFs.</p>
+                <Link to="/planos" className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg shadow-md hover:-translate-y-0.5 transition-all w-full text-center">
+                  Ver Planos
+                </Link>
+              </div>
+            </div>
+          ) : (
+            <div className="pt-6 border-t border-slate-100 space-y-4">
+              <div className="flex flex-col items-center justify-center p-6 bg-gradient-to-br from-amber-50 to-orange-50 rounded-xl border border-amber-200 shadow-sm relative overflow-hidden">
+                <div className="absolute -right-4 -top-4 text-amber-500/10">
+                  <Crown className="w-24 h-24" />
+                </div>
+                <Crown className="w-8 h-8 text-amber-500 mb-3 relative z-10" />
+                <h3 className="text-lg font-bold text-slate-900 mb-1 relative z-10">Plano Premium Ativo</h3>
+                {userProfile.subscriptionExpiresAt ? (
+                  <p className="text-sm text-slate-700 text-center font-medium relative z-10 bg-amber-100/50 px-3 py-1 rounded-full border border-amber-200">
+                    Válido até: <span className="font-bold">{new Date(userProfile.subscriptionExpiresAt).toLocaleDateString('pt-BR')}</span>
+                  </p>
+                ) : (
+                  <p className="text-sm text-slate-700 text-center font-medium relative z-10">Você possui uma assinatura Premium ilimitada.</p>
+                )}
               </div>
             </div>
           )}

@@ -153,3 +153,21 @@ html.dark-theme ::-webkit-scrollbar-thumb {
 html.dark-theme ::-webkit-scrollbar-thumb:hover {
   background: rgba(255, 255, 255, 0.5);
 }
+
+/* Watermark for Free Users (Only visible when printing) */
+@media print {
+  body.free-watermark::after {
+    content: "PRINTWEB";
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(-45deg);
+    font-size: 150px;
+    font-weight: 900;
+    font-family: sans-serif;
+    color: rgba(0, 0, 0, 0.05); /* Very light gray, almost invisible on screen but visible on paper */
+    z-index: -9999;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+}

@@ -22,4 +22,9 @@ public interface UserRepository extends JpaRepository<User, Long> {
     @Transactional
     @Query(value = "UPDATE users SET email = CONCAT('anon_', id), username = 'Deleted User', password = '', reset_code = NULL, verification_code = NULL WHERE deleted_at IS NOT NULL AND deleted_at < ?1 AND email NOT LIKE 'anon_%'", nativeQuery = true)
     int anonymizeDeletedUsers(LocalDateTime cutoffDate);
+
+
+    long countByDeletedAtIsNotNull();
+
+
 }

@@ -5,6 +5,8 @@ import me.printweb.dto.AuthResponse;
 import me.printweb.dto.RegisterRequest;
 import me.printweb.dto.ResetPasswordRequest;
 import me.printweb.model.User;
+import me.printweb.model.UserAiMetrics;
+import me.printweb.model.UserSubscriptions;
 import me.printweb.repository.UserRepository;
 import me.printweb.security.JwtUtils;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -39,11 +41,18 @@ public class AuthService {
     }
 
     public AuthResponse register(RegisterRequest request) {
-        if (userRepository.findByEmail(request.email()).isPresent()) {
-            throw new RuntimeException("UNIQUE_CONSTRAINT_ERROR: Este e-mail já está cadastrado.");
+        if (userRepository.findByEmailIncludingDeleted(request.email()).isPresent()) {
+            throw new RuntimeException("UNIQUE_CONSTRAINT_ERROR: Este e-mail já está cadastrado ou aguardando exclusão. Faça login para reativá-lo.");
         }
 
         User user = new User(request.username(), request.email(), passwordEncoder.encode(request.password()));
+        
+        UserAiMetrics metrics = new UserAiMetrics(user);
+        user.setUserAiMetrics(metrics);
+        
+        UserSubscriptions subscriptions = new UserSubscriptions(user);
+        user.setUserSubscriptions(subscriptions);
+        
         userRepository.save(user);
 
         logger.info("Novo usuário registrado: {}", request.email());
@@ -199,13 +208,27 @@ public class AuthService {
     public Map<String, Object> getUserProfile(String email) {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("NOT_FOUND: Usuário não encontrado."));
-        return Map.of(
-            "id", user.getId(),
-            "username", user.getUsername(),
-            "email", user.getEmail(),
-            "role", user.getRole(),
-            "emailVerified", user.isEmailVerified()
-        );
+        
+        java.util.Map<String, Object> profile = new java.util.HashMap<>();
+        profile.put("id", user.getId());
+        profile.put("username", user.getUsername());
+        profile.put("email", user.getEmail());
+        profile.put("role", user.getRole());
+        profile.put("emailVerified", user.isEmailVerified());
+        
+        boolean isPremium = user.getUserSubscriptions() != null && user.getUserSubscriptions().isPremium();
+        profile.put("isPremium", isPremium);
+        
+        int aiUsageCount = user.getUserAiMetrics() != null ? user.getUserAiMetrics().getAiUsageCount() : 0;
+        profile.put("aiUsageCount", aiUsageCount);
+        
+        if (user.getUserSubscriptions() != null && user.getUserSubscriptions().getSubscriptionExpiresAt() != null) {
+            profile.put("subscriptionExpiresAt", user.getUserSubscriptions().getSubscriptionExpiresAt().toString());
+        } else {
+            profile.put("subscriptionExpiresAt", null);
+        }
+        
+        return profile;
     }
 
     private AuthResponse createAuthResponse(User user, String message) {

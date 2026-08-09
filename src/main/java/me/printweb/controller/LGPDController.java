@@ -34,12 +34,17 @@ public class LGPDController {
         }
         String userAgent = httpRequest.getHeader("User-Agent");
 
+        User user = null;
+        if (request.userId() != null) {
+            user = userRepository.findById(request.userId()).orElse(null);
+        }
+
         if (request.consentTypes() != null) {
             for (String type : request.consentTypes()) {
                 ConsentLog log = new ConsentLog(
                     ipAddress,
                     userAgent,
-                    request.userId(),
+                    user,
                     type,
                     request.consentVersion(),
                     LocalDateTime.now()
@@ -68,6 +73,10 @@ public class LGPDController {
         data.put("role", user.getRole());
         data.put("emailVerified", user.isEmailVerified());
         
+        // Retorna as métricas de uso e assinaturas
+        data.put("aiMetrics", user.getUserAiMetrics() != null ? user.getUserAiMetrics() : "Nenhuma métrica registrada");
+        data.put("subscription", user.getUserSubscriptions() != null ? user.getUserSubscriptions() : "Nenhuma assinatura ativa");
+
         // Retorna o histórico de consentimentos atrelado ao usuário
         data.put("consents", consentLogRepository.findByUserId(user.getId()));
 
