@@ -56,9 +56,9 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
     >
       {/* Preview Header Toolbar */}
       <div className="h-14 border-b border-slate-200 bg-white flex items-center justify-between px-4 shrink-0 shadow-xs z-10">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1 sm:gap-2">
           <Eye className="w-5 h-5 text-slate-900" />
-          <span className="text-xs font-bold text-slate-900">
+          <span className="hidden sm:inline text-xs font-bold text-slate-900">
             {selectedFormat === "mindmap"
               ? "Visualização (Mapa Mental)"
               : "Visualização (Folha A4)"}
@@ -66,7 +66,7 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
         </div>
 
         {/* Print & Download Action Buttons */}
-        <div className="flex gap-2">
+        <div className="flex gap-1 sm:gap-2 flex-wrap justify-end">
           <button
             onClick={() => setPreviewExpanded(!previewExpanded)}
             className="p-2 hover:bg-slate-200 text-slate-900 rounded-lg flex items-center gap-2 text-xs font-bold transition-all cursor-pointer border-2 border-transparent hover:border-slate-200"
@@ -104,7 +104,7 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
           
           <button
             onClick={downloadMarkdown}
-            className="px-3 py-2 bg-white hover:bg-slate-100 text-slate-900 rounded-lg flex items-center gap-2 text-xs font-bold transition-all cursor-pointer shadow-sm border border-slate-200 hover:-translate-y-0.5 hover:shadow-none"
+            className="px-3 py-2 bg-white hover:bg-slate-100 text-slate-900 rounded-lg hidden sm:flex items-center gap-2 text-xs font-bold transition-all cursor-pointer shadow-sm border border-slate-200 hover:-translate-y-0.5 hover:shadow-none"
             title="Baixar conteúdo como Markdown (.md)"
             id="download-md-btn"
           >
@@ -113,7 +113,7 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
           
           <button
             onClick={downloadImage}
-            className="px-3 py-2 bg-white hover:bg-slate-100 text-slate-900 rounded-lg flex items-center gap-2 text-xs font-bold transition-all cursor-pointer shadow-sm border border-slate-200 hover:-translate-y-0.5 hover:shadow-none"
+            className="px-3 py-2 bg-white hover:bg-slate-100 text-slate-900 rounded-lg hidden sm:flex items-center gap-2 text-xs font-bold transition-all cursor-pointer shadow-sm border border-slate-200 hover:-translate-y-0.5 hover:shadow-none"
             title="Baixar imagem em formato PNG"
             id="download-png-btn"
           >
@@ -127,7 +127,7 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
             id="insert-image-header-btn"
           >
             <ImageIcon className="w-4 h-4 text-sky-600" />
-            <span>+ Imagem</span>
+            <span className="hidden sm:inline">+ Imagem</span>
           </button>
 
           <button
@@ -147,14 +147,14 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
         className={`flex-1 bg-[#F1F5F9] ${
           previewExpanded && selectedFormat === "mindmap"
             ? "p-2 sm:p-3"
-            : "p-4 sm:p-6"
+            : "p-2 sm:p-4"
         } overflow-y-auto flex flex-col items-center transition-all duration-300`}
       >
         <div
           className={`w-full flex-1 ${
             previewExpanded && selectedFormat === "mindmap"
               ? "max-w-none h-[calc(100vh-100px)]"
-              : "max-w-4xl h-full min-h-[850px]"
+              : "max-w-4xl h-full min-h-[600px] sm:min-h-[850px]"
           } bg-white rounded-2xl overflow-hidden relative border border-slate-200 shadow-xl mb-4 sm:mb-8 transition-all duration-300`}
         >
           <iframe

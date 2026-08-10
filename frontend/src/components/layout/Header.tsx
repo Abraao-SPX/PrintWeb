@@ -80,7 +80,7 @@ const Header: React.FC<HeaderProps> = ({
   };
 
   return (
-    <header className="h-20 border-b border-slate-200 bg-[#FAFAFA] flex items-center justify-between px-4 sm:px-6 z-20 shrink-0">
+    <header className="h-14 sm:h-20 border-b border-slate-200 bg-[#FAFAFA] flex items-center justify-between px-4 sm:px-6 z-20 shrink-0">
       <div className="flex items-center gap-3">
         <button
           onClick={() => setSidebarOpen(!sidebarOpen)}
@@ -92,11 +92,11 @@ const Header: React.FC<HeaderProps> = ({
         </button>
 
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-sky-400 border border-slate-200 flex items-center justify-center shadow-sm">
-            <Printer className="w-6 h-6 text-slate-900" />
+          <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-sky-400 border border-slate-200 flex items-center justify-center shadow-sm">
+            <Printer className="w-5 h-5 sm:w-6 sm:h-6 text-slate-900" />
           </div>
           <div>
-            <span className="font-bold text-2xl tracking-tighter text-slate-900">
+            <span className="font-bold text-lg sm:text-2xl tracking-tighter text-slate-900">
               PrintWeb
             </span>
           </div>
@@ -141,7 +141,7 @@ const Header: React.FC<HeaderProps> = ({
       <div className="flex items-center gap-4">
         <button
           onClick={() => setIsZenMode(!isZenMode)}
-          className={`flex items-center gap-2 px-3 py-2 border text-xs font-bold rounded-lg shadow-sm hover:-translate-y-0.5 hover:shadow-none transition-all cursor-pointer ${
+          className={`hidden sm:flex items-center gap-2 px-3 py-2 border text-xs font-bold rounded-lg shadow-sm hover:-translate-y-0.5 hover:shadow-none transition-all cursor-pointer ${
             isZenMode 
               ? "bg-slate-900 text-white border-slate-900" 
               : "bg-white text-slate-900 border-slate-200 hover:bg-slate-100"
@@ -154,7 +154,7 @@ const Header: React.FC<HeaderProps> = ({
 
         <button
           onClick={() => setTutorialModalOpen(true)}
-          className="flex items-center gap-2 px-3 py-2 bg-indigo-100 text-indigo-700 border border-indigo-200 hover:bg-indigo-200 text-xs font-bold rounded-lg shadow-sm hover:-translate-y-0.5 hover:shadow-none transition-all cursor-pointer"
+          className="hidden sm:flex items-center gap-2 px-3 py-2 bg-indigo-100 text-indigo-700 border border-indigo-200 hover:bg-indigo-200 text-xs font-bold rounded-lg shadow-sm hover:-translate-y-0.5 hover:shadow-none transition-all cursor-pointer"
           title="Ver tutorial passo a passo"
         >
           <HelpCircle className="w-4 h-4" />
@@ -183,7 +183,6 @@ const Header: React.FC<HeaderProps> = ({
         >
           <Copy className="w-4 h-4" />
           <span className="hidden sm:inline">Copiar Prompt</span>
-          <span className="sm:hidden">Prompt</span>
         </button>
 
         {isAuthenticated ? (

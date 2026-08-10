@@ -25,7 +25,8 @@ export default function Router() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<App />} />
-        <Route path="/planos" element={<PricingPage />} />
+        {/* <Route path="/planos" element={<PricingPage />} /> */}
+        <Route path="/planos" element={<App />} />
         <Route path="/sys-health-check-m9x2" element={<SysHealthPage />} />
       </Routes>
     </BrowserRouter>

@@ -413,7 +413,7 @@ export default function App() {
       */}
 
       {/* Mobile Bottom Navigation Bar (Toggle between Edit and Preview tabs) */}
-      <div className="lg:hidden h-16 bg-[#FAFAFA] border-t border-slate-200 flex items-center justify-around px-4 shrink-0 z-10">
+      <div className="lg:hidden h-14 bg-[#FAFAFA] border-t border-slate-200 flex items-center justify-around px-4 shrink-0 z-10">
         <button
           onClick={() => setMobileView("edit")}
           className={`flex flex-col items-center gap-1 py-1.5 px-6 rounded-lg transition-all cursor-pointer border-2 ${
@@ -423,7 +423,7 @@ export default function App() {
           }`}
           id="mobile-nav-edit-btn"
         >
-          <Code className={`w-5 h-5 ${mobileView === "edit" ? "text-slate-900" : ""}`} />
+          <Code className="w-5 h-5" />
           <span className="text-[10px] font-bold tracking-widest uppercase">Editar</span>
         </button>
         <button
@@ -435,7 +435,7 @@ export default function App() {
           }`}
           id="mobile-nav-preview-btn"
         >
-          <Eye className={`w-5 h-5 ${mobileView === "preview" ? "text-slate-900" : ""}`} />
+          <Eye className="w-5 h-5" />
           <span className="text-[10px] font-bold tracking-widest uppercase">Ficha</span>
         </button>
       </div>
