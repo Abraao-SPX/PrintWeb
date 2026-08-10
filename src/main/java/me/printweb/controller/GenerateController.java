@@ -10,6 +10,8 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.HttpServerErrorException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
@@ -34,6 +36,9 @@ public class GenerateController {
     @Value("${gemini.api.key}")
     private String geminiApiKey;
 
+    @Value("${gemini.models:gemini-2.5-flash,gemini-2.5-flash-lite,gemini-2.0-flash-lite,gemini-1.5-flash}")
+    private String geminiModels;
+
     private final RestTemplate restTemplate = new RestTemplate();
     private final UserRepository userRepository;
     private final me.printweb.service.RateLimitingService rateLimitingService;
@@ -55,10 +60,10 @@ public class GenerateController {
             ResponseEntity<?> limitError = checkAiLimit(user);
             if (limitError != null) return limitError;
             
-            // Rate Limit: 15 uses per day per user
-            io.github.bucket4j.Bucket bucket = rateLimitingService.resolveBucket("ai_gen:" + auth.getName(), 15, Duration.ofDays(1));
+            // Rate Limit: 30 uses per day per user
+            io.github.bucket4j.Bucket bucket = rateLimitingService.resolveBucket("ai_gen:" + auth.getName(), 30, Duration.ofDays(1));
             if (!bucket.tryConsume(1)) {
-                return ResponseEntity.status(429).body(Map.of("error", "Você atingiu o limite de 15 gerações por dia. Tente novamente amanhã."));
+                return ResponseEntity.status(429).body(Map.of("error", "Você atingiu o limite de 30 gerações por dia. Tente novamente amanhã."));
             }
         } else {
             return ResponseEntity.status(401).body(Map.of("error", "Você precisa estar logado para usar a IA."));
@@ -95,20 +100,10 @@ public class GenerateController {
                 return ResponseEntity.ok(Map.of("htmlContent", "<div class=\"p-6 text-red-500 font-bold\">Erro: A chave da API do Gemini (GEMINI_API_KEY) não foi configurada no backend.</div>"));
             }
 
-            String url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=" + geminiApiKey;
-
-            Map<String, Object> part = Map.of("text", prompt);
-            Map<String, Object> content = Map.of("parts", List.of(part));
-            Map<String, Object> body = Map.of("contents", List.of(content));
-
-            HttpHeaders headers = new HttpHeaders();
-            headers.setContentType(MediaType.APPLICATION_JSON);
-
-            HttpEntity<Map<String, Object>> entity = new HttpEntity<>(body, headers);
-            ResponseEntity<String> response = restTemplate.postForEntity(url, entity, String.class);
+            String responseBody = callGeminiWithFallback(prompt);
 
             ObjectMapper mapper = new ObjectMapper();
-            JsonNode rootNode = mapper.readTree(response.getBody());
+            JsonNode rootNode = mapper.readTree(responseBody);
             JsonNode candidates = rootNode.path("candidates");
             if (candidates.isMissingNode() || !candidates.isArray() || candidates.isEmpty()) {
                 return ResponseEntity.status(502).body(Map.of("error", "A IA não retornou uma resposta válida.", "htmlContent", "<div class=\"p-6 text-red-500\">A IA não retornou uma resposta válida.</div>"));
@@ -151,9 +146,9 @@ public class GenerateController {
             ResponseEntity<?> limitError = checkAiLimit(user);
             if (limitError != null) return limitError;
             
-            io.github.bucket4j.Bucket bucket = rateLimitingService.resolveBucket("ai_humanize:" + auth.getName(), 15, Duration.ofDays(1));
+            io.github.bucket4j.Bucket bucket = rateLimitingService.resolveBucket("ai_humanize:" + auth.getName(), 30, Duration.ofDays(1));
             if (!bucket.tryConsume(1)) {
-                return ResponseEntity.status(429).body(Map.of("error", "Você atingiu o limite de 15 humanizações por dia. Tente novamente amanhã."));
+                return ResponseEntity.status(429).body(Map.of("error", "Você atingiu o limite de 30 humanizações por dia. Tente novamente amanhã."));
             }
         } else {
             return ResponseEntity.status(401).body(Map.of("error", "Você precisa estar logado para usar a IA."));
@@ -172,20 +167,10 @@ public class GenerateController {
                 return ResponseEntity.ok(Map.of("humanizedText", "Erro: A chave da API do Gemini não foi configurada."));
             }
 
-            String url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=" + geminiApiKey;
-
-            Map<String, Object> part = Map.of("text", prompt);
-            Map<String, Object> content = Map.of("parts", List.of(part));
-            Map<String, Object> body = Map.of("contents", List.of(content));
-
-            HttpHeaders headers = new HttpHeaders();
-            headers.setContentType(MediaType.APPLICATION_JSON);
-
-            HttpEntity<Map<String, Object>> entity = new HttpEntity<>(body, headers);
-            ResponseEntity<String> response = restTemplate.postForEntity(url, entity, String.class);
+            String responseBody = callGeminiWithFallback(prompt);
 
             ObjectMapper mapper = new ObjectMapper();
-            JsonNode rootNode = mapper.readTree(response.getBody());
+            JsonNode rootNode = mapper.readTree(responseBody);
             JsonNode candidates = rootNode.path("candidates");
             if (candidates.isMissingNode() || !candidates.isArray() || candidates.isEmpty()) {
                 return ResponseEntity.status(502).body(Map.of("error", "A IA não retornou uma resposta válida."));
@@ -230,18 +215,11 @@ public class GenerateController {
             if (geminiApiKey == null || geminiApiKey.trim().isEmpty()) {
                 return ResponseEntity.ok(Map.of("answer", "Erro: A chave da API do Gemini não foi configurada."));
             }
-            String url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=" + geminiApiKey;
-            Map<String, Object> part = Map.of("text", prompt);
-            Map<String, Object> content = Map.of("parts", List.of(part));
-            Map<String, Object> body = Map.of("contents", List.of(content));
 
-            HttpHeaders headers = new HttpHeaders();
-            headers.setContentType(MediaType.APPLICATION_JSON);
-            HttpEntity<Map<String, Object>> entity = new HttpEntity<>(body, headers);
-            ResponseEntity<String> response = restTemplate.postForEntity(url, entity, String.class);
+            String responseBody = callGeminiWithFallback(prompt);
 
             ObjectMapper mapper = new ObjectMapper();
-            JsonNode rootNode = mapper.readTree(response.getBody());
+            JsonNode rootNode = mapper.readTree(responseBody);
             JsonNode candidates = rootNode.path("candidates");
             if (candidates.isMissingNode() || !candidates.isArray() || candidates.isEmpty()) {
                 return ResponseEntity.status(502).body(Map.of("error", "A IA não retornou uma resposta válida."));
@@ -270,9 +248,9 @@ public class GenerateController {
             ResponseEntity<?> limitError = checkAiLimit(user);
             if (limitError != null) return limitError;
 
-            io.github.bucket4j.Bucket bucket = rateLimitingService.resolveBucket("ai_partial:" + auth.getName(), 20, Duration.ofDays(1));
+            io.github.bucket4j.Bucket bucket = rateLimitingService.resolveBucket("ai_partial:" + auth.getName(), 30, Duration.ofDays(1));
             if (!bucket.tryConsume(1)) {
-                return ResponseEntity.status(429).body(Map.of("error", "Você atingiu o limite de expansões por dia. Tente novamente amanhã."));
+                return ResponseEntity.status(429).body(Map.of("error", "Você atingiu o limite de 30 expansões por dia. Tente novamente amanhã."));
             }
         } else {
             return ResponseEntity.status(401).body(Map.of("error", "Você precisa estar logado para usar a IA."));
@@ -287,18 +265,11 @@ public class GenerateController {
             if (geminiApiKey == null || geminiApiKey.trim().isEmpty()) {
                 return ResponseEntity.ok(Map.of("expandedText", "Erro: A chave da API do Gemini não foi configurada."));
             }
-            String url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=" + geminiApiKey;
-            Map<String, Object> part = Map.of("text", prompt);
-            Map<String, Object> content = Map.of("parts", List.of(part));
-            Map<String, Object> body = Map.of("contents", List.of(content));
 
-            HttpHeaders headers = new HttpHeaders();
-            headers.setContentType(MediaType.APPLICATION_JSON);
-            HttpEntity<Map<String, Object>> entity = new HttpEntity<>(body, headers);
-            ResponseEntity<String> response = restTemplate.postForEntity(url, entity, String.class);
+            String responseBody = callGeminiWithFallback(prompt);
 
             ObjectMapper mapper = new ObjectMapper();
-            JsonNode rootNode = mapper.readTree(response.getBody());
+            JsonNode rootNode = mapper.readTree(responseBody);
             JsonNode candidates = rootNode.path("candidates");
             if (candidates.isMissingNode() || !candidates.isArray() || candidates.isEmpty()) {
                 return ResponseEntity.status(502).body(Map.of("error", "A IA não retornou uma resposta válida."));
@@ -352,13 +323,55 @@ public class GenerateController {
                 metrics.setLastAiUsageDate(today);
             }
             
-            if (metrics.getAiUsageCount() >= 5) {
-                return ResponseEntity.status(402).body(Map.of("error", "Você atingiu o limite de 5 usos da IA do plano Grátis. Assine o Premium para continuar!"));
+            if (metrics.getAiUsageCount() >= 30) {
+                return ResponseEntity.status(402).body(Map.of("error", "Você atingiu o limite de 30 usos da IA por dia. Tente novamente amanhã!"));
             }
             
             metrics.setAiUsageCount(metrics.getAiUsageCount() + 1);
             userRepository.save(user);
             return null;
         }
+    }
+
+    private String callGeminiWithFallback(String prompt) throws Exception {
+        String[] models = geminiModels.split(",");
+        Exception lastException = null;
+
+        for (String model : models) {
+            model = model.trim();
+            String url = "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent?key=" + geminiApiKey;
+
+            Map<String, Object> part = Map.of("text", prompt);
+            Map<String, Object> content = Map.of("parts", List.of(part));
+            Map<String, Object> body = Map.of("contents", List.of(content));
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+
+            HttpEntity<Map<String, Object>> entity = new HttpEntity<>(body, headers);
+
+            try {
+                logger.info("Gemini API: Tentando modelo '{}'...", model);
+                ResponseEntity<String> response = restTemplate.postForEntity(url, entity, String.class);
+                logger.info("Gemini API: Modelo '{}' respondeu com sucesso.", model);
+                return response.getBody();
+            } catch (HttpClientErrorException e) {
+                if (e.getStatusCode().value() == 429) {
+                    logger.warn("Gemini API: Modelo '{}' atingiu o rate limit (429). Tentando próximo modelo...", model);
+                    lastException = e;
+                    continue;
+                }
+                throw e;
+            } catch (HttpServerErrorException e) {
+                if (e.getStatusCode().value() == 429 || e.getStatusCode().value() == 503) {
+                    logger.warn("Gemini API: Modelo '{}' indisponível ({}). Tentando próximo modelo...", model, e.getStatusCode().value());
+                    lastException = e;
+                    continue;
+                }
+                throw e;
+            }
+        }
+
+        throw new RuntimeException("Todos os modelos Gemini atingiram o limite. Tente novamente mais tarde.", lastException);
     }
 }
