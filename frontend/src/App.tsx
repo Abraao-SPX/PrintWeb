@@ -144,6 +144,8 @@ export default function App() {
     downloadMarkdown,
     formatMindMapHTML,
     askTutor,
+    generatePartial,
+    humanizeText,
   } = useAppLogic();
 
 
@@ -333,6 +335,19 @@ export default function App() {
                   setHtmlContent={setHtmlContent}
                   handleEditorDidMount={handleEditorDidMount}
                   iframeRef={iframeRef}
+                  onMagicFormat={async (text) => {
+                    const result = await humanizeText?.(text);
+                    if (result && result !== "Erro: A chave da API do Gemini não foi configurada.") {
+                      // O ideal é repassar para o TipTap, mas no momento o CodeEditorTab pode fazer um replace via document/estado se quisermos.
+                      // O TipTap lida com a inserção interna no VisualEditor, então a prop pode retornar Promise
+                    }
+                  }}
+                  onAprofundar={async (text) => {
+                    const result = await generatePartial?.(text);
+                    if (result && !result.startsWith("Erro")) {
+                      // O TipTap precisará receber esse texto.
+                    }
+                  }}
                 />
               )}
 
