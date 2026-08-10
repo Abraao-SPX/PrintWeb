@@ -31,6 +31,7 @@ interface HeaderProps {
   setActiveTab: (val: string) => void;
   setAuthMode: (val: any) => void;
   setAuthModalOpen: (val: boolean) => void;
+  setTutorialModalOpen: (val: boolean) => void;
 }
 
 const Header: React.FC<HeaderProps> = ({
@@ -52,7 +53,8 @@ const Header: React.FC<HeaderProps> = ({
   activeTab,
   setActiveTab,
   setAuthMode,
-  setAuthModalOpen
+  setAuthModalOpen,
+  setTutorialModalOpen
 }) => {
   const startTour = () => {
     // @ts-ignore
@@ -151,7 +153,7 @@ const Header: React.FC<HeaderProps> = ({
         </button>
 
         <button
-          onClick={startTour}
+          onClick={() => setTutorialModalOpen(true)}
           className="flex items-center gap-2 px-3 py-2 bg-indigo-100 text-indigo-700 border border-indigo-200 hover:bg-indigo-200 text-xs font-bold rounded-lg shadow-sm hover:-translate-y-0.5 hover:shadow-none transition-all cursor-pointer"
           title="Ver tutorial passo a passo"
         >

@@ -7,6 +7,14 @@
   --font-mono: "Fira Code", monospace;
 }
 
+html, body, #root {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
 /* Custom styles for our preview and app */
 ::-webkit-scrollbar {
   width: 6px;

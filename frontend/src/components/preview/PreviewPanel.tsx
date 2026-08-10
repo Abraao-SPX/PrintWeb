@@ -50,7 +50,7 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
 }) => {
   return (
     <section
-      className={`flex-1 lg:flex flex-col min-w-0 bg-slate-100 overflow-hidden relative ${
+      className={`flex-1 lg:flex flex-col min-w-0 min-h-0 bg-slate-100 overflow-hidden relative ${
         mobileView === "preview" ? "flex" : "hidden"
       }`}
     >

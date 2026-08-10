@@ -35,28 +35,6 @@ export const CodeEditorTab: React.FC<CodeEditorTabProps> = ({
 
   const onMountWrapped = (editor: any) => {
     handleEditorDidMount(editor);
-    
-    editor.onDidScrollChange((e: any) => {
-      if (iframeRef && iframeRef.current && iframeRef.current.contentWindow) {
-        const scrollHeight = editor.getScrollHeight();
-        const clientHeight = editor.getLayoutInfo().height;
-        const scrollTop = e.scrollTop;
-        
-        if (scrollHeight > clientHeight) {
-          const scrollRatio = scrollTop / (scrollHeight - clientHeight);
-          
-          const iframeWindow = iframeRef.current.contentWindow;
-          const iframeDoc = iframeWindow.document;
-          const iframeScrollHeight = iframeDoc.documentElement.scrollHeight || iframeDoc.body.scrollHeight;
-          const iframeClientHeight = iframeWindow.innerHeight;
-          
-          if (iframeScrollHeight > iframeClientHeight) {
-            const targetScrollTop = scrollRatio * (iframeScrollHeight - iframeClientHeight);
-            iframeWindow.scrollTo(0, targetScrollTop);
-          }
-        }
-      }
-    });
   };
 
   return (
@@ -66,9 +44,9 @@ export const CodeEditorTab: React.FC<CodeEditorTabProps> = ({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -10 }}
       transition={{ duration: 0.15 }}
-      className="h-full flex flex-col"
+      className="h-full flex flex-col min-h-0"
     >
-      <div className="flex-1 flex flex-col p-4 sm:p-6">
+      <div className="flex-1 flex flex-col min-h-0 p-4 sm:p-6">
         <div className="flex justify-between items-center mb-2">
           <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
             {editorMode === "visual" ? "Editor Visual" : "Código HTML Estrutural"}

@@ -35,10 +35,12 @@ import AuthModal from "./components/modals/AuthModal";
 import ChatTutor from "./components/chat/ChatTutor";
 import FlashcardsTab from "./components/srs/FlashcardsTab";
 import Header from "./components/layout/Header";
+import TutorialModal from "./components/modals/TutorialModal";
 
 import { useAppLogic } from "./hooks/useAppLogic";
 
 export default function App() {
+  const [tutorialModalOpen, setTutorialModalOpen] = React.useState(false);
   const {
     token,
     isAuthenticated,
@@ -150,9 +152,10 @@ export default function App() {
 
 
   return (
-    <div className="min-h-screen bg-slate-100 text-slate-800 flex flex-col font-sans overflow-x-hidden antialiased select-none">
+    <div className="h-full w-full bg-slate-100 text-slate-800 flex flex-col font-sans overflow-hidden antialiased select-none">
       <CookieConsent />
       <PrivacyPolicy isOpen={privacyPolicyOpen} onClose={() => setPrivacyPolicyOpen(false)} />
+      <TutorialModal isOpen={tutorialModalOpen} onClose={() => setTutorialModalOpen(false)} />
       <AnimatePresence>
         {termsModalOpen && <TermsOfService onClose={() => setTermsModalOpen(false)} />}
       </AnimatePresence>
@@ -188,6 +191,7 @@ export default function App() {
         setActiveTab={setActiveTab}
         setAuthMode={setAuthMode}
         setAuthModalOpen={setAuthModalOpen}
+        setTutorialModalOpen={setTutorialModalOpen}
       />
 
       {/* Main Workspace Frame */}
@@ -231,7 +235,7 @@ export default function App() {
 
         {/* Center Section: AI Generator, HTML Code Editor or Guide Tabs */}
         {!isZenMode && (
-          <section className={`flex-1 lg:flex flex-col min-w-0 bg-slate-50 border-r border-slate-200 ${mobileView === "edit" ? "flex" : "hidden"} ${previewExpanded ? "lg:hidden" : ""}`}>
+          <section className={`flex-1 lg:flex flex-col min-w-0 min-h-0 bg-slate-50 border-r border-slate-200 overflow-hidden ${mobileView === "edit" ? "flex" : "hidden"} ${previewExpanded ? "lg:hidden" : ""}`}>
           
           {/* Header Tab Menu */}
           <div className="h-14 border-b border-slate-200 bg-white flex items-center justify-between px-4 shrink-0">
@@ -293,7 +297,7 @@ export default function App() {
           </div>
 
           {/* Tab Content Panels */}
-          <div className="flex-1 overflow-hidden relative">
+          <div className="flex-1 min-h-0 overflow-hidden relative">
             <AnimatePresence mode="wait">
               {activeTab === "profile" && (
                 <UserProfileTab
