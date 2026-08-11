@@ -280,3 +280,82 @@ html.dark-theme ::-webkit-scrollbar-thumb:hover {
   background: linear-gradient(to right, transparent, #cbd5e1, transparent);
   margin: 3rem 0;
 }
+
+/* Preserve the visual language of generated documents inside TipTap. */
+.ProseMirror .info,
+.ProseMirror .what,
+.ProseMirror .warn,
+.ProseMirror .crit {
+  padding: 1rem 1.25rem;
+  margin: 1rem 0;
+  border-radius: 0.5rem;
+  border-left: 5px solid;
+  box-shadow: 0 4px 6px rgb(15 23 42 / 5%);
+}
+
+.ProseMirror .info {
+  background-color: #eff6ff;
+  border-left-color: #3b82f6;
+  color: #1e3a8a;
+}
+
+.ProseMirror .what {
+  background-color: #f0fdf4;
+  border-left-color: #22c55e;
+  color: #14532d;
+}
+
+.ProseMirror .warn {
+  background-color: #fefce8;
+  border-left-color: #eab308;
+  color: #713f12;
+}
+
+.ProseMirror .crit {
+  background-color: #fef2f2;
+  border-left-color: #ef4444;
+  color: #7f1d1d;
+}
+
+.ProseMirror .tag {
+  display: inline-block;
+  padding: 0.2rem 0.65rem;
+  margin-right: 0.75rem;
+  border-radius: 9999px;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.ProseMirror .info .tag { background-color: #3b82f6; }
+.ProseMirror .what .tag { background-color: #22c55e; }
+.ProseMirror .warn .tag { background-color: #eab308; }
+.ProseMirror .crit .tag { background-color: #ef4444; }
+
+.ProseMirror table.lines {
+  width: 100%;
+  margin: 1rem 0;
+  border-collapse: collapse;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  box-shadow: 0 0 0 1px #e2e8f0;
+}
+
+.ProseMirror table.lines th,
+.ProseMirror table.lines td {
+  padding: 0.75rem;
+  border: 1px solid #e2e8f0;
+  text-align: left;
+  vertical-align: top;
+}
+
+.ProseMirror table.lines th {
+  background-color: #0f172a;
+  color: #fff;
+}
+
+.ProseMirror table.lines tr:nth-child(even) td {
+  background-color: #f8fafc;
+}

@@ -6,6 +6,7 @@ import Collaboration from '@tiptap/extension-collaboration';
 import * as Y from 'yjs';
 import { WebsocketProvider } from 'y-websocket';
 import { Bold, Italic, List, ListOrdered, Heading1, Heading2, Quote } from 'lucide-react';
+import { documentHtmlExtensions } from './documentHtmlExtensions';
 
 interface VisualEditorProps {
   content: string;
@@ -107,6 +108,7 @@ export const VisualEditor: React.FC<VisualEditorProps> = ({ content, onChange, o
       StarterKit.configure({
         history: false,
       }),
+      ...documentHtmlExtensions,
       Collaboration.configure({
         document: ydoc,
       }),

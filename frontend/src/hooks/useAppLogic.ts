@@ -597,6 +597,18 @@ export function useAppLogic() {
 
     let themePrompt = THEME_CONFIGS[selectedTheme]?.prompt || THEME_CONFIGS["classic"].prompt;
 
+    themePrompt += `\n\nREGRAS GERAIS ESTRITAMENTE OBRIGATÓRIAS:
+1. USO OBRIGATÓRIO DE COMPONENTES VISUAIS: Você DEVE obrigatoriamente usar os componentes visuais disponíveis ao longo do material. Analise o conteúdo e aplique os que fizerem mais sentido:
+   - Use <div class="info"><span class="tag">Dica</span>...</div> para destacar dicas, macetes ou curiosidades relevantes.
+   - Use <div class="what"><span class="tag">Importante</span>...</div> para enfatizar conceitos-chave ou explicações essenciais.
+   - Use <div class="warn"><span class="tag">Atenção</span>...</div> para alertar sobre pontos que geram confusão ou erros comuns.
+   - Use <div class="crit"><span class="tag">Cuidado</span>...</div> para destacar armadilhas críticas ou informações que não podem ser ignoradas.
+   - Use <table class="lines">...</table> para organizar dados, comparações, listas de termos, cronologias ou qualquer informação tabulável.
+   - Use <blockquote> para citações de autores, trechos marcantes ou definições formais.
+   O material gerado DEVE conter NO MÍNIMO 2 tipos diferentes desses componentes. Quanto mais relevante ao conteúdo, mais componentes devem ser usados. NUNCA retorne um material que seja apenas parágrafos e títulos — isso é considerado uma falha. O objetivo é um material visualmente rico, didático e agradável de estudar.
+2. PROIBIDO INVENTAR CÓDIGO FONTE: Como o foco costuma ser teoria/resumo, NUNCA crie ou adicione exemplos inventados de código de programação, scripts ou tutoriais técnicos a menos que o usuário TENHA COLOCADO explicitamente código no texto original. Se o texto contiver código original, formate-o corretamente.
+3. VARIEDADE É OBRIGATÓRIA: Distribua os componentes visuais ao longo de TODO o documento, não concentre tudo no início ou no final. Cada seção principal deve ter pelo menos um componente visual de destaque.`;
+
     if (aiMode === "format") {
       themePrompt = `ATUE APENAS COMO UM DESIGNER/FORMATADOR. 
 NÃO INVENTE MATÉRIA OU CONTEÚDO EXTRA. O usuário irá colar suas próprias anotações de aula ou textos crus.
@@ -646,6 +658,7 @@ ${themePrompt}`;
             notes: aiNotes,
             theme: selectedTheme,
             promptTemplate: themePrompt,
+            mode: aiMode,
           }),
         });
 
@@ -684,6 +697,18 @@ ${themePrompt}`;
 
   const copyPromptToClipboard = async () => {
     let themePrompt = THEME_CONFIGS[selectedTheme]?.prompt || THEME_CONFIGS["classic"].prompt;
+
+    themePrompt += `\n\nREGRAS GERAIS ESTRITAMENTE OBRIGATÓRIAS:
+1. USO OBRIGATÓRIO DE COMPONENTES VISUAIS: Você DEVE obrigatoriamente usar os componentes visuais disponíveis ao longo do material. Analise o conteúdo e aplique os que fizerem mais sentido:
+   - Use <div class="info"><span class="tag">Dica</span>...</div> para destacar dicas, macetes ou curiosidades relevantes.
+   - Use <div class="what"><span class="tag">Importante</span>...</div> para enfatizar conceitos-chave ou explicações essenciais.
+   - Use <div class="warn"><span class="tag">Atenção</span>...</div> para alertar sobre pontos que geram confusão ou erros comuns.
+   - Use <div class="crit"><span class="tag">Cuidado</span>...</div> para destacar armadilhas críticas ou informações que não podem ser ignoradas.
+   - Use <table class="lines">...</table> para organizar dados, comparações, listas de termos, cronologias ou qualquer informação tabulável.
+   - Use <blockquote> para citações de autores, trechos marcantes ou definições formais.
+   O material gerado DEVE conter NO MÍNIMO 2 tipos diferentes desses componentes. Quanto mais relevante ao conteúdo, mais componentes devem ser usados. NUNCA retorne um material que seja apenas parágrafos e títulos — isso é considerado uma falha. O objetivo é um material visualmente rico, didático e agradável de estudar.
+2. PROIBIDO INVENTAR CÓDIGO FONTE: Como o foco costuma ser teoria/resumo, NUNCA crie ou adicione exemplos inventados de código de programação, scripts ou tutoriais técnicos a menos que o usuário TENHA COLOCADO explicitamente código no texto original. Se o texto contiver código original, formate-o corretamente.
+3. VARIEDADE É OBRIGATÓRIA: Distribua os componentes visuais ao longo de TODO o documento, não concentre tudo no início ou no final. Cada seção principal deve ter pelo menos um componente visual de destaque.`;
     if (aiMode === "flashcard") {
       themePrompt = `ATUE COMO UM CRIADOR DE FLASHCARDS.
 O usuário enviou um texto ou anotações. Você deve ler e interpretar esse texto e criar EXATAMENTE 10 Flashcards (perguntas e respostas interativas) baseados nele.

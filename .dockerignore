@@ -1,6 +1,13 @@
 node_modules/
 frontend/node_modules/
+frontend/dist/
 target/
 .git/
 .idea/
+.vscode/
+.agents/
 *.jar
+*.log
+.env
+.env.*
+!.env.example
