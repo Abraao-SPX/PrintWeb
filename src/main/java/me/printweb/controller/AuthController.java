@@ -24,12 +24,15 @@ import java.util.Map;
 public class AuthController {
 
     /**
-     * Obtém o IP do cliente. Em produção, confie no X-Forwarded-For apenas
-     * quando vindo de um proxy reverso confiável (configurar no servidor).
-     * Usa o IP remoto direto como fonte mais segura.
+     * Obtém o IP do cliente confiando no X-Forwarded-For se presente,
+     * mitigando problemas de limite de taxa global em ambientes com proxy reverso.
      */
     private String getClientIp(HttpServletRequest request) {
-        return request.getRemoteAddr();
+        String xfHeader = request.getHeader("X-Forwarded-For");
+        if (xfHeader == null || xfHeader.isEmpty()) {
+            return request.getRemoteAddr();
+        }
+        return xfHeader.split(",")[0].trim();
     }
 
     private final AuthService authService;
@@ -99,10 +102,12 @@ public class AuthController {
     @GetMapping("/protected")
     public ResponseEntity<?> getProtectedData() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        return ResponseEntity.ok(Map.of(
-                "message", "Acesso autorizado! Bem-vindo ao painel seguro, " + auth.getName(),
-                "session", Map.of("email", auth.getName())
-        ));
+        Map<String, Object> response = new java.util.HashMap<>();
+        response.put("message", "Acesso autorizado! Bem-vindo ao painel seguro, " + auth.getName());
+        Map<String, String> session = new java.util.HashMap<>();
+        session.put("email", auth.getName());
+        response.put("session", session);
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/me")

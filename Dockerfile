@@ -33,8 +33,8 @@ WORKDIR /app
 # Copia o JAR final gerado no estágio do backend
 COPY --from=backend-build /app/target/*.jar app.jar
 
-# Expõe a porta 3000
-EXPOSE 3000
+# Expõe a porta 8080
+EXPOSE 8080
 
 # Cria usuário não-root por segurança
 RUN addgroup --system app && adduser --system --ingroup app app

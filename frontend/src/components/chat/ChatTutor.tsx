@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { MessageCircle, X, Send, Bot } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
+import DOMPurify from "dompurify";
 
 interface Message {
   role: "user" | "tutor";
@@ -78,7 +79,7 @@ export const ChatTutor: React.FC<ChatTutorProps> = ({ askTutor, isAuthenticated,
                 <div key={idx} className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
                   <div className={`max-w-[85%] rounded-2xl px-4 py-2 text-sm shadow-sm ${msg.role === "user" ? "bg-sky-500 text-white rounded-tr-none" : "bg-white text-slate-800 border border-slate-200 rounded-tl-none"}`}>
                     {msg.role === "tutor" ? (
-                      <div dangerouslySetInnerHTML={{ __html: msg.content }} className="prose prose-sm prose-slate max-w-none" />
+                      <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(msg.content) }} className="prose prose-sm prose-slate max-w-none" />
                     ) : (
                       msg.content
                     )}
