@@ -36,7 +36,7 @@ public class GenerateController {
     @Value("${gemini.api.key}")
     private String geminiApiKey;
 
-    @Value("${gemini.models:gemini-2.5-flash,gemini-2.5-flash-lite,gemini-2.0-flash-lite,gemini-1.5-flash}")
+    @Value("${gemini.models:gemini-3.5-flash,gemini-3.6-flash,gemini-flash-latest,gemini-3.1-flash-live-preview}")
     private String geminiModels;
 
     private final RestTemplate restTemplate;
@@ -366,8 +366,9 @@ public class GenerateController {
                 logger.info("Gemini API: Modelo '{}' respondeu com sucesso.", model);
                 return response.getBody();
             } catch (HttpClientErrorException e) {
-                if (e.getStatusCode().value() == 429) {
-                    logger.warn("Gemini API: Modelo '{}' atingiu o rate limit (429). Tentando próximo modelo...", model);
+                int status = e.getStatusCode().value();
+                if (status == 429 || status == 404 || status == 400 || status == 403) {
+                    logger.warn("Gemini API: Modelo '{}' falhou com status {}. Tentando próximo modelo...", model, status);
                     lastException = e;
                     continue;
                 }
