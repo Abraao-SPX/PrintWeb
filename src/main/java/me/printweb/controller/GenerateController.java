@@ -135,8 +135,8 @@ public class GenerateController {
         } catch (Exception e) {
             logger.error("Falha ao processar requisição com IA: {}", e.getMessage(), e);
             return ResponseEntity.status(500).body(Map.of(
-                "error", "Ocorreu um erro interno ao processar a requisição com IA.",
-                "htmlContent", "<div class=\"p-6 text-red-500\">Ocorreu um erro interno ao processar a requisição.</div>"
+                "error", "Ocorreu um erro interno ao processar a requisição com IA. Detalhe: " + e.getMessage(),
+                "htmlContent", "<div class=\"p-6 text-red-500\">Ocorreu um erro interno ao processar a requisição: " + e.getMessage() + "</div>"
             ));
         }
     }
@@ -190,7 +190,7 @@ public class GenerateController {
         } catch (Exception e) {
             logger.error("Falha ao processar requisição de humanização: {}", e.getMessage(), e);
             return ResponseEntity.status(500).body(Map.of(
-                "error", "Ocorreu um erro interno ao processar a requisição com IA."
+                "error", "Ocorreu um erro interno ao processar a requisição com IA. Detalhe: " + e.getMessage()
             ));
         }
     }
