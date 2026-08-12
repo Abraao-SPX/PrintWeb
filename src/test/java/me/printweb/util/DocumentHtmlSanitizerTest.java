@@ -41,6 +41,44 @@ class DocumentHtmlSanitizerTest {
     }
 
     @Test
+    void shouldPreserveInteractiveDocumentComponents() {
+        String html = """
+                <div style="border: 1px solid #ddd"><h3>Resumo</h3><p>Conteúdo</p></div>
+                <ul><li><input type="checkbox" checked style="margin-right: 8px"> Tarefa</li></ul>
+                <div class="resizable-img-container img-left" style="width: 320px">
+                    <img src="data:image/png;base64,iVBORw0KGgo=" alt="Imagem">
+                </div>
+                <svg class="mindmap-connector" data-from="origem" data-to="destino">
+                    <line x1="10" y1="20" x2="30" y2="40" stroke="#0284c7" stroke-width="3"></line>
+                </svg>
+                """;
+
+        String sanitized = DocumentHtmlSanitizer.sanitize(html);
+
+        assertThat(sanitized)
+                .contains("style=\"border: 1px solid #ddd\"")
+                .contains("type=\"checkbox\"")
+                .contains("checked")
+                .contains("src=\"data:image/png;base64,iVBORw0KGgo=\"")
+                .contains("class=\"mindmap-connector\"")
+                .contains("data-from=\"origem\"")
+                .contains("stroke-width=\"3\"");
+    }
+
+    @Test
+    void shouldRejectUnsupportedDataImagesAndNonCheckboxInputs() {
+        String html = """
+                <img src="data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=">
+                <input type="text" value="não permitido">
+                """;
+
+        String sanitized = DocumentHtmlSanitizer.sanitize(html);
+
+        assertThat(sanitized)
+                .doesNotContain("data:image/svg+xml", "type=\"text\"");
+    }
+
+    @Test
     void shouldReturnEmptyHtmlWhenInputIsNull() {
         assertThat(DocumentHtmlSanitizer.sanitize(null)).isEmpty();
     }

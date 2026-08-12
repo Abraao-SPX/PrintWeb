@@ -44,6 +44,8 @@ export function useAppLogic() {
   // Theme & Format selection
   const [selectedFormat, setSelectedFormat] = useState<"pdf" | "mindmap">("pdf");
   const [selectedTheme, setSelectedTheme] = useState<string>("classic");
+  const [initialFormat, setInitialFormat] = useState<"pdf" | "mindmap">("pdf");
+  const [initialTheme, setInitialTheme] = useState<string>("classic");
 
   // App Appearance
   const [isAppDarkMode, setIsAppDarkMode] = useState<boolean>(() => {
@@ -156,13 +158,36 @@ export function useAppLogic() {
     }
   };
 
-  const triggerImageUpload = () => {
+  const triggerImageUpload = (alignment: "default" | "left" = "default") => {
+    const maxFileSize = 4 * 1024 * 1024;
+    const allowedFileTypes = new Set(["image/png", "image/jpeg", "image/gif", "image/webp"]);
+
+    const escapeHtmlAttribute = (value: string) => value
+      .replaceAll("&", "&amp;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;");
+
+    const normalizeExternalImageUrl = (value: string) => {
+      try {
+        const parsed = new URL(value);
+        if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+          return null;
+        }
+        return parsed.href;
+      } catch {
+        return null;
+      }
+    };
     const choice = window.confirm(
       "Deseja enviar um arquivo de imagem do seu computador/celular?\n\nClique em 'OK' para escolher um arquivo local ou 'Cancelar' para colar o link (URL) de uma imagem."
     );
     
     const getImageSnippet = (url: string) => {
-      const imgTag = `<div class="resizable-img-container" style="display: inline-block; resize: both; overflow: hidden; width: 320px; height: 220px; margin: 12px; border-radius: 12px; border: 2px dashed #0284c7; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);"><img src="${url}" style="width: 100%; height: 100%; object-fit: cover;" alt="Imagem do Usuário" /></div>`;
+      const alignmentClass = alignment === "left" ? " img-left" : "";
+      const alignmentStyle = alignment === "left" ? "float: left; margin: 0 16px 16px 0;" : "margin: 12px;";
+      const safeUrl = escapeHtmlAttribute(url);
+      const imgTag = `<div class="resizable-img-container${alignmentClass}" style="display: inline-block; resize: both; overflow: hidden; width: 320px; height: 220px; ${alignmentStyle} border-radius: 12px; border: 2px dashed #0284c7; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);"><img src="${safeUrl}" style="width: 100%; height: 100%; object-fit: cover;" alt="Imagem do Usuário" /></div>`;
       if (selectedFormat === "mindmap") {
         return `<div class="mindmap-node node-purple"><div class="mindmap-handles" contenteditable="false"><button class="mm-ligar">🔗 Ligar</button><button class="mm-mover">✋ Mover</button></div>${imgTag}</div>`;
       }
@@ -176,6 +201,14 @@ export function useAppLogic() {
       input.onchange = (e: any) => {
         const file = e.target?.files?.[0];
         if (file) {
+          if (!allowedFileTypes.has(file.type)) {
+            showToast("Formato inválido. Use PNG, JPEG, GIF ou WebP.", "error");
+            return;
+          }
+          if (file.size > maxFileSize) {
+            showToast("A imagem deve ter no máximo 4 MB.", "error");
+            return;
+          }
           const reader = new FileReader();
           reader.onload = (event) => {
             const imgUrl = event.target?.result as string;
@@ -192,12 +225,21 @@ export function useAppLogic() {
     } else {
       const url = prompt("Digite ou cole a URL da imagem:");
       if (url) {
-        const snippet = getImageSnippet(url);
+        const normalizedUrl = normalizeExternalImageUrl(url.trim());
+        if (!normalizedUrl) {
+          showToast("URL inválida. Use um endereço iniciado por http:// ou https://.", "error");
+          return;
+        }
+        const snippet = getImageSnippet(normalizedUrl);
         insertSnippet(snippet);
         showToast("Imagem adicionada! Você pode redimensionar puxando o canto inferior da imagem.", "success");
       }
     }
   };
+
+  const effectiveHtmlContent = selectedFormat === "mindmap"
+    ? mindmapHtmlContent || formatMindMapHTML(htmlContent)
+    : htmlContent;
 
   useEffect(() => {
     if (notification) {
@@ -209,12 +251,17 @@ export function useAppLogic() {
   }, [notification]);
 
   useEffect(() => {
-    if (title.trim() !== initialTitle.trim() || htmlContent.trim() !== initialHtml.trim()) {
+    if (
+      title.trim() !== initialTitle.trim()
+      || effectiveHtmlContent.trim() !== initialHtml.trim()
+      || selectedFormat !== initialFormat
+      || selectedTheme !== initialTheme
+    ) {
       setIsDirty(true);
     } else {
       setIsDirty(false);
     }
-  }, [title, htmlContent, initialTitle, initialHtml]);
+  }, [title, effectiveHtmlContent, initialTitle, initialHtml, selectedFormat, selectedTheme, initialFormat, initialTheme]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -284,13 +331,14 @@ export function useAppLogic() {
         setSidebarOpen(false);
         setPreviewExpanded(true);
 
-        if (data.htmlContent.includes("mindmap-container") || data.title.toLowerCase().includes("mapa mental")) {
-          setSelectedFormat("mindmap");
-          setSelectedTheme("mindmap");
-        } else {
-          setSelectedFormat("pdf");
-          setSelectedTheme(data.theme || "classic");
-        }
+        const inferredMindmap = data.htmlContent.includes("mindmap-container")
+          || data.title.toLowerCase().includes("mapa mental");
+        const loadedFormat = data.format === "mindmap" || inferredMindmap ? "mindmap" : "pdf";
+        const loadedTheme = data.theme || (loadedFormat === "mindmap" ? "mindmap" : "classic");
+        setSelectedFormat(loadedFormat);
+        setSelectedTheme(loadedTheme);
+        setInitialFormat(loadedFormat);
+        setInitialTheme(loadedTheme);
         
         showToast(`Visualizando documento: "${data.title}"`, "info");
       } else {
@@ -334,6 +382,8 @@ export function useAppLogic() {
         setTitle("Ficha de Estudos - Ciclo de Krebs");
         setInitialHtml(SAMPLE_STUDY_SHEET);
         setInitialTitle("Ficha de Estudos - Ciclo de Krebs");
+        setInitialFormat("pdf");
+        setInitialTheme("classic");
       }
     } else {
       setSelectedTheme("mindmap");
@@ -342,6 +392,8 @@ export function useAppLogic() {
         setTitle("Mapa Mental - React Hooks");
         setInitialHtml(SAMPLE_MINDMAP);
         setInitialTitle("Mapa Mental - React Hooks");
+        setInitialFormat("mindmap");
+        setInitialTheme("mindmap");
       }
     }
   };
@@ -388,17 +440,15 @@ export function useAppLogic() {
         setPublicToken(data.publicToken || null);
         setIsReadOnly(false);
 
-        const isMindmap = data.htmlContent.includes("mindmap-container") || 
+        const isMindmap = data.format === "mindmap" || data.htmlContent.includes("mindmap-container") ||
                           data.title.toLowerCase().includes("mapa mental") || 
                           data.title.toLowerCase().includes("mindmap");
-
-        if (isMindmap) {
-          setSelectedFormat("mindmap");
-          setSelectedTheme("mindmap");
-        } else {
-          setSelectedFormat("pdf");
-          setSelectedTheme("classic");
-        }
+        const loadedFormat = isMindmap ? "mindmap" : "pdf";
+        const loadedTheme = data.theme || (isMindmap ? "mindmap" : "classic");
+        setSelectedFormat(loadedFormat);
+        setSelectedTheme(loadedTheme);
+        setInitialFormat(loadedFormat);
+        setInitialTheme(loadedTheme);
         showToast(`Documento "${data.title}" carregado.`, "success");
       } else {
         showToast("Erro ao carregar o documento.", "error");
@@ -418,7 +468,7 @@ export function useAppLogic() {
       return;
     }
 
-    if (!title.trim() || !htmlContent.trim()) {
+    if (!title.trim() || !effectiveHtmlContent.trim()) {
       if (!isAutoSave) showToast("O título e o conteúdo não podem estar vazios.", "error");
       return;
     }
@@ -435,10 +485,9 @@ export function useAppLogic() {
         },
         body: JSON.stringify({
           title,
-          htmlContent:
-            selectedFormat === "mindmap"
-              ? mindmapHtmlContent || formatMindMapHTML(htmlContent)
-              : htmlContent,
+          theme: selectedTheme,
+          format: selectedFormat,
+          htmlContent: effectiveHtmlContent,
         }),
       });
 
@@ -446,7 +495,9 @@ export function useAppLogic() {
       if (res.ok) {
         if (!isAutoSave) showToast(data.message, "success");
         setInitialTitle(title);
-        setInitialHtml(htmlContent);
+        setInitialHtml(effectiveHtmlContent);
+        setInitialFormat(selectedFormat);
+        setInitialTheme(selectedTheme);
         setIsDirty(false);
 
         if (method === "POST" && data.pdf?.id) {
@@ -470,7 +521,7 @@ export function useAppLogic() {
       }, 3000);
       return () => clearTimeout(timer);
     }
-  }, [title, htmlContent, mindmapHtmlContent, isDirty, auth.isAuthenticated, currentPdfId]);
+  }, [title, htmlContent, mindmapHtmlContent, selectedFormat, selectedTheme, isDirty, auth.isAuthenticated, currentPdfId]);
 
   const requestDeletePdf = (id: number, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -556,6 +607,8 @@ export function useAppLogic() {
           setMindmapHtmlContent("");
           setInitialTitle(defaultTitle);
           setInitialHtml(defaultHtml);
+          setInitialFormat(selectedFormat);
+          setInitialTheme(selectedTheme);
           setIsDirty(false);
         }
         fetchPdfsHistory();
@@ -584,6 +637,8 @@ export function useAppLogic() {
     setMindmapHtmlContent("");
     setInitialTitle(defaultTitle);
     setInitialHtml(defaultHtml);
+    setInitialFormat(selectedFormat);
+    setInitialTheme(selectedTheme);
     setIsDirty(false);
 
     showToast("Rascunho limpo! Comece a escrever ou use a IA.", "info");
@@ -756,6 +811,10 @@ ${themePrompt}
 
   useEffect(() => {
     const handleMessage = async (e: MessageEvent) => {
+      const iframeWindow = iframeRef.current?.contentWindow;
+      if (!iframeWindow || e.source !== iframeWindow || e.origin !== window.location.origin) {
+        return;
+      }
       if (e.data) {
         if (e.data.type === "IFRAME_CONTENT_UPDATE") {
           isSyncingRef.current = true;
@@ -768,7 +827,7 @@ ${themePrompt}
         } else if (e.data.type === "GENERATE_PARTIAL_REQUEST") {
           const expandedHtml = await generatePartial(e.data.text);
           if (expandedHtml && iframeRef.current && iframeRef.current.contentWindow) {
-            iframeRef.current.contentWindow.postMessage({ type: 'GENERATE_PARTIAL_RESPONSE', html: expandedHtml }, '*');
+            iframeRef.current.contentWindow.postMessage({ type: 'GENERATE_PARTIAL_RESPONSE', html: expandedHtml }, window.location.origin);
           }
         }
       }
@@ -1041,18 +1100,30 @@ ${themePrompt}
         <script>
           const editorContent = document.getElementById('editor-content');
           editorContent.addEventListener('input', function() {
-            window.parent.postMessage({ type: 'IFRAME_CONTENT_UPDATE', html: editorContent.innerHTML }, '*');
+            window.parent.postMessage({ type: 'IFRAME_CONTENT_UPDATE', html: editorContent.innerHTML }, window.location.origin);
+          });
+
+          editorContent.addEventListener('change', function(event) {
+            const target = event.target;
+            if (target instanceof HTMLInputElement && target.type === 'checkbox') {
+              if (target.checked) target.setAttribute('checked', 'checked');
+              else target.removeAttribute('checked');
+              editorContent.dispatchEvent(new Event('input', { bubbles: true }));
+            }
           });
 
           function injectMindmapHandles() {
             const nodes = document.querySelectorAll('.mindmap-node');
             nodes.forEach(function(node) {
-              if (!node.querySelector('.mindmap-handles')) {
-                const handles = document.createElement('div');
+              let handles = node.querySelector('.mindmap-handles');
+              if (!handles) {
+                handles = document.createElement('div');
                 handles.className = 'mindmap-handles';
                 handles.contentEditable = 'false';
-                handles.innerHTML = '<button class="mm-ligar"></button><button class="mm-mover"></button>';
                 node.insertBefore(handles, node.firstChild);
+              }
+              if (!handles.querySelector('.mm-ligar') || !handles.querySelector('.mm-mover')) {
+                handles.innerHTML = '<button class="mm-ligar"></button><button class="mm-mover"></button>';
               }
             });
           }
@@ -1293,7 +1364,7 @@ ${themePrompt}
               e.preventDefault();
               const text = window.getSelection().toString();
               if (text) {
-                window.parent.postMessage({ type: 'GENERATE_PARTIAL_REQUEST', text: text }, '*');
+                window.parent.postMessage({ type: 'GENERATE_PARTIAL_REQUEST', text: text }, window.location.origin);
               }
             });
           }

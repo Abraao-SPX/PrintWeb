@@ -1,12 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { useEditor, EditorContent } from '@tiptap/react';
 import { BubbleMenu } from '@tiptap/react/menus';
 import StarterKit from '@tiptap/starter-kit';
-import Collaboration from '@tiptap/extension-collaboration';
-import * as Y from 'yjs';
-import { WebsocketProvider } from 'y-websocket';
 import { Bold, Italic, List, ListOrdered, Heading1, Heading2, Quote } from 'lucide-react';
 import { documentHtmlExtensions } from './documentHtmlExtensions';
+import { interactiveDocumentExtensions } from './interactiveDocumentExtensions';
 
 interface VisualEditorProps {
   content: string;
@@ -93,25 +91,11 @@ const MenuBar = ({ editor }: { editor: any }) => {
 import { Sparkles } from 'lucide-react';
 
 export const VisualEditor: React.FC<VisualEditorProps> = ({ content, onChange, onMagicFormat, onAprofundar }) => {
-  const [ydoc] = useState(() => new Y.Doc());
-  const [provider, setProvider] = useState<WebsocketProvider | null>(null);
-
-  useEffect(() => {
-    // Connect to the Spring Boot WebSocket endpoint
-    const wsProvider = new WebsocketProvider('ws://localhost:8080/ws/yjs', 'printweb-global-room', ydoc);
-    setProvider(wsProvider);
-    return () => wsProvider.destroy();
-  }, [ydoc]);
-
   const editor = useEditor({
     extensions: [
-      StarterKit.configure({
-        history: false,
-      }),
+      StarterKit,
       ...documentHtmlExtensions,
-      Collaboration.configure({
-        document: ydoc,
-      }),
+      ...interactiveDocumentExtensions,
     ],
     content: content,
     onUpdate: ({ editor }) => {
@@ -127,7 +111,7 @@ export const VisualEditor: React.FC<VisualEditorProps> = ({ content, onChange, o
   // Sync content if it changes externally
   useEffect(() => {
     if (editor && content !== editor.getHTML()) {
-      editor.commands.setContent(content, false);
+      editor.commands.setContent(content, { emitUpdate: false });
     }
   }, [content, editor]);
 
@@ -136,7 +120,7 @@ export const VisualEditor: React.FC<VisualEditorProps> = ({ content, onChange, o
       <MenuBar editor={editor} />
       
       {editor && (
-        <BubbleMenu editor={editor} tippyOptions={{ duration: 200, animation: 'shift-away' }}>
+        <BubbleMenu editor={editor}>
           <div className="bg-white/70 backdrop-blur-md text-slate-800 rounded-2xl shadow-2xl overflow-hidden flex items-center p-1 border border-white/40 ring-1 ring-slate-900/5 divide-x divide-slate-200/50">
             <button 
               type="button"

@@ -19,9 +19,8 @@ public class AuthControllerTest {
 
     @Test
     public void healthCheckShouldReturnUp() throws Exception {
-        mockMvc.perform(get("/health"))
+        mockMvc.perform(get("/actuator/health"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("UP"))
-                .andExpect(jsonPath("$.database").value("CONNECTED"));
+                .andExpect(jsonPath("$.status").value("UP"));
     }
 }

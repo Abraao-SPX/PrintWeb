@@ -6,7 +6,7 @@ import { motion } from "motion/react";
 interface ComponentSnippetsTabProps {
   selectedFormat: "pdf" | "mindmap";
   insertSnippet: (html: string) => void;
-  triggerImageUpload?: () => void;
+  triggerImageUpload?: (alignment?: "default" | "left") => void;
 }
 
 export const ComponentSnippetsTab: React.FC<ComponentSnippetsTabProps> = ({
@@ -46,7 +46,7 @@ export const ComponentSnippetsTab: React.FC<ComponentSnippetsTabProps> = ({
               </div>
             </div>
             <button
-              onClick={triggerImageUpload}
+              onClick={() => triggerImageUpload()}
               className="px-4 py-2 bg-sky-500 hover:bg-sky-400 text-slate-900 font-bold text-xs rounded-xl shadow-xs border border-slate-200 cursor-pointer transition-all"
             >
               Enviar Foto
@@ -235,7 +235,7 @@ export const ComponentSnippetsTab: React.FC<ComponentSnippetsTabProps> = ({
 
               <button
                 onMouseDown={(e) => e.preventDefault()}
-                onClick={() => (triggerImageUpload ? triggerImageUpload() : null)}
+                onClick={() => (triggerImageUpload ? triggerImageUpload("left") : null)}
                 className="p-4 bg-white border border-slate-200 rounded-xl flex items-center gap-4 transition-all cursor-pointer text-left shadow-md hover:-translate-y-0.5 hover:shadow-none"
               >
                 <div className="w-12 h-12 rounded-lg bg-sky-300 flex items-center justify-center font-bold text-slate-900 text-2xl border border-slate-200 shadow-sm">

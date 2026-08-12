@@ -1,13 +1,16 @@
 import react from '@vitejs/plugin-react';
 import path from 'path';
-import {defineConfig} from 'vite';
+import { fileURLToPath } from 'node:url';
+import {defineConfig} from 'vitest/config';
+
+const configDirectory = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig(() => {
   return {
     plugins: [react()],
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, '.'),
+        '@': path.resolve(configDirectory, '.'),
       },
     },
     server: {
@@ -23,6 +26,9 @@ export default defineConfig(() => {
         '/pdfs': 'http://localhost:3000',
         '/api': 'http://localhost:3000'
       }
+    },
+    test: {
+      environment: 'jsdom',
     },
   };
 });

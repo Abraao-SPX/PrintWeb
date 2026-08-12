@@ -27,4 +27,32 @@ describe('VisualEditor rich document HTML', () => {
       expect(container.querySelectorAll('table.lines td')).toHaveLength(2);
     });
   });
+
+  it('preserves styled cards, tasks, images and mind-map connectors', async () => {
+    const content = `
+      <div style="border: 1px solid #e2e8f0; padding: 16px">
+        <h3 style="color: #0f172a">Resumo</h3><p style="color: #475569">Conteúdo</p>
+      </div>
+      <ul style="list-style-type: none"><li><input type="checkbox" checked> Tarefa</li></ul>
+      <div class="resizable-img-container img-left" style="width: 320px">
+        <img src="data:image/png;base64,iVBORw0KGgo=" alt="Imagem do usuário">
+      </div>
+      <svg class="mindmap-connector" data-from="a" data-to="b">
+        <line x1="10" y1="20" x2="30" y2="40" stroke="#0284c7" stroke-width="3"></line>
+      </svg>
+    `;
+
+    const { container } = render(<VisualEditor content={content} onChange={() => {}} />);
+
+    await waitFor(() => {
+      const card = container.querySelector('.ProseMirror > div:not([class])');
+      expect(card?.getAttribute('style')).toContain('padding: 16px');
+      expect(card?.querySelector('h3')?.getAttribute('style')).toContain('color:');
+      expect((container.querySelector('input[type="checkbox"]') as HTMLInputElement | null)?.checked).toBe(true);
+      expect(container.querySelector('.resizable-img-container.img-left img')?.getAttribute('src'))
+        .toBe('data:image/png;base64,iVBORw0KGgo=');
+      expect(container.querySelector('svg.mindmap-connector')?.getAttribute('data-from')).toBe('a');
+      expect(container.querySelector('svg.mindmap-connector line')?.getAttribute('stroke-width')).toBe('3');
+    });
+  });
 });
