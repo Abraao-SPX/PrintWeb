@@ -23,7 +23,10 @@ import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import org.springframework.transaction.annotation.Transactional;
+
 @Service
+@Transactional
 public class AuthService {
 
     private static final Logger logger = LoggerFactory.getLogger(AuthService.class);
@@ -59,7 +62,6 @@ public class AuthService {
         return createAuthResponse(user, "Usuário registrado com sucesso!");
     }
 
-    @Transactional
     public AuthResponse login(AuthRequest request) {
         Optional<User> userOpt = userRepository.findByEmail(request.email());
         
@@ -132,7 +134,7 @@ public class AuthService {
 
         if (user.getResetCode() == null || !user.getResetCode().equalsIgnoreCase(request.code().trim())) {
             user.setResetAttempts(user.getResetAttempts() + 1);
-            if (user.getResetAttempts() >= 3) {
+            if (user.getResetAttempts() >= 5) {
                 user.setResetCode(null);
                 user.setResetExpires(null);
                 user.setResetAttempts(0);
@@ -164,10 +166,15 @@ public class AuthService {
             throw new RuntimeException("VALIDATION_ERROR: E-mail já verificado.");
         }
 
-        String code = generateMixedCode();
-        user.setVerificationCode(code);
-        user.setVerificationAttempts(0);
-        userRepository.save(user);
+        String code;
+        if (user.getVerificationCode() != null && user.getVerificationAttempts() < 3) {
+            code = user.getVerificationCode();
+        } else {
+            code = generateMixedCode();
+            user.setVerificationCode(code);
+            user.setVerificationAttempts(0);
+            userRepository.save(user);
+        }
 
         boolean emailSent = emailService.sendVerificationEmail(email, code);
 
