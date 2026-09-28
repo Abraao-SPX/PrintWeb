@@ -263,6 +263,24 @@ export function useAppLogic() {
     }
   }, [title, effectiveHtmlContent, initialTitle, initialHtml, selectedFormat, selectedTheme, initialFormat, initialTheme]);
 
+  // Persistência Automática de Rascunho no localStorage
+  useEffect(() => {
+    if (isDirty) {
+      try {
+        const draft = {
+          title,
+          htmlContent: effectiveHtmlContent,
+          theme: selectedTheme,
+          format: selectedFormat,
+          updatedAt: new Date().toISOString(),
+        };
+        localStorage.setItem("printweb_draft_v1", JSON.stringify(draft));
+      } catch (err) {
+        console.error("Erro ao salvar rascunho local no localStorage:", err);
+      }
+    }
+  }, [isDirty, title, effectiveHtmlContent, selectedTheme, selectedFormat]);
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
@@ -361,6 +379,36 @@ export function useAppLogic() {
     }
   }, []);
 
+  // Recuperação do rascunho salvo caso o usuário navegue entre páginas
+  useEffect(() => {
+    const path = window.location.pathname;
+    const searchParams = new URLSearchParams(window.location.search);
+    const hasUrlId = searchParams.has("id") || path.startsWith("/shared/");
+
+    if (!currentPdfId && !hasUrlId) {
+      try {
+        const savedDraft = localStorage.getItem("printweb_draft_v1");
+        if (savedDraft) {
+          const draft = JSON.parse(savedDraft);
+          if (draft && typeof draft === "object") {
+            if (draft.title) setTitle(draft.title);
+            if (draft.htmlContent) {
+              setHtmlContent(draft.htmlContent);
+              if (draft.format === "mindmap") {
+                setMindmapHtmlContent(draft.htmlContent);
+              }
+            }
+            if (draft.theme) setSelectedTheme(draft.theme);
+            if (draft.format) setSelectedFormat(draft.format);
+            setIsDirty(true);
+          }
+        }
+      } catch (err) {
+        console.error("Erro ao carregar rascunho local:", err);
+      }
+    }
+  }, []);
+
   useEffect(() => {
     const openPrivacy = () => setPrivacyPolicyOpen(true);
     const openTerms = () => setTermsModalOpen(true);
@@ -406,7 +454,7 @@ export function useAppLogic() {
       });
       if (res.ok) {
         const data = await res.json();
-        setPdfsList(data.content || []);
+        setPdfsList(Array.isArray(data) ? data : (data?.content || []));
       }
     } catch (err) {
       console.error("Error fetching PDFs:", err);
@@ -499,6 +547,7 @@ export function useAppLogic() {
         setInitialFormat(selectedFormat);
         setInitialTheme(selectedTheme);
         setIsDirty(false);
+        localStorage.removeItem("printweb_draft_v1");
 
         if (method === "POST" && data.pdf?.id) {
           setCurrentPdfId(data.pdf.id);
@@ -627,6 +676,8 @@ export function useAppLogic() {
       );
       if (!confirmReset) return;
     }
+
+    localStorage.removeItem("printweb_draft_v1");
 
     setCurrentPdfId(null);
     const defaultTitle = selectedFormat === "pdf" ? "Nova Ficha de Estudos" : "Novo Mapa Mental";
@@ -1632,6 +1683,8 @@ ${themePrompt}
     }
     
     try {
+      const context = title + "\n\n" + (selectedFormat === "mindmap" ? mindmapHtmlContent : htmlContent);
+      const safeContext = context.slice(0, 19500);
       const res = await fetch("/api/chat-tutor", {
         method: "POST",
         headers: {
@@ -1640,7 +1693,7 @@ ${themePrompt}
         },
         body: JSON.stringify({
           question,
-          documentContext: title + "\n\n" + (selectedFormat === "mindmap" ? mindmapHtmlContent : htmlContent),
+          documentContext: safeContext,
         }),
       });
 
@@ -1666,7 +1719,40 @@ ${themePrompt}
     
     try {
       showToast("Aprofundando com IA...", "info");
+      const safeText = text.slice(0, 1950);
       const res = await fetch("/api/generate-partial", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${auth.token}`,
+        },
+        body: JSON.stringify({ text: safeText }),
+      });
+
+      const data = await res.json();
+      if (res.ok && data.expandedText) {
+        showToast("Texto expandido com sucesso!", "success");
+        return data.expandedText;
+      } else {
+        showToast(data.error || "Erro ao expandir texto.", "error");
+        return null;
+      }
+    } catch (err) {
+      console.error(err);
+      showToast("Falha de conexão com a IA.", "error");
+      return null;
+    }
+  };
+
+  const humanizeText = async (text: string): Promise<string | null> => {
+    if (!auth.isAuthenticated) {
+      showToast("Por favor, faça login para humanizar textos.", "info");
+      return null;
+    }
+
+    try {
+      showToast("Humanizando texto com IA...", "info");
+      const res = await fetch("/api/humanize", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -1676,11 +1762,15 @@ ${themePrompt}
       });
 
       const data = await res.json();
-      if (res.ok && data.expandedText) {
-        showToast("Texto expandido com sucesso!", "success");
-        return data.expandedText;
+      if (res.ok && data.humanizedText) {
+        if (data.humanizedText.startsWith("Erro:")) {
+          showToast(data.humanizedText, "error");
+        } else {
+          showToast("Texto humanizado com sucesso!", "success");
+        }
+        return data.humanizedText;
       } else {
-        showToast(data.error || "Erro ao expandir texto.", "error");
+        showToast(data.error || "Erro ao humanizar texto.", "error");
         return null;
       }
     } catch (err) {
@@ -1789,5 +1879,6 @@ ${themePrompt}
     formatMindMapHTML,
     askTutor,
     generatePartial,
+    humanizeText,
   };
 }

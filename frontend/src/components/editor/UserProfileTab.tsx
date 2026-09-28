@@ -132,10 +132,12 @@ export const UserProfileTab: React.FC<UserProfileTabProps> = ({
               <div className="flex flex-col items-center justify-center p-6 bg-gradient-to-br from-indigo-50 to-purple-50 rounded-xl border border-indigo-100">
                 <Crown className="w-8 h-8 text-indigo-500 mb-3" />
                 <h3 className="text-lg font-bold text-slate-900 mb-1">Upgrade para Premium</h3>
-                <p className="text-sm text-slate-600 text-center mb-4 font-medium">Desbloqueie uso ilimitado da IA e remova a marca d'água dos seus PDFs.</p>
-                <button disabled className="px-6 py-2.5 bg-slate-300 text-slate-500 font-bold rounded-lg shadow-md w-full text-center cursor-not-allowed">
-                  Em breve
-                </button>
+                <Link
+                  to="/planos"
+                  className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg shadow-md w-full text-center block transition-colors cursor-pointer"
+                >
+                  Conhecer Planos
+                </Link>
               </div>
             </div>
           ) : (

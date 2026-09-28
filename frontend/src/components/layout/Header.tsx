@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import {
   Menu,
   Printer,
@@ -91,7 +92,7 @@ const Header: React.FC<HeaderProps> = ({
           <Menu className="w-6 h-6" />
         </button>
 
-        <div className="flex items-center gap-3">
+        <Link to="/" className="flex items-center gap-3 hover:opacity-85 transition-opacity" title="Voltar ao início">
           <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-sky-400 border border-slate-200 flex items-center justify-center shadow-sm">
             <Printer className="w-5 h-5 sm:w-6 sm:h-6 text-slate-900" />
           </div>
@@ -100,7 +101,7 @@ const Header: React.FC<HeaderProps> = ({
               PrintWeb
             </span>
           </div>
-        </div>
+        </Link>
 
         <div className="hidden md:block w-0.5 h-8 bg-slate-900 mx-2 opacity-20"></div>
 

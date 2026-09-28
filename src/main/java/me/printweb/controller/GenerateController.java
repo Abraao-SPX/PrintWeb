@@ -180,8 +180,8 @@ public class GenerateController {
         } catch (Exception e) {
             logger.error("Falha ao processar requisição com IA: {}", e.getMessage(), e);
             return ResponseEntity.status(500).body(Map.of(
-                "error", "Ocorreu um erro interno ao processar a requisição com IA. Detalhe: " + e.getMessage(),
-                "htmlContent", "<div class=\"p-6 text-red-500\">Ocorreu um erro interno ao processar a requisição: " + e.getMessage() + "</div>"
+                "error", "Ocorreu um erro interno ao processar a requisição com IA. Tente novamente mais tarde.",
+                "htmlContent", "<div class=\"p-6 text-red-500\">Ocorreu um erro interno ao processar a requisição com IA. Tente novamente mais tarde.</div>"
             ));
         }
     }
@@ -235,7 +235,7 @@ public class GenerateController {
         } catch (Exception e) {
             logger.error("Falha ao processar requisição de humanização: {}", e.getMessage(), e);
             return ResponseEntity.status(500).body(Map.of(
-                "error", "Ocorreu um erro interno ao processar a requisição com IA. Detalhe: " + e.getMessage()
+                "error", "Ocorreu um erro interno ao processar a requisição com IA. Tente novamente mais tarde."
             ));
         }
     }
@@ -392,7 +392,7 @@ public class GenerateController {
 
         for (String model : models) {
             model = model.trim();
-            String url = "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent?key=" + geminiApiKey;
+            String url = "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent";
 
             Map<String, Object> part = Map.of("text", prompt);
             Map<String, Object> content = Map.of("parts", List.of(part));
@@ -400,6 +400,7 @@ public class GenerateController {
 
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
+            headers.set("x-goog-api-key", geminiApiKey);
 
             HttpEntity<Map<String, Object>> entity = new HttpEntity<>(body, headers);
 

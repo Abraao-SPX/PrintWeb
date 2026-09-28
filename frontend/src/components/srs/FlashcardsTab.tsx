@@ -28,6 +28,7 @@ export const FlashcardsTab: React.FC<FlashcardsTabProps> = ({ token, isAuthentic
   // Form states
   const [newFront, setNewFront] = useState("");
   const [newBack, setNewBack] = useState("");
+  const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
 
   const fetchFlashcards = async () => {
     if (!isAuthenticated || !token) return;
@@ -79,7 +80,12 @@ export const FlashcardsTab: React.FC<FlashcardsTabProps> = ({ token, isAuthentic
     }
   };
 
-  const handleDelete = async (id: number) => {
+  const handleDelete = async (id: number, force = false) => {
+    if (!force && confirmDeleteId !== id) {
+      if (!window.confirm("Tem certeza de que deseja excluir este flashcard?")) {
+        return;
+      }
+    }
     try {
       const res = await fetch(`/api/flashcards/${id}`, {
         method: "DELETE",
@@ -87,6 +93,7 @@ export const FlashcardsTab: React.FC<FlashcardsTabProps> = ({ token, isAuthentic
       });
       if (res.ok) {
         showToast("Cartão excluído.", "success");
+        setConfirmDeleteId(null);
         fetchFlashcards();
       }
     } catch (err) {
@@ -271,10 +278,37 @@ export const FlashcardsTab: React.FC<FlashcardsTabProps> = ({ token, isAuthentic
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {flashcards.map(card => (
-              <div key={card.id} className="group p-4 bg-white border border-slate-200 rounded-xl hover:shadow-md transition-shadow relative">
-                <button onClick={() => handleDelete(card.id)} className="absolute top-2 right-2 p-1 text-slate-300 hover:text-rose-500 opacity-0 group-hover:opacity-100 transition-opacity">
-                  <Trash2 className="w-4 h-4" />
-                </button>
+              <div key={card.id} className="group p-4 bg-white border border-slate-200 rounded-xl hover:shadow-md transition-shadow relative overflow-hidden">
+                {confirmDeleteId === card.id ? (
+                  <div className="absolute inset-0 bg-white/95 backdrop-blur-xs z-10 p-4 flex flex-col justify-center items-center text-center gap-2">
+                    <p className="text-xs font-bold text-slate-800">
+                      Excluir este cartão?
+                    </p>
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => handleDelete(card.id, true)}
+                        className="px-3 py-1 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-lg transition-colors cursor-pointer shadow-xs"
+                      >
+                        Excluir
+                      </button>
+                      <button
+                        onClick={() => setConfirmDeleteId(null)}
+                        className="px-3 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-lg transition-colors cursor-pointer"
+                      >
+                        Cancelar
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <button
+                    onClick={() => setConfirmDeleteId(card.id)}
+                    className="absolute top-2 right-2 p-1.5 text-slate-400 hover:text-rose-600 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer rounded-lg hover:bg-rose-50"
+                    title="Excluir cartão"
+                    aria-label="Excluir cartão"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                )}
                 <div className="mb-2">
                   <span className="text-[10px] uppercase font-bold text-slate-400">Frente</span>
                   <p className="text-sm text-slate-900 font-medium line-clamp-2" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(card.front) }} />

@@ -349,7 +349,28 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <div className="text-slate-500 font-medium">
                   Anotações transformadas com maestria.
                 </div>
-                <div className="flex gap-6 font-bold text-sm">
+                <div className="flex flex-wrap items-center justify-center md:justify-end gap-6 font-bold text-sm">
+                  <button
+                    type="button"
+                    onClick={() => window.dispatchEvent(new CustomEvent('open-terms'))}
+                    className="text-slate-500 hover:text-slate-900 transition-colors cursor-pointer"
+                  >
+                    Termos de Uso
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => window.dispatchEvent(new CustomEvent('open-privacy-policy'))}
+                    className="text-slate-500 hover:text-slate-900 transition-colors cursor-pointer"
+                  >
+                    Política de Privacidade
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => window.dispatchEvent(new CustomEvent('open-cookie-preferences'))}
+                    className="text-slate-500 hover:text-slate-900 transition-colors cursor-pointer"
+                  >
+                    Preferências de Cookies
+                  </button>
                   <a
                     href="https://github.com/abraao-spx"
                     target="_blank"

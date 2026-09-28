@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import App from './App';
 import PricingPage from './pages/PricingPage';
 import SysHealthPage from './pages/SysHealthPage';
+import NotFoundPage from './pages/NotFoundPage';
 
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { useAuth } from './contexts/AuthContext';
 import { Loader2 } from 'lucide-react';
 
@@ -25,9 +26,11 @@ export default function Router() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<App />} />
-        {/* <Route path="/planos" element={<PricingPage />} /> */}
-        <Route path="/planos" element={<App />} />
+        <Route path="/shared/:token" element={<App />} />
+        <Route path="/planos" element={<PricingPage />} />
+        <Route path="/pricing" element={<Navigate to="/planos" replace />} />
         <Route path="/sys-health-check-m9x2" element={<SysHealthPage />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </BrowserRouter>
   );

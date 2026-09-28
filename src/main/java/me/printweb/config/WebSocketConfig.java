@@ -16,6 +16,7 @@ public class WebSocketConfig implements WebSocketConfigurer {
     @Override
     public void registerWebSocketHandlers(WebSocketHandlerRegistry registry) {
         // Permitimos origens de qualquer lugar para dev/teste local
-        registry.addHandler(yjsSyncHandler, "/ws/yjs").setAllowedOrigins("*");
+        // Suporta tanto query parameter (/ws/yjs?doc=...) quanto path parameter (/ws/yjs/{docId})
+        registry.addHandler(yjsSyncHandler, "/ws/yjs", "/ws/yjs/**").setAllowedOrigins("*");
     }
 }

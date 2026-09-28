@@ -127,10 +127,14 @@ public class EmailService {
             String subject = "[PrintWeb Feedback] " + (type != null ? type.toUpperCase() : "Mensagem");
             helper.setSubject(subject);
 
+            String safeType = org.springframework.web.util.HtmlUtils.htmlEscape(type != null ? type : "");
+            String safeUserEmail = org.springframework.web.util.HtmlUtils.htmlEscape(userEmail != null ? userEmail : "Não informado");
+            String safeMessage = org.springframework.web.util.HtmlUtils.htmlEscape(messageText != null ? messageText : "").replace("\n", "<br>");
+
             String htmlContent = "<h3>Novo feedback recebido</h3>" +
-                    "<p><strong>Tipo:</strong> " + type + "</p>" +
-                    "<p><strong>E-mail do Usuário:</strong> " + (userEmail != null ? userEmail : "Não informado") + "</p>" +
-                    "<p><strong>Mensagem:</strong><br>" + messageText.replace("\n", "<br>") + "</p>";
+                    "<p><strong>Tipo:</strong> " + safeType + "</p>" +
+                    "<p><strong>E-mail do Usuário:</strong> " + safeUserEmail + "</p>" +
+                    "<p><strong>Mensagem:</strong><br>" + safeMessage + "</p>";
 
             helper.setText("Feedback recebido:\nTipo: " + type + "\nDe: " + userEmail + "\nMensagem:\n" + messageText, htmlContent);
             mailSender.send(message);

@@ -23,16 +23,49 @@ import java.util.Map;
 @RestController
 public class AuthController {
 
+    private static final java.util.regex.Pattern IPV4_PATTERN =
+            java.util.regex.Pattern.compile("^(([0-9]{1,3}\\.){3}[0-9]{1,3})$");
+    private static final java.util.regex.Pattern IPV6_PATTERN =
+            java.util.regex.Pattern.compile("^[0-9a-fA-F:]+$");
+
     /**
-     * Obtém o IP do cliente confiando no X-Forwarded-For se presente,
-     * mitigando problemas de limite de taxa global em ambientes com proxy reverso.
+     * Valida formato básico de endereço IPv4 ou IPv6 para mitigar spoofing.
+     */
+    private boolean isValidIp(String ip) {
+        if (ip == null || ip.isBlank() || "unknown".equalsIgnoreCase(ip.trim())) {
+            return false;
+        }
+        String trimmed = ip.trim();
+        if (IPV4_PATTERN.matcher(trimmed).matches()) {
+            return true;
+        }
+        return trimmed.contains(":") && IPV6_PATTERN.matcher(trimmed).matches() && trimmed.length() <= 45;
+    }
+
+    /**
+     * Obtém o IP do cliente tratando com segurança o cabeçalho X-Forwarded-For.
+     * Se ausente, malformado ou em branco, utiliza request.getRemoteAddr().
      */
     private String getClientIp(HttpServletRequest request) {
         String xfHeader = request.getHeader("X-Forwarded-For");
-        if (xfHeader == null || xfHeader.isEmpty()) {
-            return request.getRemoteAddr();
+        if (xfHeader != null && !xfHeader.isBlank()) {
+            String[] parts = xfHeader.split(",");
+            if (parts.length > 0) {
+                String candidate = parts[0].trim();
+                if (isValidIp(candidate)) {
+                    return candidate;
+                }
+            }
         }
-        return xfHeader.split(",")[0].trim();
+        String remoteAddr = request.getRemoteAddr();
+        if (remoteAddr != null && !remoteAddr.isBlank()) {
+            String trimmedRemote = remoteAddr.trim();
+            if (isValidIp(trimmedRemote)) {
+                return trimmedRemote;
+            }
+            return trimmedRemote;
+        }
+        return "unknown";
     }
 
     private final AuthService authService;
@@ -58,9 +91,15 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<?> login(@Valid @RequestBody AuthRequest request, HttpServletRequest httpRequest) {
         String ip = getClientIp(httpRequest);
-        io.github.bucket4j.Bucket bucket = rateLimitingService.resolveBucket("login:" + ip, 5, Duration.ofMinutes(15));
-        if (!bucket.tryConsume(1)) {
-            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(Map.of("error", "Muitas tentativas de login. Tente novamente em 15 minutos."));
+        io.github.bucket4j.Bucket ipBucket = rateLimitingService.resolveBucket("login:" + ip, 5, Duration.ofMinutes(15));
+        if (!ipBucket.tryConsume(1)) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(Map.of("error", "Muitas tentativas de login por este IP. Tente novamente em 15 minutos."));
+        }
+
+        String emailKey = (request.email() != null ? request.email().trim().toLowerCase() : "");
+        io.github.bucket4j.Bucket emailBucket = rateLimitingService.resolveBucket("login_email:" + emailKey, 5, Duration.ofMinutes(15));
+        if (!emailBucket.tryConsume(1)) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(Map.of("error", "Muitas tentativas de login para este e-mail. Tente novamente em 15 minutos."));
         }
 
         AuthResponse authResponse = authService.login(request);
@@ -80,10 +119,17 @@ public class AuthController {
     }
 
     @PostMapping("/forgot-password")
-    public ResponseEntity<?> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
-        io.github.bucket4j.Bucket bucket = rateLimitingService.resolveBucket("forgot:" + request.email(), 3, Duration.ofHours(1));
-        if (!bucket.tryConsume(1)) {
-            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(Map.of("error", "Muitas requisições de recuperação de senha. Tente novamente em 1 hora."));
+    public ResponseEntity<?> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request, HttpServletRequest httpRequest) {
+        String ip = getClientIp(httpRequest);
+        io.github.bucket4j.Bucket ipBucket = rateLimitingService.resolveBucket("forgot_ip:" + ip, 10, Duration.ofHours(1));
+        if (!ipBucket.tryConsume(1)) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(Map.of("error", "Muitas requisições de recuperação de senha por este IP. Tente novamente em 1 hora."));
+        }
+
+        String emailKey = (request.email() != null ? request.email().trim().toLowerCase() : "");
+        io.github.bucket4j.Bucket emailBucket = rateLimitingService.resolveBucket("forgot:" + emailKey, 3, Duration.ofHours(1));
+        if (!emailBucket.tryConsume(1)) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(Map.of("error", "Muitas requisições de recuperação de senha para este e-mail. Tente novamente em 1 hora."));
         }
 
         return ResponseEntity.ok(authService.requestPasswordReset(request.email()));

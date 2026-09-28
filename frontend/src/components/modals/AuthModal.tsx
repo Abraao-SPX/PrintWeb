@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // @ts-nocheck
-import React from "react";
+import React, { useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import {
   XCircle,
@@ -61,10 +61,31 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   setServerOtpHint,
   handleAuthSubmit,
 }) => {
+  const handleClose = () => {
+    setAuthModalOpen(false);
+    setServerOtpHint(null);
+  };
+
+  useEffect(() => {
+    if (!authModalOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        handleClose();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [authModalOpen]);
+
   return (
     <AnimatePresence>
       {authModalOpen && (
-        <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div
+          className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) handleClose();
+          }}
+        >
           <motion.div
             initial={{ scale: 0.95, opacity: 0, y: 10 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
@@ -74,18 +95,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           >
             <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-24 h-8 bg-slate-50/50 backdrop-blur-sm rotate-2"></div>
 
-            {isAuthenticated && (
-              <button
-                onClick={() => {
-                  setAuthModalOpen(false);
-                  setServerOtpHint(null);
-                }}
-                className="absolute top-4 right-4 text-slate-400 hover:text-slate-900 p-1 transition-colors cursor-pointer"
-                id="close-auth-modal-btn"
-              >
-                <XCircle className="w-6 h-6" />
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={handleClose}
+              className="absolute top-4 right-4 text-slate-400 hover:text-slate-900 p-1 transition-colors cursor-pointer"
+              id="close-auth-modal-btn"
+              aria-label="Fechar modal de autenticação"
+            >
+              <XCircle className="w-6 h-6" />
+            </button>
 
             <div className="text-center mb-8 mt-2 space-y-3">
               <h3 className="text-3xl font-bold text-slate-900 tracking-tighter">
@@ -251,6 +269,26 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 {authMode === "reset" && "Redefinir minha Senha"}
                 <ChevronRight className="w-4 h-4" />
               </button>
+
+              <p className="text-[11px] text-slate-500 text-center mt-3 leading-relaxed">
+                Ao continuar você concorda com nossos{" "}
+                <button
+                  type="button"
+                  onClick={() => window.dispatchEvent(new CustomEvent("open-terms"))}
+                  className="font-bold underline text-slate-700 hover:text-slate-900 cursor-pointer"
+                >
+                  Termos de Uso
+                </button>{" "}
+                e{" "}
+                <button
+                  type="button"
+                  onClick={() => window.dispatchEvent(new CustomEvent("open-privacy-policy"))}
+                  className="font-bold underline text-slate-700 hover:text-slate-900 cursor-pointer"
+                >
+                  Política de Privacidade
+                </button>
+                .
+              </p>
             </form>
 
             {serverOtpHint && (

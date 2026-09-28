@@ -58,9 +58,71 @@ public class SecurityConfig {
             )
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/pdfs/public/**").permitAll()
-                .requestMatchers("/protected", "/me", "/request-verification", "/verify-email", "/logout", "/pdfs/**", "/api/generate/**", "/api/generate", "/api/humanize", "/api/feedback", "/api/lgpd/**", "/api/folders/**", "/api/tags/**", "/api/flashcards/**").authenticated()
-                .anyRequest().permitAll()
+                // 1. Arquivos estáticos e recursos web públicos
+                .requestMatchers(
+                    "/",
+                    "/index.html",
+                    "/assets/**",
+                    "/favicon.ico",
+                    "/*.png",
+                    "/*.svg",
+                    "/robots.txt",
+                    "/sitemap.xml",
+                    "/*.css",
+                    "/*.js"
+                ).permitAll()
+                // 2. Rotas públicas de autenticação
+                .requestMatchers(
+                    "/register",
+                    "/login",
+                    "/refresh",
+                    "/forgot-password",
+                    "/reset-password"
+                ).permitAll()
+                // 3. Documentos PDFs públicos e Webhook de pagamento
+                .requestMatchers(
+                    "/pdfs/public/**",
+                    "/api/payment/webhook-mp"
+                ).permitAll()
+                // 4. Registro de consentimento LGPD (visitantes e anônimos)
+                .requestMatchers("/api/lgpd/consent").permitAll()
+                // 5. Métricas e integridade públicas (Actuator) e WebSocket
+                .requestMatchers(
+                    "/actuator/health",
+                    "/actuator/info",
+                    "/ws/**"
+                ).permitAll()
+                // 6. Encaminhamento e navegação SPA
+                .requestMatchers(
+                    "/planos",
+                    "/shared/**",
+                    "/sys-health-check-m9x2"
+                ).permitAll()
+                // 7. Endpoints protegidos da API (devem estar explicitamente autenticados)
+                .requestMatchers(
+                    "/protected",
+                    "/me",
+                    "/request-verification",
+                    "/verify-email",
+                    "/logout",
+                    "/pdfs/**",
+                    "/api/generate/**",
+                    "/api/generate",
+                    "/api/generate-partial",
+                    "/api/chat-tutor",
+                    "/api/humanize",
+                    "/api/payment/subscribe",
+                    "/api/feedback",
+                    "/api/lgpd/**",
+                    "/api/folders/**",
+                    "/api/tags/**",
+                    "/api/flashcards/**",
+                    "/api/sys-health-check-m9x2/**"
+                ).authenticated()
+                // 8. Rota fallback SPA de nível único (apenas se não casou com endpoints acima)
+                .requestMatchers("/*").permitAll()
+                // 9. Bloqueio padrão para qualquer outra requisição não listada
+                .anyRequest().authenticated()
             )
             .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 

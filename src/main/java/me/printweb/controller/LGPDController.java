@@ -8,6 +8,7 @@ import me.printweb.repository.ConsentLogRepository;
 import me.printweb.repository.UserRepository;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
@@ -35,11 +36,12 @@ public class LGPDController {
         String userAgent = httpRequest.getHeader("User-Agent");
 
         User user = null;
-        if (request.userId() != null) {
-            user = userRepository.findById(request.userId()).orElse(null);
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.isAuthenticated() && !"anonymousUser".equals(auth.getName())) {
+            user = userRepository.findByEmail(auth.getName()).orElse(null);
         }
 
-        if (request.consentTypes() != null) {
+        if (request != null && request.consentTypes() != null) {
             for (String type : request.consentTypes()) {
                 ConsentLog log = new ConsentLog(
                     ipAddress,
@@ -52,7 +54,7 @@ public class LGPDController {
                 consentLogRepository.save(log);
             }
         }
-        return ResponseEntity.ok().build();
+        return ResponseEntity.ok(Map.of("message", "Consentimento registrado com sucesso."));
     }
 
     @GetMapping("/my-data")

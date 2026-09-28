@@ -67,7 +67,7 @@ export const DocumentProvider = ({ children }: { children: ReactNode }) => {
       const res = await fetchWithAuth("/pdfs");
       if (res.ok) {
         const data = await res.json();
-        setPdfsList(data);
+        setPdfsList(Array.isArray(data) ? data : (data?.content || []));
       }
     } catch (err) {
       console.error("Error fetching PDFs:", err);

@@ -42,11 +42,9 @@ export const setupFetchInterceptor = () => {
           }).then(token => {
             // Refaz a requisição com o novo token
             const newConfig = { ...config } as RequestInit;
-            if (newConfig.headers) {
-              const headers = new Headers(newConfig.headers);
-              headers.set('Authorization', `Bearer ${token}`);
-              newConfig.headers = headers;
-            }
+            const headers = new Headers(newConfig.headers || {});
+            headers.set('Authorization', `Bearer ${token}`);
+            newConfig.headers = headers;
             return originalFetch(url, newConfig);
           }).catch(err => {
             return Promise.reject(err);
@@ -78,11 +76,9 @@ export const setupFetchInterceptor = () => {
 
           // Refaz a requisição original
           const newConfig = { ...config } as RequestInit;
-          if (newConfig.headers) {
-            const headers = new Headers(newConfig.headers);
-            headers.set('Authorization', `Bearer ${data.accessToken}`);
-            newConfig.headers = headers;
-          }
+          const headers = new Headers(newConfig.headers || {});
+          headers.set('Authorization', `Bearer ${data.accessToken}`);
+          newConfig.headers = headers;
           
           return originalFetch(url, newConfig);
         } catch (refreshError) {
