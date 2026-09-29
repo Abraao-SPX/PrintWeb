@@ -418,15 +418,24 @@ public class GenerateController {
                 }
                 throw e;
             } catch (HttpServerErrorException e) {
-                if (e.getStatusCode().value() == 429 || e.getStatusCode().value() == 503) {
-                    logger.warn("Gemini API: Modelo '{}' indisponível ({}). Tentando próximo modelo...", model, e.getStatusCode().value());
+                int status = e.getStatusCode().value();
+                if (status == 429 || status == 503 || status == 500 || status == 502 || status == 504) {
+                    logger.warn("Gemini API: Modelo '{}' indisponível ({}). Tentando próximo modelo...", model, status);
                     lastException = e;
                     continue;
                 }
                 throw e;
+            } catch (org.springframework.web.client.ResourceAccessException e) {
+                logger.warn("Gemini API: Timeout ou falha de conexão no modelo '{}' ({}). Tentando próximo modelo...", model, e.getMessage());
+                lastException = e;
+                continue;
+            } catch (Exception e) {
+                logger.warn("Gemini API: Falha inesperada no modelo '{}' ({}). Tentando próximo modelo...", model, e.getMessage());
+                lastException = e;
+                continue;
             }
         }
 
-        throw new RuntimeException("Todos os modelos Gemini atingiram o limite. Tente novamente mais tarde.", lastException);
+        throw new RuntimeException("Todos os modelos Gemini atingiram o limite ou falharam. Tente novamente mais tarde.", lastException);
     }
 }

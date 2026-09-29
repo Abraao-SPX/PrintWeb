@@ -38,7 +38,7 @@ public class AuthControllerUnitTest {
     @Test
     void testLoginRateLimitByIp() {
         AuthRequest request = new AuthRequest("user@example.com", "secret123");
-        when(authService.login(any(AuthRequest.class))).thenReturn(new AuthResponse("token", "refreshToken", "user@example.com", "ROLE_USER"));
+        when(authService.login(any(AuthRequest.class))).thenReturn(new AuthResponse("Sucesso", "token", "refreshToken", "Bearer", "3600"));
 
         MockHttpServletRequest httpRequest = new MockHttpServletRequest();
         httpRequest.setRemoteAddr("192.168.1.100");
@@ -58,7 +58,7 @@ public class AuthControllerUnitTest {
     @Test
     void testLoginRateLimitByEmailAcrossDifferentIps() {
         AuthRequest request = new AuthRequest("targeted@example.com", "wrongPass");
-        when(authService.login(any(AuthRequest.class))).thenReturn(new AuthResponse("token", "refreshToken", "targeted@example.com", "ROLE_USER"));
+        when(authService.login(any(AuthRequest.class))).thenReturn(new AuthResponse("Sucesso", "token", "refreshToken", "Bearer", "3600"));
 
         // Simula ataque distribuído: 5 IPs diferentes atacando a mesma conta
         for (int i = 1; i <= 5; i++) {
@@ -123,7 +123,7 @@ public class AuthControllerUnitTest {
         requestWithMaliciousXff.setRemoteAddr("192.168.1.50");
 
         // Login deve usar o IP seguro do fallback sem lançar exceção
-        when(authService.login(any(AuthRequest.class))).thenReturn(new AuthResponse("token", "refreshToken", "user@test.com", "ROLE_USER"));
+        when(authService.login(any(AuthRequest.class))).thenReturn(new AuthResponse("Sucesso", "token", "refreshToken", "Bearer", "3600"));
         AuthRequest authReq = new AuthRequest("user@test.com", "pass");
 
         ResponseEntity<?> resp1 = authController.login(authReq, requestWithValidXff);

@@ -24,7 +24,7 @@ COPY src src
 COPY --from=frontend-build /app/frontend/dist src/main/resources/static/
 
 # Empacota a aplicação Java ignorando os testes
-RUN ./mvnw clean package -DskipTests
+RUN ./mvnw clean package -DskipTests -Dmaven.test.skip=true
 
 # Estágio 3: Imagem Final de Execução
 FROM eclipse-temurin:21-jre
