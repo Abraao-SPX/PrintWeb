@@ -149,6 +149,23 @@ export function useAppLogic() {
     }
   };
 
+  const [pageCount, setPageCount] = useState<number>(1);
+
+  const insertPageBreak = () => {
+    const iframe = iframeRef.current;
+    if (iframe && iframe.contentWindow) {
+      const doc = iframe.contentWindow.document;
+      const breakHtml = `<div class="pagebreak" contenteditable="false" data-pagebreak="true"><span class="pagebreak-label">✂ 📄 QUEBRA DE PÁGINA (A4) ✂</span><button class="pagebreak-del" title="Excluir quebra" onclick="this.parentElement.remove(); document.getElementById('editor-content').dispatchEvent(new Event('input', {bubbles:true}));">✕ Excluir</button></div><p><br></p>`;
+      doc.execCommand("insertHTML", false, breakHtml);
+      const editor = doc.getElementById("editor-content");
+      if (editor) {
+        editor.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+      iframe.contentWindow.focus();
+      showToast("Quebra de página A4 inserida!", "info");
+    }
+  };
+
   const execIframeCommand = (command: string, value: string | undefined = undefined) => {
     const iframe = iframeRef.current;
     if (iframe && iframe.contentWindow) {
@@ -880,6 +897,10 @@ ${themePrompt}
           if (expandedHtml && iframeRef.current && iframeRef.current.contentWindow) {
             iframeRef.current.contentWindow.postMessage({ type: 'GENERATE_PARTIAL_RESPONSE', html: expandedHtml }, window.location.origin);
           }
+        } else if (e.data.type === "PAGE_COUNT_UPDATE") {
+          if (typeof e.data.count === "number" && e.data.count > 0) {
+            setPageCount(e.data.count);
+          }
         }
       }
     };
@@ -978,6 +999,149 @@ ${themePrompt}
             }
             #editor-content {
               position: relative;
+            }
+            /* Estilos da Folha A4 e Quebras de Página */
+            .pagebreak {
+              position: relative !important;
+              display: flex !important;
+              align-items: center !important;
+              justify-content: space-between !important;
+              margin: 32px 0 24px 0 !important;
+              padding: 8px 16px !important;
+              background: #f1f5f9 !important;
+              border-top: 2px dashed #64748b !important;
+              border-bottom: 2px dashed #64748b !important;
+              color: #334155 !important;
+              font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+              font-size: 11px !important;
+              font-weight: 700 !important;
+              letter-spacing: 0.05em !important;
+              user-select: none !important;
+              border-radius: 4px !important;
+              cursor: default !important;
+            }
+            .pagebreak-label {
+              display: flex !important;
+              align-items: center !important;
+              gap: 8px !important;
+            }
+            .pagebreak-del {
+              background: #fee2e2 !important;
+              border: 1px solid #fca5a5 !important;
+              color: #b91c1c !important;
+              font-weight: bold !important;
+              cursor: pointer !important;
+              padding: 2px 8px !important;
+              border-radius: 4px !important;
+              font-size: 11px !important;
+              transition: all 0.2s !important;
+            }
+            .pagebreak-del:hover {
+              background: #fecaca !important;
+              color: #991b1b !important;
+            }
+            #page-guides-container {
+              position: absolute;
+              top: 0;
+              left: 0;
+              width: 100%;
+              height: 100%;
+              pointer-events: none;
+              z-index: 99;
+            }
+            .a4-page-boundary {
+              position: absolute;
+              left: 0;
+              width: 100%;
+              height: 0;
+              border-bottom: 2px dashed #94a3b8;
+              pointer-events: none;
+            }
+            .a4-page-badge {
+              position: absolute;
+              right: 12px;
+              top: -12px;
+              background: #f1f5f9;
+              border: 1px solid #cbd5e1;
+              color: #475569;
+              font-size: 10px;
+              font-weight: bold;
+              padding: 2px 8px;
+              border-radius: 10px;
+              font-family: sans-serif;
+              pointer-events: auto;
+              box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            }
+            .a4-collision-warning {
+              outline: 2px solid #ef4444 !important;
+              background-color: rgba(254, 226, 226, 0.2) !important;
+              border-radius: 4px !important;
+            }
+            .a4-collision-badge {
+              position: absolute;
+              right: 12px;
+              background: #ef4444;
+              color: white;
+              font-size: 10px;
+              font-weight: bold;
+              padding: 4px 10px;
+              border-radius: 6px;
+              font-family: sans-serif;
+              pointer-events: auto;
+              cursor: pointer;
+              box-shadow: 0 2px 6px rgba(239, 68, 68, 0.35);
+              display: flex;
+              align-items: center;
+              gap: 4px;
+              z-index: 100;
+            }
+            .a4-collision-badge:hover {
+              background: #dc2626;
+            }
+            @media print {
+              @page {
+                size: A4 portrait;
+                margin: 15mm 20mm;
+              }
+              html, body {
+                width: 100% !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+                box-shadow: none !important;
+                border: none !important;
+              }
+              h1, h2, h3, h4, h5, h6 {
+                break-after: avoid !important;
+                page-break-after: avoid !important;
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+              }
+              .info, .what, .warn, .crit, blockquote, .card, table, tr, figure, img, .resizable-img-container, .codewrap {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+              }
+              p, li {
+                orphans: 3 !important;
+                widows: 3 !important;
+              }
+              .pagebreak {
+                break-before: page !important;
+                page-break-before: always !important;
+                display: block !important;
+                height: 0 !important;
+                min-height: 0 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                border: none !important;
+                visibility: hidden !important;
+              }
+              .pagebreak-label, .pagebreak-del, #page-guides-container, .a4-collision-badge, .a4-page-boundary {
+                display: none !important;
+              }
             }
             .mindmap-node {
               position: relative;
@@ -1136,6 +1300,7 @@ ${themePrompt}
           </style>
         </head>
         <body class="${!auth.isAuthenticated || !auth.userProfile?.isPremium ? 'free-watermark' : ''}">
+          <div id="page-guides-container"></div>
           <div id="editor-content" contenteditable="true"></div>
           <div id="floating-toolbar" contenteditable="false">
             <button onclick="document.execCommand('bold', false, null); document.getElementById('editor-content').dispatchEvent(new Event('input', {bubbles:true}))" title="Negrito">B</button>
@@ -1505,6 +1670,123 @@ ${themePrompt}
               }
             }
           });
+
+          function updateA4PageGuides() {
+            const isMindMapMode = ${isMindMap};
+            const container = document.getElementById('page-guides-container');
+            const editor = document.getElementById('editor-content');
+            if (!container || !editor) return;
+
+            container.innerHTML = '';
+            document.querySelectorAll('.a4-collision-warning').forEach(function(el) {
+              el.classList.remove('a4-collision-warning');
+            });
+
+            if (isMindMapMode) {
+              window.parent.postMessage({ type: 'PAGE_COUNT_UPDATE', count: 1 }, window.location.origin);
+              return;
+            }
+
+            // Altura padrão de 1 página A4 a 96 DPI (~297mm)
+            const PAGE_HEIGHT = 1123;
+            const totalHeight = Math.max(editor.scrollHeight, document.body.scrollHeight);
+            container.style.height = totalHeight + 'px';
+
+            if (totalHeight <= PAGE_HEIGHT) {
+              window.parent.postMessage({ type: 'PAGE_COUNT_UPDATE', count: 1 }, window.location.origin);
+              return;
+            }
+
+            const pageBreaks = Array.from(editor.querySelectorAll('.pagebreak'));
+            const allElements = Array.from(editor.querySelectorAll('h1, h2, h3, h4, h5, h6, p, blockquote, .info, .what, .warn, .crit, table, tr, figure, img, ul, ol, li, .codewrap, .card'));
+
+            let currentPageStart = 0;
+            let pageNumber = 1;
+            const bodyRect = document.body.getBoundingClientRect();
+
+            while (currentPageStart < totalHeight) {
+              const pageNaturalEnd = currentPageStart + PAGE_HEIGHT;
+
+              const manualBreak = pageBreaks.find(function(pb) {
+                const pbRect = pb.getBoundingClientRect();
+                const top = pbRect.top - bodyRect.top;
+                return top >= currentPageStart && top < pageNaturalEnd;
+              });
+
+              if (manualBreak) {
+                const pbRect = manualBreak.getBoundingClientRect();
+                currentPageStart = (pbRect.bottom - bodyRect.top);
+                pageNumber++;
+              } else {
+                if (pageNaturalEnd < totalHeight) {
+                  const boundary = document.createElement('div');
+                  boundary.className = 'a4-page-boundary';
+                  boundary.style.top = pageNaturalEnd + 'px';
+
+                  const badge = document.createElement('div');
+                  badge.className = 'a4-page-badge';
+                  badge.textContent = 'Fim da Pág. ' + pageNumber + ' (A4)';
+                  boundary.appendChild(badge);
+
+                  let collidingEl = null;
+                  for (let i = 0; i < allElements.length; i++) {
+                    const el = allElements[i];
+                    const r = el.getBoundingClientRect();
+                    const top = r.top - bodyRect.top;
+                    const bottom = r.bottom - bodyRect.top;
+                    if (top < pageNaturalEnd && bottom > pageNaturalEnd) {
+                      collidingEl = el;
+                      break;
+                    }
+                  }
+
+                  if (collidingEl) {
+                    const parentBox = collidingEl.closest('.info, .what, .warn, .crit, blockquote, table, .card');
+                    const targetToBreak = (parentBox && parentBox !== editor) ? parentBox : collidingEl;
+
+                    targetToBreak.classList.add('a4-collision-warning');
+
+                    const warningBtn = document.createElement('button');
+                    warningBtn.className = 'a4-collision-badge';
+                    warningBtn.title = 'Texto ou bloco atravessa a margem da folha. Clique para quebrar a página aqui.';
+                    warningBtn.innerHTML = '✂ Quebrar Página Aqui';
+
+                    warningBtn.addEventListener('click', function(e) {
+                      e.stopPropagation();
+                      e.preventDefault();
+                      const breakDiv = document.createElement('div');
+                      breakDiv.className = 'pagebreak';
+                      breakDiv.contentEditable = 'false';
+                      breakDiv.setAttribute('data-pagebreak', 'true');
+                      breakDiv.innerHTML = '<span class="pagebreak-label">✂ 📄 QUEBRA DE PÁGINA (A4) ✂</span><button class="pagebreak-del" title="Excluir quebra" onclick="this.parentElement.remove(); document.getElementById(\\'editor-content\\').dispatchEvent(new Event(\\'input\\', {bubbles:true}));">✕ Excluir</button>';
+                      targetToBreak.parentNode.insertBefore(breakDiv, targetToBreak);
+                      editor.dispatchEvent(new Event('input', { bubbles: true }));
+                    });
+
+                    boundary.appendChild(warningBtn);
+                  }
+
+                  container.appendChild(boundary);
+                  currentPageStart = pageNaturalEnd;
+                  pageNumber++;
+                } else {
+                  break;
+                }
+              }
+            }
+
+            window.parent.postMessage({ type: 'PAGE_COUNT_UPDATE', count: pageNumber }, window.location.origin);
+          }
+
+          let pageGuideTimer = null;
+          function schedulePageGuideUpdate() {
+            if (pageGuideTimer) clearTimeout(pageGuideTimer);
+            pageGuideTimer = setTimeout(updateA4PageGuides, 150);
+          }
+
+          editorContent.addEventListener('input', schedulePageGuideUpdate);
+          window.addEventListener('resize', schedulePageGuideUpdate);
+          setTimeout(updateA4PageGuides, 300);
         </script>
       </html>
     `;
@@ -1524,9 +1806,50 @@ ${themePrompt}
           <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Fira+Code:wght@300..700&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Outfit:wght@100..900&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
           <style>
             ${config.css}
+            @page {
+              size: ${selectedFormat === "mindmap" ? "A4 landscape" : "A4 portrait"};
+              margin: 15mm 20mm;
+            }
             @media print {
-              @page { margin: 0; }
-              body { padding: 1.5cm !important; }
+              html, body {
+                width: 100% !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+                box-shadow: none !important;
+                border: none !important;
+              }
+              h1, h2, h3, h4, h5, h6 {
+                break-after: avoid !important;
+                page-break-after: avoid !important;
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+              }
+              .info, .what, .warn, .crit, blockquote, .card, table, tr, figure, img, .resizable-img-container, .codewrap {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+              }
+              p, li {
+                orphans: 3 !important;
+                widows: 3 !important;
+              }
+              .pagebreak {
+                break-before: page !important;
+                page-break-before: always !important;
+                display: block !important;
+                height: 0 !important;
+                min-height: 0 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                border: none !important;
+                visibility: hidden !important;
+              }
+              .pagebreak-label, .pagebreak-del, #page-guides-container, .a4-collision-badge, .a4-page-boundary {
+                display: none !important;
+              }
             }
           </style>
         </head>
@@ -1569,6 +1892,34 @@ ${themePrompt}
           background: #ffffff !important;
         }
         html { background: #ffffff !important; }
+        h1, h2, h3, h4, h5, h6 {
+          break-after: avoid !important;
+          page-break-after: avoid !important;
+          break-inside: avoid !important;
+          page-break-inside: avoid !important;
+        }
+        .info, .what, .warn, .crit, blockquote, .card, table, tr, figure, img, .resizable-img-container, .codewrap {
+          break-inside: avoid !important;
+          page-break-inside: avoid !important;
+        }
+        p, li {
+          orphans: 3 !important;
+          widows: 3 !important;
+        }
+        .pagebreak {
+          break-before: page !important;
+          page-break-before: always !important;
+          display: block !important;
+          height: 0 !important;
+          min-height: 0 !important;
+          margin: 0 !important;
+          padding: 0 !important;
+          border: none !important;
+          visibility: hidden !important;
+        }
+        .pagebreak-label, .pagebreak-del, #page-guides-container, .a4-collision-badge, .a4-page-boundary {
+          display: none !important;
+        }
       </style>
     `;
 
@@ -1595,13 +1946,21 @@ ${themePrompt}
       margin: selectedFormat === "mindmap" ? [10, 10, 10, 10] : [15, 15, 15, 15],
       filename: `${title.toLowerCase().replace(/[^a-z0-9\u00C0-\u00FF]+/g, "_")}.pdf`,
       image: { type: "jpeg", quality: 0.98 },
-      html2canvas: { scale: 2, useCORS: true, logging: false },
+      html2canvas: { scale: 2, useCORS: true, logging: false, windowWidth: 794 },
       jsPDF: {
         unit: "mm",
         format: "a4",
         orientation: selectedFormat === "mindmap" ? "landscape" : "portrait",
       },
-      pagebreak: { mode: ["css", "legacy"] },
+      pagebreak: {
+        mode: ["avoid-all", "css", "legacy"],
+        avoid: [
+          "h1", "h2", "h3", "h4", "h5", "h6",
+          "p", "blockquote",
+          ".info", ".what", ".warn", ".crit", ".card",
+          "table", "tr", "figure", "img", ".codewrap"
+        ],
+      },
     };
 
     html2pdf()
@@ -1880,5 +2239,7 @@ ${themePrompt}
     askTutor,
     generatePartial,
     humanizeText,
+    pageCount,
+    insertPageBreak,
   };
 }

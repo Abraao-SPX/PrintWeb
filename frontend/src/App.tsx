@@ -149,6 +149,8 @@ export default function App() {
     askTutor,
     generatePartial,
     humanizeText,
+    pageCount,
+    insertPageBreak,
   } = useAppLogic();
 
 
@@ -398,6 +400,8 @@ export default function App() {
           getBaseIframeHtml={getBaseIframeHtml}
           zoomLevel={zoomLevel}
           setZoomLevel={setZoomLevel}
+          pageCount={pageCount}
+          insertPageBreak={insertPageBreak}
         />
       </div>
 

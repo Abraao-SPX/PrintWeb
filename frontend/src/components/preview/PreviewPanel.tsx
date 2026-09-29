@@ -29,6 +29,8 @@ interface PreviewPanelProps {
   getBaseIframeHtml: () => string;
   zoomLevel?: number;
   setZoomLevel?: React.Dispatch<React.SetStateAction<number>>;
+  pageCount?: number;
+  insertPageBreak?: () => void;
 }
 
 export const PreviewPanel: React.FC<PreviewPanelProps> = ({
@@ -47,6 +49,8 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
   previewRefreshKey,
   selectedTheme,
   getBaseIframeHtml,
+  pageCount = 1,
+  insertPageBreak,
 }) => {
   return (
     <section
@@ -63,10 +67,30 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
               ? "Visualização (Mapa Mental)"
               : "Visualização (Folha A4)"}
           </span>
+          {selectedFormat !== "mindmap" && (
+            <span
+              className="px-2 py-0.5 bg-slate-100 border border-slate-300 text-slate-700 rounded-md text-[11px] font-bold"
+              title="Quantidade estimada de folhas A4"
+            >
+              📄 {pageCount} {pageCount === 1 ? "folha A4" : "folhas A4"}
+            </span>
+          )}
         </div>
 
         {/* Print & Download Action Buttons */}
         <div className="flex gap-1 sm:gap-2 flex-wrap justify-end">
+          {selectedFormat !== "mindmap" && insertPageBreak && (
+            <button
+              onClick={insertPageBreak}
+              className="p-2 hover:bg-slate-200 text-slate-900 rounded-lg flex items-center gap-1.5 text-xs font-bold transition-all cursor-pointer border border-dashed border-slate-400 bg-slate-50"
+              title="Inserir quebra de página A4 manual"
+              id="insert-pagebreak-btn"
+            >
+              <span>✂</span>
+              <span className="hidden md:inline">+ Quebra A4</span>
+            </button>
+          )}
+
           <button
             onClick={() => setPreviewExpanded(!previewExpanded)}
             className="p-2 hover:bg-slate-200 text-slate-900 rounded-lg flex items-center gap-2 text-xs font-bold transition-all cursor-pointer border-2 border-transparent hover:border-slate-200"
