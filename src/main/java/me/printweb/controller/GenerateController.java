@@ -35,7 +35,7 @@ public class GenerateController {
     @Value("${gemini.api.key}")
     private String geminiApiKey;
 
-    @Value("${gemini.models:gemini-3.5-flash,gemini-3.6-flash,gemini-flash-latest,gemini-3.1-flash-live-preview}")
+    @Value("${gemini.models:gemini-2.0-flash,gemini-2.0-flash-lite,gemini-1.5-flash,gemini-1.5-flash-8b,gemini-flash-latest,gemini-1.5-pro}")
     private String geminiModels;
 
     private final RestTemplate restTemplate;
@@ -51,22 +51,26 @@ public class GenerateController {
                 .build();
     }
 
+    private boolean isUserVerified(User user) {
+        if (user == null) return false;
+        return user.isEmailVerified() || "admin".equalsIgnoreCase(user.getRole());
+    }
+
     @PostMapping("/generate")
     public ResponseEntity<?> generate(@Valid @RequestBody GenerateRequest request) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        User user = null;
         if (auth != null && auth.isAuthenticated() && !auth.getName().equals("anonymousUser")) {
-            User user = userRepository.findByEmail(auth.getName()).orElse(null);
-            if (user == null || !user.isEmailVerified()) {
+            user = userRepository.findByEmail(auth.getName()).orElse(null);
+            if (!isUserVerified(user)) {
                 return ResponseEntity.status(403).body(Map.of("error", "Você precisa verificar seu e-mail no perfil para utilizar os recursos de IA."));
             }
             
-            ResponseEntity<?> limitError = checkAiLimit(user);
+            ResponseEntity<?> limitError = checkAiQuota(user);
             if (limitError != null) return limitError;
             
-            // Rate Limit: 30 uses per day per user
-            io.github.bucket4j.Bucket bucket = rateLimitingService.resolveBucket("ai_gen:" + auth.getName(), 30, Duration.ofDays(1));
-            if (!bucket.tryConsume(1)) {
-                return ResponseEntity.status(429).body(Map.of("error", "Você atingiu o limite de 30 gerações por dia. Tente novamente amanhã."));
+            if (!checkRateLimit(auth.getName(), user, "ai_gen")) {
+                return ResponseEntity.status(429).body(Map.of("error", "Você atingiu o limite de gerações por dia. Tente novamente amanhã."));
             }
         } else {
             return ResponseEntity.status(401).body(Map.of("error", "Você precisa estar logado para usar a IA."));
@@ -169,10 +173,11 @@ public class GenerateController {
             String safeHtml = DocumentHtmlSanitizer.sanitize(generatedText.trim());
 
             if (requiresVisualComponents && !DocumentHtmlSanitizer.hasMinimumVisualComponents(safeHtml)) {
-                return ResponseEntity.status(502).body(Map.of(
-                        "error", "A IA não aplicou os componentes visuais obrigatórios. Tente gerar novamente.",
-                        "htmlContent", safeHtml
-                ));
+                logger.warn("Documento gerado sem o mínimo de componentes visuais ideais. Entregando resultado.");
+            }
+
+            if (user != null) {
+                recordAiUsage(user);
             }
 
             return ResponseEntity.ok(Map.of("htmlContent", safeHtml));
@@ -189,18 +194,18 @@ public class GenerateController {
     @PostMapping("/humanize")
     public ResponseEntity<?> humanize(@Valid @RequestBody HumanizeRequest request) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        User user = null;
         if (auth != null && auth.isAuthenticated() && !auth.getName().equals("anonymousUser")) {
-            User user = userRepository.findByEmail(auth.getName()).orElse(null);
-            if (user == null || !user.isEmailVerified()) {
+            user = userRepository.findByEmail(auth.getName()).orElse(null);
+            if (!isUserVerified(user)) {
                 return ResponseEntity.status(403).body(Map.of("error", "Você precisa verificar seu e-mail no perfil para utilizar os recursos de IA."));
             }
             
-            ResponseEntity<?> limitError = checkAiLimit(user);
+            ResponseEntity<?> limitError = checkAiQuota(user);
             if (limitError != null) return limitError;
             
-            io.github.bucket4j.Bucket bucket = rateLimitingService.resolveBucket("ai_humanize:" + auth.getName(), 30, Duration.ofDays(1));
-            if (!bucket.tryConsume(1)) {
-                return ResponseEntity.status(429).body(Map.of("error", "Você atingiu o limite de 30 humanizações por dia. Tente novamente amanhã."));
+            if (!checkRateLimit(auth.getName(), user, "ai_humanize")) {
+                return ResponseEntity.status(429).body(Map.of("error", "Você atingiu o limite de humanizações por dia. Tente novamente amanhã."));
             }
         } else {
             return ResponseEntity.status(401).body(Map.of("error", "Você precisa estar logado para usar a IA."));
@@ -230,6 +235,10 @@ public class GenerateController {
             }
             String generatedText = candidates.get(0).path("content").path("parts").get(0).path("text").asText();
 
+            if (user != null) {
+                recordAiUsage(user);
+            }
+
             return ResponseEntity.ok(Map.of("humanizedText", generatedText.trim()));
 
         } catch (Exception e) {
@@ -242,17 +251,17 @@ public class GenerateController {
     @PostMapping("/chat-tutor")
     public ResponseEntity<?> chatTutor(@Valid @RequestBody me.printweb.dto.ChatTutorRequest request) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        User user = null;
         if (auth != null && auth.isAuthenticated() && !auth.getName().equals("anonymousUser")) {
-            User user = userRepository.findByEmail(auth.getName()).orElse(null);
-            if (user == null || !user.isEmailVerified()) {
+            user = userRepository.findByEmail(auth.getName()).orElse(null);
+            if (!isUserVerified(user)) {
                 return ResponseEntity.status(403).body(Map.of("error", "Você precisa verificar seu e-mail no perfil para utilizar os recursos de IA."));
             }
             
-            ResponseEntity<?> limitError = checkAiLimit(user);
+            ResponseEntity<?> limitError = checkAiQuota(user);
             if (limitError != null) return limitError;
 
-            io.github.bucket4j.Bucket bucket = rateLimitingService.resolveBucket("ai_chat:" + auth.getName(), 30, Duration.ofDays(1));
-            if (!bucket.tryConsume(1)) {
+            if (!checkRateLimit(auth.getName(), user, "ai_chat")) {
                 return ResponseEntity.status(429).body(Map.of("error", "Você atingiu o limite de perguntas ao tutor por dia. Tente novamente amanhã."));
             }
         } else {
@@ -281,6 +290,11 @@ public class GenerateController {
             String generatedText = candidates.get(0).path("content").path("parts").get(0).path("text").asText();
             
             String safeHtml = DocumentHtmlSanitizer.sanitize(generatedText.trim());
+
+            if (user != null) {
+                recordAiUsage(user);
+            }
+
             return ResponseEntity.ok(Map.of("answer", safeHtml));
 
         } catch (Exception e) {
@@ -292,18 +306,18 @@ public class GenerateController {
     @PostMapping("/generate-partial")
     public ResponseEntity<?> generatePartial(@Valid @RequestBody me.printweb.dto.GeneratePartialRequest request) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        User user = null;
         if (auth != null && auth.isAuthenticated() && !auth.getName().equals("anonymousUser")) {
-            User user = userRepository.findByEmail(auth.getName()).orElse(null);
-            if (user == null || !user.isEmailVerified()) {
+            user = userRepository.findByEmail(auth.getName()).orElse(null);
+            if (!isUserVerified(user)) {
                 return ResponseEntity.status(403).body(Map.of("error", "Você precisa verificar seu e-mail no perfil para utilizar os recursos de IA."));
             }
             
-            ResponseEntity<?> limitError = checkAiLimit(user);
+            ResponseEntity<?> limitError = checkAiQuota(user);
             if (limitError != null) return limitError;
 
-            io.github.bucket4j.Bucket bucket = rateLimitingService.resolveBucket("ai_partial:" + auth.getName(), 30, Duration.ofDays(1));
-            if (!bucket.tryConsume(1)) {
-                return ResponseEntity.status(429).body(Map.of("error", "Você atingiu o limite de 30 expansões por dia. Tente novamente amanhã."));
+            if (!checkRateLimit(auth.getName(), user, "ai_partial")) {
+                return ResponseEntity.status(429).body(Map.of("error", "Você atingiu o limite de expansões por dia. Tente novamente amanhã."));
             }
         } else {
             return ResponseEntity.status(401).body(Map.of("error", "Você precisa estar logado para usar a IA."));
@@ -335,6 +349,11 @@ public class GenerateController {
             if (generatedText.endsWith("```")) generatedText = generatedText.substring(0, generatedText.length() - 3);
 
             String safeHtml = DocumentHtmlSanitizer.sanitize(generatedText.trim());
+
+            if (user != null) {
+                recordAiUsage(user);
+            }
+
             return ResponseEntity.ok(Map.of("expandedText", safeHtml));
 
         } catch (Exception e) {
@@ -343,7 +362,11 @@ public class GenerateController {
         }
     }
 
-    private ResponseEntity<?> checkAiLimit(User user) {
+    private ResponseEntity<?> checkAiQuota(User user) {
+        if (user == null || "admin".equalsIgnoreCase(user.getRole())) {
+            return null;
+        }
+
         me.printweb.model.UserSubscriptions subs = user.getUserSubscriptions();
         boolean isPremium = subs != null && subs.isPremium();
 
@@ -356,43 +379,86 @@ public class GenerateController {
         java.time.LocalDate today = java.time.LocalDate.now();
 
         if (isPremium) {
-            int currentMonth = today.getYear() * 100 + today.getMonthValue(); // e.g., 202608
-            
+            int currentMonth = today.getYear() * 100 + today.getMonthValue();
             if (metrics.getLastPremiumUsageMonth() == null || !metrics.getLastPremiumUsageMonth().equals(currentMonth)) {
                 metrics.setPremiumAiUsageCount(0);
                 metrics.setLastPremiumUsageMonth(currentMonth);
+                userRepository.save(user);
             }
-            
             if (metrics.getPremiumAiUsageCount() >= 300) {
                 return ResponseEntity.status(402).body(Map.of("error", "Você atingiu o limite de 300 usos da IA do plano Premium neste mês."));
             }
-            
-            metrics.setPremiumAiUsageCount(metrics.getPremiumAiUsageCount() + 1);
-            userRepository.save(user);
             return null;
         } else {
             if (metrics.getLastAiUsageDate() == null || !metrics.getLastAiUsageDate().equals(today)) {
                 metrics.setAiUsageCount(0);
                 metrics.setLastAiUsageDate(today);
+                userRepository.save(user);
             }
-            
             if (metrics.getAiUsageCount() >= 30) {
                 return ResponseEntity.status(402).body(Map.of("error", "Você atingiu o limite de 30 usos da IA por dia. Tente novamente amanhã!"));
             }
-            
-            metrics.setAiUsageCount(metrics.getAiUsageCount() + 1);
-            userRepository.save(user);
             return null;
         }
     }
 
+    private void recordAiUsage(User user) {
+        try {
+            if (user == null || "admin".equalsIgnoreCase(user.getRole())) {
+                return;
+            }
+
+            me.printweb.model.UserSubscriptions subs = user.getUserSubscriptions();
+            boolean isPremium = subs != null && subs.isPremium();
+
+            me.printweb.model.UserAiMetrics metrics = user.getUserAiMetrics();
+            if (metrics == null) {
+                metrics = new me.printweb.model.UserAiMetrics(user);
+                user.setUserAiMetrics(metrics);
+            }
+
+            java.time.LocalDate today = java.time.LocalDate.now();
+
+            if (isPremium) {
+                int currentMonth = today.getYear() * 100 + today.getMonthValue();
+                if (metrics.getLastPremiumUsageMonth() == null || !metrics.getLastPremiumUsageMonth().equals(currentMonth)) {
+                    metrics.setPremiumAiUsageCount(0);
+                    metrics.setLastPremiumUsageMonth(currentMonth);
+                }
+                metrics.setPremiumAiUsageCount(metrics.getPremiumAiUsageCount() + 1);
+            } else {
+                if (metrics.getLastAiUsageDate() == null || !metrics.getLastAiUsageDate().equals(today)) {
+                    metrics.setAiUsageCount(0);
+                    metrics.setLastAiUsageDate(today);
+                }
+                metrics.setAiUsageCount(metrics.getAiUsageCount() + 1);
+            }
+            userRepository.save(user);
+        } catch (Exception e) {
+            logger.warn("Falha ao registrar métricas de uso da IA: {}", e.getMessage());
+        }
+    }
+
+    private boolean checkRateLimit(String email, User user, String prefix) {
+        if ("admin".equalsIgnoreCase(user.getRole())) {
+            return true;
+        }
+        boolean isPremium = user.getUserSubscriptions() != null && user.getUserSubscriptions().isPremium();
+        long capacity = isPremium ? 300 : 30;
+        io.github.bucket4j.Bucket bucket = rateLimitingService.resolveBucket(prefix + ":" + email, capacity, Duration.ofDays(1));
+        return bucket.tryConsume(1);
+    }
+
     private String callGeminiWithFallback(String prompt) throws Exception {
+        String cleanKey = geminiApiKey != null ? geminiApiKey.trim() : "";
         String[] models = geminiModels.split(",");
         Exception lastException = null;
 
         for (String model : models) {
             model = model.trim();
-            String url = "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent";
+            if (model.isEmpty()) continue;
+
+            String url = "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent?key=" + cleanKey;
 
             Map<String, Object> part = Map.of("text", prompt);
             Map<String, Object> content = Map.of("parts", List.of(part));
@@ -400,7 +466,7 @@ public class GenerateController {
 
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
-            headers.set("x-goog-api-key", geminiApiKey);
+            headers.set("x-goog-api-key", cleanKey);
 
             HttpEntity<Map<String, Object>> entity = new HttpEntity<>(body, headers);
 
@@ -411,26 +477,26 @@ public class GenerateController {
                 return response.getBody();
             } catch (HttpClientErrorException e) {
                 int status = e.getStatusCode().value();
+                logger.warn("Gemini API: Modelo '{}' falhou com status {}: {}", model, status, e.getResponseBodyAsString());
                 if (status == 429 || status == 404 || status == 400 || status == 403) {
-                    logger.warn("Gemini API: Modelo '{}' falhou com status {}. Tentando próximo modelo...", model, status);
                     lastException = e;
                     continue;
                 }
                 throw e;
             } catch (HttpServerErrorException e) {
                 int status = e.getStatusCode().value();
+                logger.warn("Gemini API: Modelo '{}' indisponível ({})", model, status);
                 if (status == 429 || status == 503 || status == 500 || status == 502 || status == 504) {
-                    logger.warn("Gemini API: Modelo '{}' indisponível ({}). Tentando próximo modelo...", model, status);
                     lastException = e;
                     continue;
                 }
                 throw e;
             } catch (org.springframework.web.client.ResourceAccessException e) {
-                logger.warn("Gemini API: Timeout ou falha de conexão no modelo '{}' ({}). Tentando próximo modelo...", model, e.getMessage());
+                logger.warn("Gemini API: Timeout ou falha de conexão no modelo '{}' ({})", model, e.getMessage());
                 lastException = e;
                 continue;
             } catch (Exception e) {
-                logger.warn("Gemini API: Falha inesperada no modelo '{}' ({}). Tentando próximo modelo...", model, e.getMessage());
+                logger.warn("Gemini API: Falha inesperada no modelo '{}' ({})", model, e.getMessage());
                 lastException = e;
                 continue;
             }

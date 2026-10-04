@@ -325,7 +325,7 @@ export default function App() {
                   aiNotes={aiNotes}
                   setAiNotes={setAiNotes}
                   isGenerating={isGenerating}
-                  userVerified={!!userProfile?.emailVerified}
+                  userVerified={!!userProfile?.emailVerified || userProfile?.role === "admin"}
                   generateWithAI={generateWithAI}
                   showToast={showToast}
                   onGoToProfile={() => setActiveTab("profile")}

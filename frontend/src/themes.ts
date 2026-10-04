@@ -5,7 +5,7 @@ export interface ThemeConfig {
 
 export const THEME_CONFIGS: Record<string, ThemeConfig> = {
   classic: {
-    prompt: `Você é um especialista em desenvolvimento web e design de materiais de estudo. Vou te fornecer um assunto ou anotações brutas, e você deve transformá-las em um arquivo HTML completo, pronto para ser convertido em PDF pelo wkhtmltopdf.
+    prompt: `Você é um especialista em desenvolvimento web e design de materiais de estudo. Vou te fornecer um assunto ou anotações brutas, e você deve transformá-las em um arquivo HTML completo, pronto para visualização e impressão em PDF.
 
 Siga RIGOROSAMENTE as seguintes regras de design e estrutura:
 
@@ -22,9 +22,10 @@ Use exatamente a estrutura HTML e CSS do tema clássico.
 - <h3>Subtítulo</h3> (Sem a barra dourada lateral).
 - <p>Parágrafos normais, justificados.</p>
 - <code>comando</code> para pequenos trechos de código dentro do texto.
-- <div class="pagebreak"></div> para forçar quebras de página entre grandes seções de conteúdo.
+- Deixe a paginação fluir naturalmente. NUNCA insira quebras de página artificiais forçadas como <div class="pagebreak"></div> entre seções. Organize o conteúdo exclusivamente com títulos estruturados (<h2>, <h3>) e parágrafos, permitindo que a paginação seja fluida e automática sem gerar páginas vazias.
 
 3. CAIXAS DE DESTAQUE:
+- Caixa Geral/Card: <div class="card">Seu conteúdo ou síntese</div>
 - Informação/Dica (Azul): <div class="info"><span class="tag">Dica</span>Seu texto</div>
 - Sucesso/Explicação (Verde): <div class="what"><span class="tag">Importante</span>Seu texto</div>
 - Atenção/Cuidado (Amarela): <div class="warn"><span class="tag">Atenção</span>Seu texto</div>
@@ -86,6 +87,32 @@ Retorne APENAS o código HTML completo final, sem blocos de texto explicativos a
       }
       html { background-color: #e2e8f0; }
     }
+    @media print {
+      body {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background-color: #ffffff !important;
+        box-shadow: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .card, .info, .what, .warn, .crit {
+        box-shadow: none !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+      table.lines {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+      table.lines th, table.lines td {
+        padding: 8px 10px !important;
+      }
+    }
     h1 {
       font-family: 'Playfair Display', Georgia, serif;
       font-size: 28pt;
@@ -106,6 +133,8 @@ Retorne APENAS o código HTML completo final, sem blocos de texto explicativos a
       margin-bottom: 12pt;
       padding-left: 12px;
       border-left: 4px solid #d4af37;
+      page-break-after: avoid;
+      break-after: avoid;
     }
     h3 {
       font-size: 14pt;
@@ -113,6 +142,8 @@ Retorne APENAS o código HTML completo final, sem blocos de texto explicativos a
       margin-top: 18pt;
       margin-bottom: 8pt;
       font-weight: 600;
+      page-break-after: avoid;
+      break-after: avoid;
     }
     p { margin-top: 0; margin-bottom: 12pt; text-align: justify; }
     strong { color: #0f172a; font-weight: 700; }
@@ -141,6 +172,16 @@ Retorne APENAS o código HTML completo final, sem blocos de texto explicativos a
     .codewrap .c { color: #5c6370; font-style: italic; }
     .codewrap .f { color: #61afef; }
     .codewrap .n { color: #d19a66; }
+    .card {
+      padding: 16px 20px;
+      margin-bottom: 16pt;
+      border-radius: 8px;
+      background-color: #ffffff;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
     .info, .what, .warn, .crit {
       padding: 16px 20px;
       margin-bottom: 16pt;
@@ -165,10 +206,10 @@ Retorne APENAS o código HTML completo final, sem blocos de texto explicativos a
       color: white;
       letter-spacing: 0.5px;
     }
-    .info .tag { background: linear-gradient(135deg, #3b82f6, #2563eb); }
-    .what .tag { background: linear-gradient(135deg, #22c55e, #16a34a); }
-    .warn .tag { background: linear-gradient(135deg, #eab308, #ca8a04); }
-    .crit .tag { background: linear-gradient(135deg, #ef4444, #dc2626); }
+    .info .tag { background-color: #2563eb; background: linear-gradient(135deg, #3b82f6, #2563eb); }
+    .what .tag { background-color: #16a34a; background: linear-gradient(135deg, #22c55e, #16a34a); }
+    .warn .tag { background-color: #ca8a04; background: linear-gradient(135deg, #eab308, #ca8a04); }
+    .crit .tag { background-color: #dc2626; background: linear-gradient(135deg, #ef4444, #dc2626); }
     table.lines {
       width: 100%;
       border-collapse: collapse;
@@ -191,10 +232,10 @@ Retorne APENAS o código HTML completo final, sem blocos de texto explicativos a
     }
     table.lines tr:last-child td { border-bottom: none; }
     table.lines tr:nth-child(even) { background-color: #f8fafc; }
-    .pagebreak { page-break-before: always; clear: both; }`
+    .pagebreak { page-break-before: always; break-before: page; clear: both; }`
   },
   minimalist: {
-    prompt: `Você é um especialista em desenvolvimento web e design de materiais de estudo. Vou te fornecer um assunto ou anotações brutas, e você deve transformá-las em um arquivo HTML completo, pronto para ser convertido em PDF.
+    prompt: `Você é um especialista em desenvolvimento web e design de materiais de estudo. Vou te fornecer um assunto ou anotações brutas, e você deve transformá-las em um arquivo HTML completo, pronto para visualização e impressão em PDF.
 
 Siga RIGOROSAMENTE as seguintes regras de design e estrutura:
 
@@ -212,9 +253,10 @@ Use a estrutura HTML com design limpo, moderno e minimalista.
 - <h3>Subtítulo</h3> (Sem borda lateral).
 - <p>Parágrafos normais, justificados.</p>
 - <code>comando</code> para trechos curtos.
-- <div class="pagebreak"></div> para quebras de página.
+- Deixe a paginação fluir naturalmente. NUNCA insira quebras de página artificiais forçadas como <div class="pagebreak"></div> entre seções. Organize o conteúdo exclusivamente com títulos estruturados (<h2>, <h3>) e parágrafos, permitindo que a paginação seja fluida e automática sem gerar páginas vazias.
 
 3. CAIXAS DE DESTAQUE (Formatadas com bordas finas e fundos suaves):
+- Caixa Geral/Card: <div class="card">Seu conteúdo ou síntese</div>
 - Informação/Dica (Teal): <div class="info"><span class="tag">Dica</span>Seu texto</div>
 - Sucesso/Explicação (Verde): <div class="what"><span class="tag">Importante</span>Seu texto</div>
 - Atenção/Cuidado (Amarela): <div class="warn"><span class="tag">Atenção</span>Seu texto</div>
@@ -275,6 +317,34 @@ Retorne APENAS o código HTML completo final, sem blocos de texto explicativos a
       }
       html { background-color: #f5f5f5; }
     }
+    @media print {
+      body {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background-color: #ffffff !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      h2 {
+        background-color: #f0fdfa !important;
+        border: 1px solid #ccfbf1 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .card, .info, .what, .warn, .crit {
+        box-shadow: none !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+      table.lines {
+        border: 1px solid #000000 !important;
+      }
+      table.lines th, table.lines td {
+        padding: 8px 10px !important;
+      }
+    }
     h1 {
       font-size: 32pt;
       color: #000000;
@@ -295,6 +365,8 @@ Retorne APENAS o código HTML completo final, sem blocos de texto explicativos a
       background-color: #e0f2f1;
       padding: 5px 15px;
       border-radius: 20px;
+      page-break-after: avoid;
+      break-after: avoid;
     }
     h3 {
       font-size: 13pt;
@@ -302,6 +374,8 @@ Retorne APENAS o código HTML completo final, sem blocos de texto explicativos a
       margin-top: 20pt;
       margin-bottom: 10pt;
       font-weight: 600;
+      page-break-after: avoid;
+      break-after: avoid;
     }
     p { margin-top: 0; margin-bottom: 15pt; text-align: left; }
     strong { font-weight: 700; color: #000000; }
@@ -330,6 +404,14 @@ Retorne APENAS o código HTML completo final, sem blocos de texto explicativos a
     .codewrap .c { color: #999999; font-style: italic; }
     .codewrap .f { color: #00897b; }
     .codewrap .n { color: #000000; }
+    .card {
+      padding: 20px;
+      margin-bottom: 20pt;
+      border: 1px solid #1e293b;
+      background-color: #ffffff;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
     .info, .what, .warn, .crit {
       padding: 20px;
       margin-bottom: 20pt;
@@ -337,8 +419,9 @@ Retorne APENAS o código HTML completo final, sem blocos de texto explicativos a
       border-radius: 0px;
       background-color: #ffffff;
       break-inside: avoid;
+      page-break-inside: avoid;
     }
-    .info { border-left: 4px solid #00897b; }
+    .info { border-left: 4px solid #0d9488; }
     .what { border-left: 4px solid #43a047; }
     .warn { border-left: 4px solid #fb8c00; }
     .crit { border-left: 4px solid #e53935; }
@@ -350,7 +433,7 @@ Retorne APENAS o código HTML completo final, sem blocos de texto explicativos a
       margin-bottom: 8px;
       letter-spacing: 2px;
     }
-    .info .tag { color: #00897b; }
+    .info .tag { color: #0d9488; }
     .what .tag { color: #43a047; }
     .warn .tag { color: #fb8c00; }
     .crit .tag { color: #e53935; }
@@ -374,10 +457,10 @@ Retorne APENAS o código HTML completo final, sem blocos de texto explicativos a
       padding: 15px;
       border-bottom: 1px solid #eaeaea;
     }
-    .pagebreak { page-break-before: always; clear: both; }`
+    .pagebreak { page-break-before: always; break-before: page; clear: both; }`
   },
   executive: {
-    prompt: `Você é um especialista em desenvolvimento web e design de materiais de estudo. Vou te fornecer um assunto ou anotações brutas, e você deve transformá-las em um arquivo HTML completo, pronto para ser convertido em PDF.
+    prompt: `Você é um especialista em desenvolvimento web e design de materiais de estudo. Vou te fornecer um assunto ou anotações brutas, e você deve transformá-las em um arquivo HTML completo, pronto para visualização e impressão em PDF.
 
 Siga RIGOROSAMENTE as seguintes regras de design e estrutura:
 
@@ -395,9 +478,10 @@ Use a estrutura HTML com design corporativo e editorial clássico.
 - <h3>Subtítulo</h3> (Itálico).
 - <p>Parágrafos normais com recuo no início da linha (text-indent).</p>
 - <code>comando</code> para trechos curtos.
-- <div class="pagebreak"></div> para quebras de página.
+- Deixe a paginação fluir naturalmente. NUNCA insira quebras de página artificiais forçadas como <div class="pagebreak"></div> entre seções. Organize o conteúdo exclusivamente com títulos estruturados (<h2>, <h3>) e parágrafos, permitindo que a paginação seja fluida e automática sem gerar páginas vazias.
 
 3. CAIXAS DE DESTAQUE:
+- Caixa Geral/Card: <div class="card">Seu conteúdo ou síntese</div>
 - Informação/Dica (Borgonha): <div class="info"><span class="tag">Dica</span>Seu texto</div>
 - Sucesso/Explicação (Cinza): <div class="what"><span class="tag">Importante</span>Seu texto</div>
 - Atenção/Cuidado (Amarela): <div class="warn"><span class="tag">Atenção</span>Seu texto</div>
@@ -457,6 +541,28 @@ Retorne APENAS o código HTML completo final, sem blocos de texto explicativos a
       }
       html { background-color: #94a3b8; }
     }
+    @media print {
+      body {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background-color: #ffffff !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      .card, .info, .what, .warn, .crit {
+        box-shadow: none !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+      table.lines {
+        border: 1px solid #8b1c31 !important;
+      }
+      table.lines th, table.lines td {
+        padding: 6px 8px !important;
+      }
+    }
     h1 {
       font-family: 'Arial', sans-serif;
       font-size: 24pt;
@@ -479,6 +585,8 @@ Retorne APENAS o código HTML completo final, sem blocos de texto explicativos a
       margin-bottom: 15pt;
       text-transform: uppercase;
       letter-spacing: 1px;
+      page-break-after: avoid;
+      break-after: avoid;
     }
     h3 {
       font-family: 'Arial', sans-serif;
@@ -489,6 +597,8 @@ Retorne APENAS o código HTML completo final, sem blocos de texto explicativos a
       font-weight: 700;
       border-bottom: 1px solid #cbd5e1;
       padding-bottom: 3px;
+      page-break-after: avoid;
+      break-after: avoid;
     }
     p { margin-top: 0; margin-bottom: 12pt; text-align: justify; }
     strong { color: #000000; }
@@ -508,12 +618,24 @@ Retorne APENAS o código HTML completo final, sem blocos de texto explicativos a
     .codewrap .c { color: #008000; }
     .codewrap .f { color: #795e26; }
     .codewrap .n { color: #098658; }
+    .card {
+      padding: 15px;
+      margin-bottom: 15pt;
+      border: 1px solid #cbd5e1;
+      border-left: 6px solid #8b1c31;
+      background-color: #ffffff;
+      box-shadow: 2px 2px 0px rgba(0,0,0,0.06);
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
     .info, .what, .warn, .crit {
       padding: 15px;
       margin-bottom: 15pt;
       border: 1px solid;
       background-color: #ffffff;
       box-shadow: 2px 2px 0px rgba(0,0,0,0.1);
+      break-inside: avoid;
+      page-break-inside: avoid;
     }
     .info { border-color: #3b82f6; border-left: 8px solid #3b82f6; }
     .what { border-color: #10b981; border-left: 8px solid #10b981; }
@@ -527,10 +649,10 @@ Retorne APENAS o código HTML completo final, sem blocos de texto explicativos a
     table.lines { width: 100%; border-collapse: collapse; margin-bottom: 15pt; border: 2px solid #8b1c31; }
     table.lines th { background-color: #8b1c31; color: white; padding: 10px; text-align: left; font-family: 'Arial', sans-serif; }
     table.lines td { padding: 10px; border-bottom: 1px solid #cbd5e1; border-right: 1px solid #cbd5e1; }
-    .pagebreak { page-break-before: always; clear: both; }`
+    .pagebreak { page-break-before: always; break-before: page; clear: both; }`
   },
   notebook: {
-    prompt: `Você é um especialista em desenvolvimento web e design de materiais de estudo. Vou te fornecer um assunto ou anotações brutas, e você deve transformá-las em um arquivo HTML completo, pronto para ser convertido em PDF pelo wkhtmltopdf.
+    prompt: `Você é um especialista em desenvolvimento web e design de materiais de estudo. Vou te fornecer um assunto ou anotações brutas, e você deve transformá-las em um arquivo HTML completo, pronto para visualização e impressão em PDF.
 
 Siga RIGOROSAMENTE as seguintes regras de design e estrutura:
 
@@ -548,10 +670,11 @@ Use a estrutura HTML com design informal de caderno pautado (linhas de fundo).
 - <h3>Subtítulo</h3> (Sublinhado).
 - <p>Parágrafos normais, justificados, posicionados à direita da margem vermelha.</p>
 - <code>comando</code> para pequenos trechos de código.
-- <div class="pagebreak"></div> para forçar quebras de página.
+- Deixe a paginação fluir naturalmente. NUNCA insira quebras de página artificiais forçadas como <div class="pagebreak"></div> entre seções. Organize o conteúdo exclusivamente com títulos estruturados (<h2>, <h3>) e parágrafos, permitindo que a paginação seja fluida e automática sem gerar páginas vazias.
 
 3. CAIXAS DE DESTAQUE (Post-it / Sticky Notes):
 Estilizadas como post-its de anotação colados sobre a folha, levemente inclinados e com sombras suaves.
+- Caixa Geral/Card: <div class="card">Seu texto ou anotação</div>
 - Informação/Dica (Amarelo Post-it): <div class="info"><span class="tag">Dica</span>Seu texto</div>
 - Sucesso/Explicação (Verde Post-it): <div class="what"><span class="tag">Importante</span>Seu texto</div>
 - Atenção/Cuidado (Laranja Post-it): <div class="warn"><span class="tag">Atenção</span>Seu texto</div>
@@ -631,6 +754,44 @@ Retorne APENAS o código HTML completo final, sem blocos de texto explicativos a
       }
       html { background-color: #475569; }
     }
+    @media print {
+      body {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background-color: #ffffff !important;
+        background-image: none !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      body::before, body::after {
+        display: none !important;
+      }
+      h2 {
+        transform: none !important;
+        box-shadow: none !important;
+        display: inline-block !important;
+      }
+      .card, .info, .what, .warn, .crit {
+        transform: none !important;
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+      .info::before, .what::before, .warn::before, .crit::before {
+        display: none !important;
+      }
+      table.lines {
+        margin-top: 14pt !important;
+        border: 1px solid #94a3b8 !important;
+        box-shadow: none !important;
+      }
+      table.lines th, table.lines td {
+        padding: 6px 8px !important;
+      }
+    }
     h1 {
       font-size: 32pt;
       color: #b91c1c;
@@ -652,6 +813,8 @@ Retorne APENAS o código HTML completo final, sem blocos de texto explicativos a
       padding: 0 10px;
       transform: rotate(-1deg);
       box-shadow: 2px 2px 5px rgba(0,0,0,0.1);
+      page-break-after: avoid;
+      break-after: avoid;
     }
     h3 {
       font-size: 16pt;
@@ -659,6 +822,8 @@ Retorne APENAS o código HTML completo final, sem blocos de texto explicativos a
       margin-top: 28px;
       margin-bottom: 0px;
       text-decoration: underline;
+      page-break-after: avoid;
+      break-after: avoid;
     }
     p { margin-top: 28px; margin-bottom: 0; }
     strong { color: #000; }
@@ -675,6 +840,16 @@ Retorne APENAS o código HTML completo final, sem blocos de texto explicativos a
       line-height: 1.5;
       box-shadow: 4px 4px 0 #94a3b8;
     }
+    .card {
+      padding: 15px 20px;
+      margin-top: 28px;
+      background-color: #ffffff;
+      border: 1px solid #94a3b8;
+      border-radius: 8px;
+      box-shadow: 3px 3px 6px rgba(0,0,0,0.06);
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
     .info, .what, .warn, .crit {
       padding: 15px 20px;
       margin-top: 28px;
@@ -684,6 +859,8 @@ Retorne APENAS o código HTML completo final, sem blocos de texto explicativos a
       border-bottom-right-radius: 50px 20px;
       transform: rotate(0.5deg);
       position: relative;
+      break-inside: avoid;
+      page-break-inside: avoid;
     }
     .info::before, .what::before, .warn::before, .crit::before {
       content: '📌';
@@ -700,10 +877,10 @@ Retorne APENAS o código HTML completo final, sem blocos de texto explicativos a
     table.lines { width: 100%; margin-top: 28px; border: 2px solid #94a3b8; background-color: white; }
     table.lines th { background-color: #94a3b8; color: white; padding: 10px; }
     table.lines td { padding: 10px; border: 1px solid #cbd5e1; }
-    .pagebreak { page-break-before: always; clear: both; }`
+    .pagebreak { page-break-before: always; break-before: page; clear: both; }`
   },
   timeline: {
-    prompt: `Você é um especialista em desenvolvimento web e design de materiais de estudo. Vou te fornecer um assunto ou anotações brutas, e você deve transformá-las em um arquivo HTML completo, pronto para ser convertido em PDF pelo wkhtmltopdf.
+    prompt: `Você é um especialista em desenvolvimento web e design de materiais de estudo. Vou te fornecer um assunto ou anotações brutas, e você deve transformá-las em um arquivo HTML completo, pronto para visualização e impressão em PDF.
 
 Siga RIGOROSAMENTE as seguintes regras de design e estrutura:
 
@@ -721,10 +898,11 @@ Use a estrutura HTML com design de linha do tempo cronológica.
 - <h3>Subtítulo</h3>
 - <p>Parágrafos normais, justificados, posicionados à direita da linha do tempo.</p>
 - <code>comando</code> para pequenos trechos de código.
-- <div class="pagebreak"></div> para quebras de página.
+- Deixe a paginação fluir naturalmente. NUNCA insira quebras de página artificiais forçadas como <div class="pagebreak"></div> entre seções. Organize o conteúdo exclusivamente com títulos estruturados (<h2>, <h3>) e parágrafos, permitindo que a paginação seja fluida e automática sem gerar páginas vazias.
 
 3. CAIXAS DE DESTAQUE:
 Estilizadas com bordas esquerdas coloridas e fundos translúcidos muito limpos.
+- Caixa Geral/Card: <div class="card">Seu marco ou síntese</div>
 - Informação/Dica (Azul): <div class="info"><span class="tag">Dica</span>Seu texto</div>
 - Sucesso/Explicação (Verde): <div class="what"><span class="tag">Importante</span>Seu texto</div>
 - Atenção/Cuidado (Amarela): <div class="warn"><span class="tag">Atenção</span>Seu texto</div>
@@ -794,6 +972,47 @@ Retorne APENAS o código HTML completo final, sem blocos de texto explicativos a
       }
       html { background-color: #e2e8f0; }
     }
+    @media print {
+      body {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background-color: #ffffff !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      body::before {
+        display: none !important;
+      }
+      h1 {
+        background: none !important;
+        -webkit-text-fill-color: #0f172a !important;
+        color: #0f172a !important;
+      }
+      h2 {
+        border-left: 4px solid #4f46e5 !important;
+        padding-left: 12px !important;
+        margin-top: 24pt !important;
+        margin-bottom: 12pt !important;
+      }
+      h2::before {
+        display: none !important;
+      }
+      .card, .info, .what, .warn, .crit {
+        box-shadow: none !important;
+        border: 1px solid #e2e8f0 !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+      table.lines {
+        box-shadow: none !important;
+        border: 1px solid #e2e8f0 !important;
+      }
+      table.lines th, table.lines td {
+        padding: 8px 12px !important;
+      }
+    }
     h1 {
       font-size: 28pt;
       color: #0f172a;
@@ -810,6 +1029,8 @@ Retorne APENAS o código HTML completo final, sem blocos de texto explicativos a
       margin-top: 40pt;
       margin-bottom: 15pt;
       position: relative;
+      page-break-after: avoid;
+      break-after: avoid;
     }
     h2::before {
       content: '';
@@ -824,7 +1045,13 @@ Retorne APENAS o código HTML completo final, sem blocos de texto explicativos a
       border-radius: 50%;
       z-index: 2;
     }
-    h3 { font-size: 13pt; color: #475569; margin-top: 20pt; }
+    h3 {
+      font-size: 13pt;
+      color: #475569;
+      margin-top: 20pt;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
     p { margin-top: 0; margin-bottom: 15pt; }
     .codewrap {
       background-color: #0f172a; color: #e2e8f0;
@@ -832,6 +1059,16 @@ Retorne APENAS o código HTML completo final, sem blocos de texto explicativos a
       font-family: monospace; font-size: 9.5pt;
       margin-bottom: 20pt;
       box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+    }
+    .card {
+      padding: 20px;
+      margin-bottom: 20pt;
+      border-radius: 12px;
+      background-color: #ffffff;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+      break-inside: avoid;
+      page-break-inside: avoid;
     }
     .info, .what, .warn, .crit {
       padding: 20px;
@@ -841,6 +1078,8 @@ Retorne APENAS o código HTML completo final, sem blocos de texto explicativos a
       box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
       position: relative;
       overflow: hidden;
+      break-inside: avoid;
+      page-break-inside: avoid;
     }
     .info::before, .what::before, .warn::before, .crit::before {
       content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 6px;
@@ -857,10 +1096,10 @@ Retorne APENAS o código HTML completo final, sem blocos de texto explicativos a
     table.lines { width: 100%; border-collapse: separate; border-spacing: 0; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 20pt; }
     table.lines th { background-color: #f1f5f9; padding: 15px; text-align: left; color: #475569; }
     table.lines td { padding: 15px; background-color: white; border-top: 1px solid #f1f5f9; }
-    .pagebreak { page-break-before: always; clear: both; }`
+    .pagebreak { page-break-before: always; break-before: page; clear: both; }`
   },
   mindmap: {
-    prompt: `Você é um especialista em desenvolvimento web e design de materiais de estudo. Vou te fornecer um assunto ou anotações brutas, e você deve transformá-las em um arquivo HTML completo estruturado em forma de Mapa Mental, pronto para ser convertido em PDF pelo wkhtmltopdf.
+    prompt: `Você é um especialista em desenvolvimento web e design de materiais de estudo. Vou te fornecer um assunto ou anotações brutas, e você deve transformá-las em um arquivo HTML completo estruturado em forma de Mapa Mental, pronto para visualização e conversão em PDF no navegador.
 
 Siga RIGOROSAMENTE as seguintes regras de design e estrutura:
 
@@ -883,7 +1122,7 @@ Adicione classes de cores variadas às caixas dos ramos para melhor visualizaç�
 3. ELEMENTOS PERMITIDOS NO HTML:
 - Cada nó (ramificação) deve ter um título curto <h2> e um parágrafo descritivo <p> explicativo ou com tópicos simples.
 - Use emojis nos títulos dos ramos para torná-los visuais e intuitivos.
-- <div class="pagebreak"></div> para quebras de página caso o mapa mental precise de uma nova página (folha A4) para continuar outro assunto.
+- Deixe o layout distribuir o conteúdo de forma compacta e fluida. NUNCA insira quebras de página artificiais forçadas como <div class="pagebreak"></div> entre seções ou nós; mantenha os ramos agrupados harmonicamente sem criar páginas vazias.
 
 HTML BASE QUE VOCÊ DEVE RETORNAR:
 <!DOCTYPE html>
@@ -926,6 +1165,27 @@ Retorne APENAS o código HTML completo final, sem blocos de texto explicativos a
         background-color: #fdfdfb;
       }
       html { background-color: #f8fafc; }
+    }
+    @media print {
+      body {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background-color: #ffffff !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      .mindmap-container {
+        height: auto !important;
+        min-height: 600px !important;
+        padding: 10px 0 !important;
+      }
+      .mindmap-node, .mindmap-center {
+        box-shadow: 2px 2px 0px #1e293b !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
     }
     .mindmap-container {
       display: flex;
@@ -1074,6 +1334,17 @@ Retorne APENAS o código HTML completo final, sem blocos de texto explicativos a
       font-size: 7.5pt;
       border: 1px solid #cbd5e1;
     }
+    .mindmap-node .card {
+      padding: 6px 8px;
+      margin: 6px 0;
+      border-radius: 6px;
+      border: 1.2px solid #1e293b;
+      background-color: #ffffff;
+      font-size: 7.5pt;
+      line-height: 1.3;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
     .mindmap-node .info, .mindmap-node .what, .mindmap-node .warn, .mindmap-node .crit {
       padding: 6px 8px;
       margin: 6px 0;
@@ -1107,9 +1378,12 @@ Retorne APENAS o código HTML completo final, sem blocos de texto explicativos a
     .column-right .mindmap-node::after {
       left: -142px;
     }
-    .pagebreak { page-break-before: always; clear: both; }`
+    .pagebreak { page-break-before: always; break-before: page; clear: both; }`
   }
 };
+
+// Alias editorial para executive (tema editorial serifado) garantindo compatibilidade total
+THEME_CONFIGS.editorial = THEME_CONFIGS.executive;
 
 export const FORMAT_THEMES = {
   pdf: [

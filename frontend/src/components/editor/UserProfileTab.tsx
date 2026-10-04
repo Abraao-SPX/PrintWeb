@@ -82,10 +82,10 @@ export const UserProfileTab: React.FC<UserProfileTabProps> = ({
                 Status da Conta
               </label>
               <div className="flex items-center gap-3">
-                {userProfile?.emailVerified ? (
+                {userProfile?.emailVerified || userProfile?.role === "admin" ? (
                   <div className="inline-flex items-center gap-2 px-3 py-2 bg-emerald-100 text-emerald-900 border-2 border-emerald-900 rounded-lg text-xs font-bold shadow-[2px_2px_0px_#064e3b]">
                     <CheckCircle className="w-4 h-4" />
-                    E-mail Verificado (Acesso Liberado)
+                    {userProfile?.role === "admin" ? "Administrador (Acesso Total Liberado)" : "E-mail Verificado (Acesso Liberado)"}
                   </div>
                 ) : (
                   <div className="inline-flex items-center gap-2 px-3 py-2 bg-slate-50 text-slate-900 border border-slate-200 rounded-lg text-xs font-bold shadow-sm">
@@ -97,7 +97,7 @@ export const UserProfileTab: React.FC<UserProfileTabProps> = ({
             </div>
           </div>
 
-          {!userProfile?.emailVerified && (
+          {!userProfile?.emailVerified && userProfile?.role !== "admin" && (
             <div className="pt-6 border-t border-slate-100 space-y-4">
               <p className="text-sm text-slate-600 font-bold">
                 Verifique seu e-mail para utilizar o gerador de IA.

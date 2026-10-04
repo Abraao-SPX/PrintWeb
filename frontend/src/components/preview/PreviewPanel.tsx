@@ -70,9 +70,9 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
           {selectedFormat !== "mindmap" && (
             <span
               className="px-2 py-0.5 bg-slate-100 border border-slate-300 text-slate-700 rounded-md text-[11px] font-bold"
-              title="Quantidade estimada de folhas A4"
+              title="Estimativa com base na altura útil de ~267mm (A4 com margens de 15mm/20mm)"
             >
-              📄 {pageCount} {pageCount === 1 ? "folha A4" : "folhas A4"}
+              📄 ≈ {pageCount} {pageCount === 1 ? "folha A4" : "folhas A4"}
             </span>
           )}
         </div>
@@ -82,8 +82,9 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
           {selectedFormat !== "mindmap" && insertPageBreak && (
             <button
               onClick={insertPageBreak}
-              className="p-2 hover:bg-slate-200 text-slate-900 rounded-lg flex items-center gap-1.5 text-xs font-bold transition-all cursor-pointer border border-dashed border-slate-400 bg-slate-50"
+              className="p-2 hover:bg-slate-200 active:scale-95 text-slate-900 rounded-lg flex items-center gap-1.5 text-xs font-bold transition-all cursor-pointer border border-dashed border-slate-400 bg-slate-50"
               title="Inserir quebra de página A4 manual"
+              aria-label="Inserir quebra de página A4"
               id="insert-pagebreak-btn"
             >
               <span>✂</span>
@@ -95,6 +96,7 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
             onClick={() => setPreviewExpanded(!previewExpanded)}
             className="p-2 hover:bg-slate-200 text-slate-900 rounded-lg flex items-center gap-2 text-xs font-bold transition-all cursor-pointer border-2 border-transparent hover:border-slate-200"
             title={previewExpanded ? "Restaurar layout" : "Expandir para Tela Cheia"}
+            aria-label={previewExpanded ? "Restaurar layout" : "Expandir para Tela Cheia"}
           >
             {previewExpanded ? (
               <Minimize className="w-4 h-4 text-slate-900" />
@@ -108,8 +110,9 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
 
           <button
             onClick={triggerPrint}
-            className="p-2 hover:bg-slate-200 text-slate-900 rounded-lg flex items-center gap-2 text-xs font-bold transition-all cursor-pointer border-2 border-transparent hover:border-slate-200"
-            title="Imprimir ou salvar PDF pelo navegador"
+            className="p-2 hover:bg-slate-200 active:bg-slate-300 text-slate-900 rounded-lg flex items-center gap-2 text-xs font-bold transition-all cursor-pointer border-2 border-transparent hover:border-slate-200"
+            title="Imprimir documento em alta definição (A4 / Impressora)"
+            aria-label="Imprimir documento"
             id="print-btn"
           >
             <Printer className="w-4 h-4 text-slate-900" />
@@ -118,8 +121,9 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
 
           <button
             onClick={downloadPdf}
-            className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-lg flex items-center gap-2 text-xs font-bold transition-all cursor-pointer shadow-sm border border-slate-200 hover:-translate-y-0.5 hover:shadow-none"
-            title="Baixar PDF gerado de alta qualidade"
+            className="px-4 py-2 bg-slate-900 hover:bg-slate-800 active:bg-slate-950 text-white rounded-lg flex items-center gap-2 text-xs font-bold transition-all cursor-pointer shadow-sm border border-slate-200 hover:-translate-y-0.5 active:translate-y-0 hover:shadow-none"
+            title="Exportar como PDF vetorial de alta definição (via janela de impressão)"
+            aria-label="Exportar como PDF"
             id="download-pdf-btn"
           >
             <Download className="w-4 h-4" />

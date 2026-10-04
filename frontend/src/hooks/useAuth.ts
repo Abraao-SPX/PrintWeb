@@ -1,12 +1,23 @@
 import { useState, useEffect } from "react";
 import type { FormEvent } from "react";
 
+export interface UserProfile {
+  id: number;
+  username: string;
+  email: string;
+  role: string;
+  emailVerified: boolean;
+  isPremium?: boolean;
+  aiUsageCount?: number;
+  subscriptionExpiresAt?: string | null;
+}
+
 export function useAuth(showToast: (msg: string, type: "success" | "error" | "info") => void) {
   const [token, setToken] = useState<string | null>(null);
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
   const [username, setUsername] = useState<string>("");
   const [userEmail, setUserEmail] = useState<string>("");
-  const [userProfile, setUserProfile] = useState<{ id: number; username: string; email: string; role: string; emailVerified: boolean } | null>(null);
+  const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   
   const [showLanding, setShowLanding] = useState<boolean>(!localStorage.getItem("printweb_token"));
   const [authModalOpen, setAuthModalOpen] = useState<boolean>(false);
@@ -168,15 +179,20 @@ export function useAuth(showToast: (msg: string, type: "success" | "error" | "in
   };
 
   const handleRequestVerification = async () => {
-    if (!token) return;
+    const activeToken = token || localStorage.getItem("printweb_token");
+    if (!activeToken) return;
     try {
       const res = await fetch("/request-verification", {
         method: "POST",
-        headers: { Authorization: `Bearer ${token}` },
+        headers: { Authorization: `Bearer ${activeToken}` },
       });
       const data = await res.json();
       if (res.ok) {
         showToast(data.message || "Código enviado!", "success");
+        if (data.simulation && data.code) {
+          setVerificationInput(data.code);
+          showToast(`Modo Simulação: Código de teste ${data.code} preenchido automaticamente!`, "info");
+        }
       } else {
         showToast(data.error || "Erro ao solicitar código", "error");
       }
@@ -186,13 +202,14 @@ export function useAuth(showToast: (msg: string, type: "success" | "error" | "in
   };
 
   const handleVerifyCode = async () => {
-    if (!token) return;
+    const activeToken = token || localStorage.getItem("printweb_token");
+    if (!activeToken) return;
     try {
       const res = await fetch("/verify-email", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${activeToken}`,
         },
         body: JSON.stringify({ code: verificationInput }),
       });
@@ -200,7 +217,8 @@ export function useAuth(showToast: (msg: string, type: "success" | "error" | "in
       if (res.ok) {
         showToast(data.message || "E-mail verificado!", "success");
         setVerificationInput("");
-        fetchProtectedProfile(token);
+        await fetchProtectedProfile(activeToken);
+        window.dispatchEvent(new CustomEvent('printweb_profile_updated'));
       } else {
         showToast(data.error || "Código inválido", "error");
       }
@@ -229,12 +247,21 @@ export function useAuth(showToast: (msg: string, type: "success" | "error" | "in
       handleLogoutLocal();
     };
 
+    const handleProfileUpdated = () => {
+      const currentToken = localStorage.getItem("printweb_token");
+      if (currentToken) {
+        fetchProtectedProfile(currentToken);
+      }
+    };
+
     window.addEventListener('printweb_token_refreshed', handleTokenRefreshed);
     window.addEventListener('printweb_unauthorized', handleUnauthorized);
+    window.addEventListener('printweb_profile_updated', handleProfileUpdated);
 
     return () => {
       window.removeEventListener('printweb_token_refreshed', handleTokenRefreshed);
       window.removeEventListener('printweb_unauthorized', handleUnauthorized);
+      window.removeEventListener('printweb_profile_updated', handleProfileUpdated);
     };
   }, []);
 

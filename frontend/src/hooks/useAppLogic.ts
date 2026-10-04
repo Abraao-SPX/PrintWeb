@@ -7,6 +7,8 @@ import {
   SAMPLE_MINDMAP
 } from "../themes";
 import { formatMindMapHTML } from "../utils/formatters";
+import { triggerPrint as printDocument, downloadPdf as savePdf } from "../services/printService";
+import { getPrintCss } from "../services/printLayout";
 
 declare var html2pdf: any;
 
@@ -155,12 +157,30 @@ export function useAppLogic() {
     const iframe = iframeRef.current;
     if (iframe && iframe.contentWindow) {
       const doc = iframe.contentWindow.document;
-      const breakHtml = `<div class="pagebreak" contenteditable="false" data-pagebreak="true"><span class="pagebreak-label">✂ 📄 QUEBRA DE PÁGINA (A4) ✂</span><button class="pagebreak-del" title="Excluir quebra" onclick="this.parentElement.remove(); document.getElementById('editor-content').dispatchEvent(new Event('input', {bubbles:true}));">✕ Excluir</button></div><p><br></p>`;
-      doc.execCommand("insertHTML", false, breakHtml);
       const editor = doc.getElementById("editor-content");
-      if (editor) {
-        editor.dispatchEvent(new Event("input", { bubbles: true }));
+      if (!editor) return;
+
+      const breakHtml = `<div class="pagebreak" contenteditable="false" data-pagebreak="true"><span class="pagebreak-label">✂ 📄 QUEBRA DE PÁGINA (A4) ✂</span><button class="pagebreak-del" title="Excluir quebra" onclick="this.parentElement.remove(); document.getElementById('editor-content').dispatchEvent(new Event('input', {bubbles:true}));">✕ Excluir</button></div><p><br></p>`;
+
+      const sel = iframe.contentWindow.getSelection();
+      let inserted = false;
+      if (sel && sel.rangeCount > 0) {
+        const range = sel.getRangeAt(0);
+        if (editor.contains(range.commonAncestorContainer)) {
+          doc.execCommand("insertHTML", false, breakHtml);
+          inserted = true;
+        }
       }
+
+      if (!inserted) {
+        const temp = doc.createElement("div");
+        temp.innerHTML = breakHtml;
+        while (temp.firstChild) {
+          editor.appendChild(temp.firstChild);
+        }
+      }
+
+      editor.dispatchEvent(new Event("input", { bubbles: true }));
       iframe.contentWindow.focus();
       showToast("Quebra de página A4 inserida!", "info");
     }
@@ -713,6 +733,13 @@ export function useAppLogic() {
   };
 
   const generateWithAI = () => {
+    const activeToken = auth.token || localStorage.getItem("printweb_token");
+    if (!activeToken) {
+      showToast("Por favor, faça login ou cadastre-se para gerar materiais com IA.", "info");
+      auth.setAuthModalOpen(true);
+      return;
+    }
+
     if (!aiNotes.trim()) {
       showToast("Escreva o assunto ou anotações para gerar.", "error");
       return;
@@ -775,7 +802,7 @@ ${themePrompt}`;
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            Authorization: auth.token ? `Bearer ${auth.token}` : "",
+            Authorization: `Bearer ${activeToken}`,
           },
           body: JSON.stringify({
             notes: aiNotes,
@@ -785,7 +812,7 @@ ${themePrompt}`;
           }),
         });
 
-        const data = await res.json();
+        const data = await res.json().catch(() => ({}));
         if (res.ok) {
           setHtmlContent(data.htmlContent);
           setMindmapHtmlContent("");
@@ -796,7 +823,7 @@ ${themePrompt}`;
               : aiMode === "quiz"
               ? `Simulado - ${aiNotes.slice(0, 30)}...`
               : `Ficha - ${aiNotes.slice(0, 30)}...`;
-          const match = data.htmlContent.match(/<h1>([^<]+)<\/h1>/i);
+          const match = data.htmlContent?.match(/<h1>([^<]+)<\/h1>/i);
           if (match && match[1]) {
             newTitle = match[1].trim();
           }
@@ -808,6 +835,12 @@ ${themePrompt}`;
 
           setActiveTab("editor");
           showToast("Ficha de estudos gerada com perfeição!", "success");
+        } else if (res.status === 401) {
+          showToast("Sessão expirada. Por favor, faça login novamente.", "error");
+          auth.setAuthModalOpen(true);
+        } else if (res.status === 403) {
+          showToast(data.error || "Acesso negado. Por favor, verifique seu e-mail.", "error");
+          setActiveTab("profile");
         } else {
           showToast(data.error || "Falha ao gerar o material.", "error");
         }
@@ -925,6 +958,7 @@ ${themePrompt}
           if (editorNode && editorNode.innerHTML !== displayHtml) {
             const scrollTop = iframe.contentWindow?.scrollY || 0;
             editorNode.innerHTML = displayHtml;
+            iframe.contentWindow?.dispatchEvent(new Event("document-content-updated"));
             if (scrollTop > 0) {
               iframe.contentWindow?.scrollTo(0, scrollTop);
             }
@@ -961,11 +995,12 @@ ${themePrompt}
               min-height: 100%;
             }
             body {
-              max-width: ${previewExpanded && isMindMap ? "100%" : isMindMap ? "1120px" : "794px"};
+              max-width: ${previewExpanded && isMindMap ? "100%" : isMindMap ? "1120px" : "210mm"};
+              width: ${isMindMap ? "1120px" : "210mm"};
               margin: 0 auto;
               background-color: #ffffff;
-              min-height: ${isMindMap ? "794px" : "1123px"};
-              padding: ${previewExpanded && isMindMap ? "24px" : isMindMap ? "24px" : "40px"};
+              min-height: ${isMindMap ? "794px" : "297mm"};
+              padding: ${previewExpanded && isMindMap ? "24px" : isMindMap ? "24px" : "15mm 20mm"};
               box-sizing: border-box;
               box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
               border-radius: 4px;
@@ -1059,7 +1094,7 @@ ${themePrompt}
             }
             .a4-page-badge {
               position: absolute;
-              right: 12px;
+              left: 12px;
               top: -12px;
               background: #f1f5f9;
               border: 1px solid #cbd5e1;
@@ -1068,80 +1103,42 @@ ${themePrompt}
               font-weight: bold;
               padding: 2px 8px;
               border-radius: 10px;
-              font-family: sans-serif;
+              font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
               pointer-events: auto;
               box-shadow: 0 1px 3px rgba(0,0,0,0.08);
             }
             .a4-collision-warning {
-              outline: 2px solid #ef4444 !important;
-              background-color: rgba(254, 226, 226, 0.2) !important;
+              outline: 2px dashed #f59e0b !important;
+              outline-offset: 4px !important;
+              background-color: rgba(254, 243, 199, 0.25) !important;
               border-radius: 4px !important;
+              transition: outline 0.2s ease, background-color 0.2s ease;
             }
             .a4-collision-badge {
               position: absolute;
               right: 12px;
+              top: -14px;
               background: #ef4444;
               color: white;
-              font-size: 10px;
-              font-weight: bold;
-              padding: 4px 10px;
+              font-size: 11px;
+              font-weight: 700;
+              padding: 3px 10px;
               border-radius: 6px;
-              font-family: sans-serif;
+              font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
               pointer-events: auto;
               cursor: pointer;
               box-shadow: 0 2px 6px rgba(239, 68, 68, 0.35);
-              display: flex;
+              display: inline-flex;
               align-items: center;
               gap: 4px;
               z-index: 100;
+              border: none;
+              transition: all 0.2s ease;
             }
             .a4-collision-badge:hover {
               background: #dc2626;
-            }
-            @media print {
-              @page {
-                size: A4 portrait;
-                margin: 15mm 20mm;
-              }
-              html, body {
-                width: 100% !important;
-                max-width: 100% !important;
-                margin: 0 !important;
-                padding: 0 !important;
-                background: #ffffff !important;
-                -webkit-print-color-adjust: exact !important;
-                print-color-adjust: exact !important;
-                box-shadow: none !important;
-                border: none !important;
-              }
-              h1, h2, h3, h4, h5, h6 {
-                break-after: avoid !important;
-                page-break-after: avoid !important;
-                break-inside: avoid !important;
-                page-break-inside: avoid !important;
-              }
-              .info, .what, .warn, .crit, blockquote, .card, table, tr, figure, img, .resizable-img-container, .codewrap {
-                break-inside: avoid !important;
-                page-break-inside: avoid !important;
-              }
-              p, li {
-                orphans: 3 !important;
-                widows: 3 !important;
-              }
-              .pagebreak {
-                break-before: page !important;
-                page-break-before: always !important;
-                display: block !important;
-                height: 0 !important;
-                min-height: 0 !important;
-                margin: 0 !important;
-                padding: 0 !important;
-                border: none !important;
-                visibility: hidden !important;
-              }
-              .pagebreak-label, .pagebreak-del, #page-guides-container, .a4-collision-badge, .a4-page-boundary {
-                display: none !important;
-              }
+              transform: translateY(-1px);
+              box-shadow: 0 4px 10px rgba(239, 68, 68, 0.5);
             }
             .mindmap-node {
               position: relative;
@@ -1239,6 +1236,16 @@ ${themePrompt}
               z-index: 9999 !important;
             }
             ${config.css}
+            ${getPrintCss(isMindMap)}
+            ${!isMindMap ? `
+              @media screen {
+                body { width: 210mm; max-width: none; padding: 15mm 20mm; margin: 0 auto; }
+                .pagebreak:not([data-pagebreak="true"]) { display: none !important; }
+                #editor-content { overflow-wrap: anywhere; }
+                table { table-layout: fixed; max-width: 100%; }
+                th, td { white-space: normal; overflow-wrap: anywhere; }
+              }
+            ` : ""}
             ${
               previewExpanded && isMindMap
                 ? `
@@ -1687,69 +1694,65 @@ ${themePrompt}
               return;
             }
 
-            // Altura padrão de 1 página A4 a 96 DPI (~297mm)
-            const PAGE_HEIGHT = 1123;
-            const totalHeight = Math.max(editor.scrollHeight, document.body.scrollHeight);
-            container.style.height = totalHeight + 'px';
-
-            if (totalHeight <= PAGE_HEIGHT) {
-              window.parent.postMessage({ type: 'PAGE_COUNT_UPDATE', count: 1 }, window.location.origin);
-              return;
-            }
-
-            const pageBreaks = Array.from(editor.querySelectorAll('.pagebreak'));
-            const allElements = Array.from(editor.querySelectorAll('h1, h2, h3, h4, h5, h6, p, blockquote, .info, .what, .warn, .crit, table, tr, figure, img, ul, ol, li, .codewrap, .card'));
-
+            // Printable A4 height: 297mm minus the 15mm top/bottom margins.
+            // These guides are estimates; the print engine also moves headings and rows.
+            const PAGE_HEIGHT = 267 * 96 / 25.4;
+            const bodyRect = document.body.getBoundingClientRect();
+            const editorRect = editor.getBoundingClientRect();
+            const editorTop = editorRect.top - bodyRect.top;
+            const totalHeight = Math.max(editor.scrollHeight, editorRect.height);
+            container.style.height = (editorTop + totalHeight) + 'px';
+            const pageBreaks = Array.from(editor.querySelectorAll('.pagebreak[data-pagebreak="true"]'));
+            const candidateElements = Array.from(editor.querySelectorAll('h1, h2, h3, h4, h5, h6, p, blockquote, .card, table, .info, .what, .warn, .crit, ul, ol, pre, .codewrap, figure, img, .resizable-img-container'));
             let currentPageStart = 0;
             let pageNumber = 1;
-            const bodyRect = document.body.getBoundingClientRect();
-
-            while (currentPageStart < totalHeight) {
+            let nextBreak = 0;
+            while (currentPageStart + PAGE_HEIGHT < totalHeight || nextBreak < pageBreaks.length) {
               const pageNaturalEnd = currentPageStart + PAGE_HEIGHT;
+              const manualBreak = pageBreaks[nextBreak];
+              const breakRect = manualBreak && manualBreak.getBoundingClientRect();
+              const breakTop = breakRect ? breakRect.top - editorRect.top : Infinity;
+              if (breakTop < pageNaturalEnd) {
+                currentPageStart = Math.max(currentPageStart, breakRect.bottom - editorRect.top);
+                nextBreak++;
+                if (breakTop > 0 && currentPageStart < totalHeight) pageNumber++;
+              } else if (pageNaturalEnd < totalHeight) {
+                const boundary = document.createElement('div');
+                boundary.className = 'a4-page-boundary';
+                boundary.style.top = (editorTop + pageNaturalEnd) + 'px';
 
-              const manualBreak = pageBreaks.find(function(pb) {
-                const pbRect = pb.getBoundingClientRect();
-                const top = pbRect.top - bodyRect.top;
-                return top >= currentPageStart && top < pageNaturalEnd;
-              });
+                const badge = document.createElement('div');
+                badge.className = 'a4-page-badge';
+                badge.textContent = '📄 Fim estimado da pág. ' + pageNumber;
+                boundary.appendChild(badge);
 
-              if (manualBreak) {
-                const pbRect = manualBreak.getBoundingClientRect();
-                currentPageStart = (pbRect.bottom - bodyRect.top);
-                pageNumber++;
-              } else {
-                if (pageNaturalEnd < totalHeight) {
-                  const boundary = document.createElement('div');
-                  boundary.className = 'a4-page-boundary';
-                  boundary.style.top = pageNaturalEnd + 'px';
-
-                  const badge = document.createElement('div');
-                  badge.className = 'a4-page-badge';
-                  badge.textContent = 'Fim da Pág. ' + pageNumber + ' (A4)';
-                  boundary.appendChild(badge);
-
-                  let collidingEl = null;
-                  for (let i = 0; i < allElements.length; i++) {
-                    const el = allElements[i];
-                    const r = el.getBoundingClientRect();
-                    const top = r.top - bodyRect.top;
-                    const bottom = r.bottom - bodyRect.top;
-                    if (top < pageNaturalEnd && bottom > pageNaturalEnd) {
-                      collidingEl = el;
-                      break;
-                    }
+                // Collision detection: find block element crossing the estimated boundary
+                let collidingEl = null;
+                for (let i = 0; i < candidateElements.length; i++) {
+                  const el = candidateElements[i];
+                  if (el.closest('.pagebreak')) continue;
+                  const r = el.getBoundingClientRect();
+                  const elTop = r.top - editorRect.top;
+                  const elBottom = r.bottom - editorRect.top;
+                  if (elTop < pageNaturalEnd && elBottom > pageNaturalEnd) {
+                    collidingEl = el;
+                    break;
                   }
+                }
 
-                  if (collidingEl) {
-                    const parentBox = collidingEl.closest('.info, .what, .warn, .crit, blockquote, table, .card');
-                    const targetToBreak = (parentBox && parentBox !== editor) ? parentBox : collidingEl;
+                if (collidingEl) {
+                  const parentBox = collidingEl.closest('.info, .what, .warn, .crit, blockquote, table, .card, pre, ul, ol, p, h1, h2, h3, h4, h5, h6');
+                  const targetToBreak = (parentBox && parentBox !== editor) ? parentBox : collidingEl;
+                  const prevSibling = targetToBreak.previousElementSibling;
+                  const isAlreadyBroken = prevSibling && prevSibling.classList.contains('pagebreak');
 
+                  if (!isAlreadyBroken) {
                     targetToBreak.classList.add('a4-collision-warning');
 
                     const warningBtn = document.createElement('button');
                     warningBtn.className = 'a4-collision-badge';
-                    warningBtn.title = 'Texto ou bloco atravessa a margem da folha. Clique para quebrar a página aqui.';
-                    warningBtn.innerHTML = '✂ Quebrar Página Aqui';
+                    warningBtn.title = 'Conteúdo cruza o limite estimado da folha A4. Clique para inserir quebra de página aqui.';
+                    warningBtn.innerHTML = '<span>✂</span><span>Quebrar Página Aqui</span>';
 
                     warningBtn.addEventListener('click', function(e) {
                       e.stopPropagation();
@@ -1765,14 +1768,12 @@ ${themePrompt}
 
                     boundary.appendChild(warningBtn);
                   }
-
-                  container.appendChild(boundary);
-                  currentPageStart = pageNaturalEnd;
-                  pageNumber++;
-                } else {
-                  break;
                 }
-              }
+
+                container.appendChild(boundary);
+                currentPageStart = pageNaturalEnd;
+                pageNumber++;
+              } else break;
             }
 
             window.parent.postMessage({ type: 'PAGE_COUNT_UPDATE', count: pageNumber }, window.location.origin);
@@ -1786,193 +1787,28 @@ ${themePrompt}
 
           editorContent.addEventListener('input', schedulePageGuideUpdate);
           window.addEventListener('resize', schedulePageGuideUpdate);
+          window.addEventListener('document-content-updated', schedulePageGuideUpdate);
+          editorContent.addEventListener('load', schedulePageGuideUpdate, true);
+          new ResizeObserver(schedulePageGuideUpdate).observe(editorContent);
+          document.fonts.ready.then(schedulePageGuideUpdate);
           setTimeout(updateA4PageGuides, 300);
         </script>
       </html>
     `;
   };
 
+  const getPrintOptions = () => ({
+    themeConfig: THEME_CONFIGS[selectedTheme] || THEME_CONFIGS["classic"],
+    selectedFormat, htmlContent, mindmapHtmlContent, title,
+    watermark: !auth.isAuthenticated || !auth.userProfile?.isPremium,
+    showToast, formatMindMapHTML, getCleanHtmlContent,
+  });
+
   const triggerPrint = () => {
-    const config = THEME_CONFIGS[selectedTheme] || THEME_CONFIGS["classic"];
-    const displayHtml = selectedFormat === "mindmap" ? mindmapHtmlContent || formatMindMapHTML(htmlContent) : getCleanHtmlContent();
-    const printHtml = `
-      <!DOCTYPE html>
-      <html lang="pt-BR">
-        <head>
-          <meta charset="UTF-8">
-          <title>${title}</title>
-          <link rel="preconnect" href="https://fonts.googleapis.com">
-          <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-          <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Fira+Code:wght@300..700&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Outfit:wght@100..900&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
-          <style>
-            ${config.css}
-            @page {
-              size: ${selectedFormat === "mindmap" ? "A4 landscape" : "A4 portrait"};
-              margin: 15mm 20mm;
-            }
-            @media print {
-              html, body {
-                width: 100% !important;
-                max-width: 100% !important;
-                margin: 0 !important;
-                padding: 0 !important;
-                background: #ffffff !important;
-                -webkit-print-color-adjust: exact !important;
-                print-color-adjust: exact !important;
-                box-shadow: none !important;
-                border: none !important;
-              }
-              h1, h2, h3, h4, h5, h6 {
-                break-after: avoid !important;
-                page-break-after: avoid !important;
-                break-inside: avoid !important;
-                page-break-inside: avoid !important;
-              }
-              .info, .what, .warn, .crit, blockquote, .card, table, tr, figure, img, .resizable-img-container, .codewrap {
-                break-inside: avoid !important;
-                page-break-inside: avoid !important;
-              }
-              p, li {
-                orphans: 3 !important;
-                widows: 3 !important;
-              }
-              .pagebreak {
-                break-before: page !important;
-                page-break-before: always !important;
-                display: block !important;
-                height: 0 !important;
-                min-height: 0 !important;
-                margin: 0 !important;
-                padding: 0 !important;
-                border: none !important;
-                visibility: hidden !important;
-              }
-              .pagebreak-label, .pagebreak-del, #page-guides-container, .a4-collision-badge, .a4-page-boundary {
-                display: none !important;
-              }
-            }
-          </style>
-        </head>
-        <body style="outline: none;" class="${!auth.isAuthenticated || !auth.userProfile?.isPremium ? 'free-watermark' : ''}">
-          ${displayHtml}
-        </body>
-      </html>
-    `;
-    const printWindow = window.open("", "_blank");
-    if (printWindow) {
-      printWindow.document.open();
-      printWindow.document.write(printHtml);
-      printWindow.document.close();
-      printWindow.focus();
-      setTimeout(function () {
-        printWindow.print();
-      }, 500);
-    } else {
-      showToast("Erro ao abrir caixa de impressão. Tente baixar o PDF.", "error");
-    }
+    showToast("Abrindo visualização de impressão...", "info");
+    printDocument(getPrintOptions());
   };
-
-  const downloadPdf = () => {
-    if (typeof window.html2pdf === "undefined" && typeof html2pdf === "undefined") {
-      showToast("Biblioteca PDF ainda não carregada. Aguarde.", "error");
-      return;
-    }
-
-    const config = THEME_CONFIGS[selectedTheme] || THEME_CONFIGS["classic"];
-    const displayHtml = selectedFormat === "mindmap" ? mindmapHtmlContent || formatMindMapHTML(htmlContent) : getCleanHtmlContent();
-
-    const overrideStyle = `
-      <style>
-        body {
-          max-width: none !important;
-          margin: 0 !important;
-          padding: 0 !important;
-          box-shadow: none !important;
-          border: none !important;
-          background: #ffffff !important;
-        }
-        html { background: #ffffff !important; }
-        h1, h2, h3, h4, h5, h6 {
-          break-after: avoid !important;
-          page-break-after: avoid !important;
-          break-inside: avoid !important;
-          page-break-inside: avoid !important;
-        }
-        .info, .what, .warn, .crit, blockquote, .card, table, tr, figure, img, .resizable-img-container, .codewrap {
-          break-inside: avoid !important;
-          page-break-inside: avoid !important;
-        }
-        p, li {
-          orphans: 3 !important;
-          widows: 3 !important;
-        }
-        .pagebreak {
-          break-before: page !important;
-          page-break-before: always !important;
-          display: block !important;
-          height: 0 !important;
-          min-height: 0 !important;
-          margin: 0 !important;
-          padding: 0 !important;
-          border: none !important;
-          visibility: hidden !important;
-        }
-        .pagebreak-label, .pagebreak-del, #page-guides-container, .a4-collision-badge, .a4-page-boundary {
-          display: none !important;
-        }
-      </style>
-    `;
-
-    const finalHTMLForDownload = `
-      <!DOCTYPE html>
-      <html lang="pt-BR">
-        <head>
-          <meta charset="UTF-8">
-          <link rel="preconnect" href="https://fonts.googleapis.com">
-          <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-          <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Fira+Code:wght@300..700&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Outfit:wght@100..900&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
-          <style>
-            ${config.css}
-          </style>
-          ${overrideStyle}
-        </head>
-        <body style="outline: none;" class="${!auth.isAuthenticated || !auth.userProfile?.isPremium ? 'free-watermark' : ''}">
-          ${displayHtml}
-        </body>
-      </html>
-    `;
-
-    const options = {
-      margin: selectedFormat === "mindmap" ? [10, 10, 10, 10] : [15, 15, 15, 15],
-      filename: `${title.toLowerCase().replace(/[^a-z0-9\u00C0-\u00FF]+/g, "_")}.pdf`,
-      image: { type: "jpeg", quality: 0.98 },
-      html2canvas: { scale: 2, useCORS: true, logging: false, windowWidth: 794 },
-      jsPDF: {
-        unit: "mm",
-        format: "a4",
-        orientation: selectedFormat === "mindmap" ? "landscape" : "portrait",
-      },
-      pagebreak: {
-        mode: ["avoid-all", "css", "legacy"],
-        avoid: [
-          "h1", "h2", "h3", "h4", "h5", "h6",
-          "p", "blockquote",
-          ".info", ".what", ".warn", ".crit", ".card",
-          "table", "tr", "figure", "img", ".codewrap"
-        ],
-      },
-    };
-
-    html2pdf()
-      .set(options)
-      .from(finalHTMLForDownload)
-      .save()
-      .then(() => showToast("PDF baixado com sucesso!", "success"))
-      .catch((err: any) => {
-        console.error(err);
-        showToast("Erro ao processar PDF.", "error");
-      });
-  };
+  const downloadPdf = () => savePdf(getPrintOptions());
 
   const downloadImage = () => {
     showToast("Gerando imagem PNG...", "info");
@@ -2036,8 +1872,10 @@ ${themePrompt}
   };
 
   const askTutor = async (question: string): Promise<string> => {
-    if (!auth.isAuthenticated || !auth.token) {
+    const activeToken = auth.token || localStorage.getItem("printweb_token");
+    if (!activeToken) {
       showToast("Por favor, faça login para usar o Chat Tutor.", "info");
+      auth.setAuthModalOpen(true);
       return "Para utilizar o Tutor, você precisa estar logado na plataforma.";
     }
     
@@ -2048,7 +1886,7 @@ ${themePrompt}
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${auth.token}`,
+          Authorization: `Bearer ${activeToken}`,
         },
         body: JSON.stringify({
           question,
@@ -2056,12 +1894,20 @@ ${themePrompt}
         }),
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (res.ok && data.answer) {
         return data.answer;
+      } else if (res.status === 401) {
+        showToast("Sessão expirada. Faça login novamente.", "error");
+        auth.setAuthModalOpen(true);
+        return "Sua sessão expirou. Faça login novamente para continuar.";
+      } else if (res.status === 403) {
+        showToast(data.error || "Verificação de e-mail necessária.", "error");
+        setActiveTab("profile");
+        return data.error || "Por favor, verifique seu e-mail no perfil para usar o Tutor.";
       } else {
         showToast(data.error || "Erro ao consultar o tutor.", "error");
-        return "Desculpe, ocorreu um erro ao tentar entender sua dúvida.";
+        return data.error || "Desculpe, ocorreu um erro ao tentar entender sua dúvida.";
       }
     } catch (err) {
       console.error(err);
@@ -2071,8 +1917,10 @@ ${themePrompt}
   };
 
   const generatePartial = async (text: string): Promise<string | null> => {
-    if (!auth.isAuthenticated) {
+    const activeToken = auth.token || localStorage.getItem("printweb_token");
+    if (!activeToken) {
       showToast("Por favor, faça login para expandir textos.", "info");
+      auth.setAuthModalOpen(true);
       return null;
     }
     
@@ -2083,15 +1931,23 @@ ${themePrompt}
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${auth.token}`,
+          Authorization: `Bearer ${activeToken}`,
         },
         body: JSON.stringify({ text: safeText }),
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (res.ok && data.expandedText) {
         showToast("Texto expandido com sucesso!", "success");
         return data.expandedText;
+      } else if (res.status === 401) {
+        showToast("Sessão expirada. Faça login novamente.", "error");
+        auth.setAuthModalOpen(true);
+        return null;
+      } else if (res.status === 403) {
+        showToast(data.error || "Verificação de e-mail necessária.", "error");
+        setActiveTab("profile");
+        return null;
       } else {
         showToast(data.error || "Erro ao expandir texto.", "error");
         return null;
@@ -2104,8 +1960,10 @@ ${themePrompt}
   };
 
   const humanizeText = async (text: string): Promise<string | null> => {
-    if (!auth.isAuthenticated) {
+    const activeToken = auth.token || localStorage.getItem("printweb_token");
+    if (!activeToken) {
       showToast("Por favor, faça login para humanizar textos.", "info");
+      auth.setAuthModalOpen(true);
       return null;
     }
 
@@ -2115,12 +1973,12 @@ ${themePrompt}
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${auth.token}`,
+          Authorization: `Bearer ${activeToken}`,
         },
         body: JSON.stringify({ text }),
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (res.ok && data.humanizedText) {
         if (data.humanizedText.startsWith("Erro:")) {
           showToast(data.humanizedText, "error");
@@ -2128,6 +1986,14 @@ ${themePrompt}
           showToast("Texto humanizado com sucesso!", "success");
         }
         return data.humanizedText;
+      } else if (res.status === 401) {
+        showToast("Sessão expirada. Faça login novamente.", "error");
+        auth.setAuthModalOpen(true);
+        return null;
+      } else if (res.status === 403) {
+        showToast(data.error || "Verificação de e-mail necessária.", "error");
+        setActiveTab("profile");
+        return null;
       } else {
         showToast(data.error || "Erro ao humanizar texto.", "error");
         return null;

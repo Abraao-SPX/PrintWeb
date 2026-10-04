@@ -177,11 +177,15 @@ public class AuthService {
         }
 
         boolean emailSent = emailService.sendVerificationEmail(email, code);
+        logger.info("[VERIFICAÇÃO] Código de verificação para {}: {} (Enviado por e-mail: {})", email, code, emailSent);
 
-        return Map.of(
-            "message", "Código de verificação enviado.",
-            "simulation", !emailSent
-        );
+        java.util.Map<String, Object> resp = new java.util.HashMap<>();
+        resp.put("message", emailSent ? "Código de verificação enviado para seu e-mail." : "Código de verificação gerado.");
+        resp.put("simulation", !emailSent);
+        if (!emailSent) {
+            resp.put("code", code);
+        }
+        return resp;
     }
 
     public Map<String, String> verifyEmail(String email, String code) {

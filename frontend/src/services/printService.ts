@@ -1,74 +1,85 @@
-import { fetchWithAuth } from "./api";
+import { buildPrintDocument } from "./printLayout";
 
 interface PrintOptions {
-  themeConfig: any;
+  themeConfig: { css: string };
   selectedFormat: 'pdf' | 'mindmap';
   htmlContent: string;
   mindmapHtmlContent: string;
   title: string;
+  watermark?: boolean;
   showToast: (msg: string, type?: "success" | "error" | "info") => void;
   formatMindMapHTML: (htmlContent: string) => string;
   getCleanHtmlContent: (htmlContent: string) => string;
 }
 
-export const triggerPrint = (options: PrintOptions) => {
-  const { themeConfig, selectedFormat, mindmapHtmlContent, htmlContent, showToast, formatMindMapHTML, getCleanHtmlContent } = options;
-  
-  const displayHtml = selectedFormat === 'mindmap' 
-    ? (mindmapHtmlContent || formatMindMapHTML(htmlContent)) 
-    : getCleanHtmlContent(htmlContent);
-    
-  const printHtml = `
-    <!DOCTYPE html>
-    <html lang="pt-BR">
-      <head>
-        <meta charset="UTF-8">
-        <style>
-          @page {
-            size: A4;
-            margin: 20mm;
-          }
-          body {
-            -webkit-print-color-adjust: exact;
-            print-color-adjust: exact;
-          }
-          ${themeConfig.css}
-        </style>
-        <script>
-          window.PagedConfig = {
-            auto: true,
-            after: (flow) => {
-              window.print();
-            }
-          };
-        </script>
-        <script src="https://unpkg.com/pagedjs/dist/paged.polyfill.js"></script>
-      </head>
-      <body style="outline: none;">
-        ${displayHtml}
-      </body>
-    </html>
-  `;
-  
+async function waitForPrintAssets(doc: Document) {
+  const win = doc.defaultView;
+  const loaded = new Promise<void>(resolve => {
+    if (doc.readyState === "complete") {
+      resolve();
+    } else if (win) {
+      win.addEventListener("load", () => resolve(), { once: true });
+    } else {
+      doc.addEventListener("DOMContentLoaded", () => resolve(), { once: true });
+    }
+  });
+
+  let timeout: ReturnType<typeof setTimeout>;
+  // Aguarda carregamento do documento e das fontes Google Fonts com timeout de proteção
+  await Promise.race([
+    loaded.then(async () => {
+      if (doc.fonts) {
+        await doc.fonts.ready;
+      }
+    }),
+    new Promise<void>(resolve => {
+      timeout = setTimeout(resolve, 8000);
+    }),
+  ]);
+  clearTimeout(timeout!);
+}
+
+export const triggerPrint = (options: PrintOptions, isPdfDownload = false) => {
+  // Mantém window.open síncrono no evento de clique para contornar bloqueadores de pop-up
   const printWindow = window.open('', '_blank');
-  if (printWindow) {
-    printWindow.document.open();
-    printWindow.document.write(printHtml);
-    printWindow.document.close();
-    printWindow.focus();
-  } else {
-    showToast("Erro ao abrir caixa de impressão. Verifique se os pop-ups estão bloqueados.", "error");
+  if (!printWindow) {
+    options.showToast("Permita pop-ups para abrir a impressão e salvar o PDF.", "error");
+    return;
   }
+
+  if (!isPdfDownload) {
+    options.showToast("Abrindo diálogo de impressão...", "info");
+  }
+
+  try {
+    const displayHtml = options.selectedFormat === 'mindmap'
+      ? (options.mindmapHtmlContent || options.formatMindMapHTML(options.htmlContent))
+      : options.getCleanHtmlContent(options.htmlContent);
+
+    printWindow.document.open();
+    printWindow.document.write(buildPrintDocument({
+      title: options.title,
+      css: options.themeConfig.css,
+      html: displayHtml,
+      landscape: options.selectedFormat === 'mindmap',
+      watermark: options.watermark,
+    }));
+    printWindow.document.close();
+  } catch (_err) {
+    options.showToast("Não foi possível preparar o documento para impressão.", "error");
+    return;
+  }
+
+  void waitForPrintAssets(printWindow.document).then(() => {
+    if (printWindow.closed) return;
+    printWindow.focus();
+    printWindow.print();
+  }).catch(() => {
+    options.showToast("Não foi possível abrir a impressão. Tente novamente.", "error");
+  });
 };
 
 export const downloadPdf = (options: PrintOptions) => {
-  // Como o Paged.js é a engine oficial e perfeita para as quebras de página via CSS Paged Media,
-  // vamos direcionar o download direto para a janela de impressão nativa, 
-  // orientando o usuário a clicar em "Salvar como PDF".
-  options.showToast("Iniciando motor de impressão. Selecione 'Salvar como PDF' no destino.", "info");
-  
-  // Pequeno delay para o toast aparecer antes de travar a tela com o print
-  setTimeout(() => {
-    triggerPrint(options);
-  }, 1500);
+  options.showToast("Na janela de impressão, escolha ‘Salvar como PDF’ e desative cabeçalhos e rodapés.", "info");
+  triggerPrint(options, true);
 };
