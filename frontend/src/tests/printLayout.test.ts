@@ -59,10 +59,10 @@ describe('getPrintCss rules', () => {
   it('configures A4 paged media sizes and margins for portrait and landscape', async () => {
     const { getPrintCss } = await import('../services/printLayout');
     const portraitCss = getPrintCss(false);
-    expect(portraitCss).toContain('@page { size: A4 portrait; margin: 15mm 20mm; }');
+    expect(portraitCss).toContain('@page { size: A4 portrait; margin: 10mm 12mm 8mm 12mm; }');
 
     const landscapeCss = getPrintCss(true);
-    expect(landscapeCss).toContain('@page { size: A4 landscape; margin: 15mm 20mm; }');
+    expect(landscapeCss).toContain('@page { size: A4 landscape; margin: 10mm 12mm 8mm 12mm; }');
   });
 
   it('ensures callout boxes, cards, blockquotes and codewraps avoid break inside', async () => {

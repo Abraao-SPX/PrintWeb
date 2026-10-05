@@ -1209,7 +1209,7 @@ ${themePrompt}
             ${getPrintCss(isMindMap)}
             ${!isMindMap ? `
               @media screen {
-                body { width: 210mm; max-width: none; padding: 15mm 20mm; margin: 0 auto; }
+                body { width: 210mm; max-width: none; padding: 10mm 12mm 8mm 12mm; margin: 0 auto; }
                 .pagebreak:not([data-pagebreak="true"]) { display: none !important; }
                 #editor-content { overflow-wrap: anywhere; }
                 table { table-layout: fixed; max-width: 100%; }
@@ -1689,9 +1689,9 @@ ${themePrompt}
               return;
             }
 
-            // Printable A4 height: 297mm minus the 15mm top/bottom margins.
+            // Printable A4 height: 297mm minus the 18mm vertical margins (10mm top + 8mm bottom).
             // These guides are estimates; the print engine also moves headings and rows.
-            const PAGE_HEIGHT = 267 * 96 / 25.4;
+            const PAGE_HEIGHT = 279 * 96 / 25.4;
             const bodyRect = document.body.getBoundingClientRect();
             const editorRect = editor.getBoundingClientRect();
             const editorTop = editorRect.top - bodyRect.top;

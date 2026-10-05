@@ -3,7 +3,7 @@ import DOMPurify from "dompurify";
 export const PRINT_FONT_URL = "https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Fira+Code:wght@300..700&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Outfit:wght@100..900&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap";
 
 export const getPrintCss = (landscape = false) => `
-  @page { size: A4 ${landscape ? "landscape" : "portrait"}; margin: 15mm 20mm; }
+  @page { size: A4 ${landscape ? "landscape" : "portrait"}; margin: 10mm 12mm 8mm 12mm; }
   @media print {
     html, body, #editor-content {
       width: 100% !important; max-width: 100% !important;
@@ -188,7 +188,7 @@ export function buildPrintDocument(options: { title: string; css: string; html: 
   return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8">
     <title>${title}</title><link rel="stylesheet" href="${PRINT_FONT_URL}">
     <style>${options.css}
-      @media screen { body { box-sizing: content-box; width: ${options.landscape ? 257 : 170}mm; max-width: none; margin: 0 auto; padding: 15mm 20mm; } }
+      @media screen { body { box-sizing: content-box; width: ${options.landscape ? 273 : 186}mm; max-width: none; margin: 0 auto; padding: 10mm 12mm 8mm 12mm; } }
       ${getPrintCss(options.landscape)}
     </style></head><body class="${options.watermark ? "free-watermark" : ""}">${preparePrintContent(options.html, options.landscape)}</body></html>`;
 }

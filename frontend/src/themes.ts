@@ -68,11 +68,11 @@ HTML BASE QUE VOCÊ DEVE RETORNAR:
 Retorne APENAS o código HTML completo final, sem blocos de texto explicativos adicionais fora do código.`,
     css: `body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      font-size: 11pt;
-      line-height: 1.7;
+      font-size: 10pt;
+      line-height: 1.5;
       color: #1a202c;
       margin: 0;
-      padding: 40px;
+      padding: 24px;
       background-color: #faf9f6;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
@@ -80,9 +80,9 @@ Retorne APENAS o código HTML completo final, sem blocos de texto explicativos a
     @media screen {
       body {
         max-width: 850px;
-        margin: 30px auto;
+        margin: 20px auto;
         box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
-        border-radius: 12px;
+        border-radius: 8px;
         background-color: #faf9f6;
       }
       html { background-color: #e2e8f0; }
@@ -110,61 +110,61 @@ Retorne APENAS o código HTML completo final, sem blocos de texto explicativos a
         border: 1px solid #cbd5e1 !important;
       }
       table.lines th, table.lines td {
-        padding: 8px 10px !important;
+        padding: 5px 8px !important;
       }
     }
     h1 {
       font-family: 'Playfair Display', Georgia, serif;
-      font-size: 28pt;
+      font-size: 21pt;
       color: #0f172a;
-      border-bottom: 4px solid #d4af37;
-      padding-bottom: 10px;
+      border-bottom: 3px solid #d4af37;
+      padding-bottom: 8px;
       margin-top: 0;
-      margin-bottom: 24pt;
+      margin-bottom: 14pt;
       text-align: center;
       text-transform: uppercase;
-      letter-spacing: 2px;
+      letter-spacing: 1.5px;
     }
     h2 {
       font-family: 'Playfair Display', Georgia, serif;
-      font-size: 18pt;
+      font-size: 14pt;
       color: #1e293b;
-      margin-top: 24pt;
-      margin-bottom: 12pt;
-      padding-left: 12px;
+      margin-top: 16pt;
+      margin-bottom: 8pt;
+      padding-left: 10px;
       border-left: 4px solid #d4af37;
       page-break-after: avoid;
       break-after: avoid;
     }
     h3 {
-      font-size: 14pt;
+      font-size: 11.5pt;
       color: #334155;
-      margin-top: 18pt;
-      margin-bottom: 8pt;
+      margin-top: 12pt;
+      margin-bottom: 6pt;
       font-weight: 600;
       page-break-after: avoid;
       break-after: avoid;
     }
-    p { margin-top: 0; margin-bottom: 12pt; text-align: justify; }
+    p { margin-top: 0; margin-bottom: 8pt; text-align: justify; }
     strong { color: #0f172a; font-weight: 700; }
     a { color: #2563eb; text-decoration: none; border-bottom: 1px dotted #2563eb; }
     code {
       font-family: 'Fira Code', Consolas, monospace;
       background-color: #f1f5f9;
-      padding: 2px 6px;
-      border-radius: 4px;
-      font-size: 0.9em;
+      padding: 1.5px 5px;
+      border-radius: 3px;
+      font-size: 8.5pt;
       color: #0f172a;
     }
     .codewrap {
       background-color: #0f172a;
       color: #f8fafc;
-      padding: 15px;
-      border-radius: 8px;
+      padding: 10px 12px;
+      border-radius: 6px;
       overflow-x: auto;
       font-family: 'Fira Code', Consolas, monospace;
-      font-size: 9.5pt;
-      margin-bottom: 16pt;
+      font-size: 8.5pt;
+      margin-bottom: 10pt;
       box-shadow: inset 0 2px 4px rgba(0,0,0,0.3);
     }
     .codewrap .k { color: #c678dd; font-weight: bold; }
@@ -173,23 +173,27 @@ Retorne APENAS o código HTML completo final, sem blocos de texto explicativos a
     .codewrap .f { color: #61afef; }
     .codewrap .n { color: #d19a66; }
     .card {
-      padding: 16px 20px;
-      margin-bottom: 16pt;
-      border-radius: 8px;
+      padding: 8px 12px;
+      margin-bottom: 8pt;
+      border-radius: 6px;
       background-color: #ffffff;
       border: 1px solid #e2e8f0;
-      box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.02);
       break-inside: avoid;
       page-break-inside: avoid;
+      font-size: 9.5pt;
+      line-height: 1.45;
     }
     .info, .what, .warn, .crit {
-      padding: 16px 20px;
-      margin-bottom: 16pt;
-      border-radius: 8px;
+      padding: 8px 12px;
+      margin-bottom: 8pt;
+      border-radius: 6px;
       break-inside: avoid;
       page-break-inside: avoid;
-      box-shadow: 0 4px 6px rgba(0,0,0,0.02);
-      border-left: 5px solid;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+      border-left: 4px solid;
+      font-size: 9.5pt;
+      line-height: 1.45;
     }
     .info { background-color: #eff6ff; border-left-color: #3b82f6; color: #1e3a8a; }
     .what { background-color: #f0fdf4; border-left-color: #22c55e; color: #14532d; }
@@ -197,14 +201,14 @@ Retorne APENAS o código HTML completo final, sem blocos de texto explicativos a
     .crit { background-color: #fef2f2; border-left-color: #ef4444; color: #7f1d1d; }
     .tag {
       display: inline-block;
-      padding: 3px 10px;
-      border-radius: 12px;
-      font-size: 8pt;
+      padding: 1.5px 6px;
+      border-radius: 3px;
+      font-size: 7.5pt;
       font-weight: 700;
       text-transform: uppercase;
-      margin-right: 12px;
+      margin-right: 8px;
       color: white;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.3px;
     }
     .info .tag { background-color: #2563eb; background: linear-gradient(135deg, #3b82f6, #2563eb); }
     .what .tag { background-color: #16a34a; background: linear-gradient(135deg, #22c55e, #16a34a); }
@@ -213,21 +217,23 @@ Retorne APENAS o código HTML completo final, sem blocos de texto explicativos a
     table.lines {
       width: 100%;
       border-collapse: collapse;
-      margin-bottom: 16pt;
+      margin-bottom: 10pt;
       background-color: white;
-      border-radius: 8px;
+      border-radius: 6px;
       overflow: hidden;
       box-shadow: 0 0 0 1px #e2e8f0;
+      font-size: 8.5pt;
+      line-height: 1.4;
     }
     table.lines th {
       background-color: #0f172a;
       color: white;
-      padding: 12px;
+      padding: 6px 8px;
       text-align: left;
       font-weight: 600;
     }
     table.lines td {
-      padding: 12px;
+      padding: 5px 8px;
       border-bottom: 1px solid #e2e8f0;
     }
     table.lines tr:last-child td { border-bottom: none; }
@@ -346,14 +352,14 @@ Retorne APENAS o código HTML completo final, sem blocos de texto explicativos a
       }
     }
     h1 {
-      font-size: 32pt;
+      font-size: 22pt;
       color: #000000;
       border-bottom: 2px solid #000000;
-      padding-bottom: 15px;
+      padding-bottom: 8px;
       margin-top: 0;
-      margin-bottom: 40pt;
+      margin-bottom: 16pt;
       font-weight: 800;
-      letter-spacing: -1px;
+      letter-spacing: -0.5px;
     }
     h2 {
       font-size: 16pt;
@@ -793,10 +799,10 @@ Retorne APENAS o código HTML completo final, sem blocos de texto explicativos a
       }
     }
     h1 {
-      font-size: 32pt;
+      font-size: 22pt;
       color: #b91c1c;
       margin-top: 0;
-      margin-bottom: 28px;
+      margin-bottom: 14px;
       text-align: center;
       text-decoration: underline;
       text-decoration-style: wavy;
@@ -804,9 +810,9 @@ Retorne APENAS o código HTML completo final, sem blocos de texto explicativos a
       line-height: 1.2;
     }
     h2 {
-      font-size: 20pt;
+      font-size: 15pt;
       color: #1d4ed8;
-      margin-top: 28px;
+      margin-top: 18px;
       margin-bottom: 0px;
       background-color: #fef08a;
       display: inline-block;
@@ -1014,10 +1020,10 @@ Retorne APENAS o código HTML completo final, sem blocos de texto explicativos a
       }
     }
     h1 {
-      font-size: 28pt;
+      font-size: 21pt;
       color: #0f172a;
       margin-top: 0;
-      margin-bottom: 40pt;
+      margin-bottom: 16pt;
       font-weight: 800;
       background: -webkit-linear-gradient(45deg, #3b82f6, #ec4899);
       -webkit-background-clip: text;

@@ -439,7 +439,7 @@ describe('PrintEdgeCases - Suíte Abrangente de Casos de Borda e Estresse', () =
       });
     });
 
-    it('buildPrintDocument unifica @page com 15mm 20mm e A4 portrait/landscape em todos os temas', () => {
+    it('buildPrintDocument unifica @page com margens compactas 10mm 12mm 8mm 12mm e A4 portrait/landscape em todos os temas', () => {
       requiredThemes.forEach(themeName => {
         const themeConfig = THEME_CONFIGS[themeName];
         
@@ -452,7 +452,7 @@ describe('PrintEdgeCases - Suíte Abrangente de Casos de Borda e Estresse', () =
         });
         const portraitDoc = parse(portraitHtml);
         const portraitStyles = portraitDoc.querySelector('style')?.textContent || '';
-        expect(portraitStyles).toContain('@page { size: A4 portrait; margin: 15mm 20mm; }');
+        expect(portraitStyles).toContain('@page { size: A4 portrait; margin: 10mm 12mm 8mm 12mm; }');
 
         // Paisagem
         const landscapeHtml = buildPrintDocument({
@@ -463,7 +463,7 @@ describe('PrintEdgeCases - Suíte Abrangente de Casos de Borda e Estresse', () =
         });
         const landscapeDoc = parse(landscapeHtml);
         const landscapeStyles = landscapeDoc.querySelector('style')?.textContent || '';
-        expect(landscapeStyles).toContain('@page { size: A4 landscape; margin: 15mm 20mm; }');
+        expect(landscapeStyles).toContain('@page { size: A4 landscape; margin: 10mm 12mm 8mm 12mm; }');
       });
     });
 

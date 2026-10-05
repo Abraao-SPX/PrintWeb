@@ -106,7 +106,7 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
             {selectedFormat === "mindmap" ? "Mapa mental" : "A4"}
           </span>
           {selectedFormat !== "mindmap" && (
-            <span className="text-[11px] whitespace-nowrap text-slate-500" title="Estimativa com base na altura útil de 267mm; confira a paginação final ao imprimir.">
+            <span className="text-[11px] whitespace-nowrap text-slate-500" title="Estimativa com base na altura útil de 279mm; confira a paginação final ao imprimir.">
               ≈ {pageCount} {pageCount === 1 ? "pág." : "págs."}
             </span>
           )}
