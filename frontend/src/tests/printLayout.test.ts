@@ -93,3 +93,19 @@ describe('getPrintCss rules', () => {
     expect(css).toMatch(/tr[^}]*break-inside:\s*avoid\s*!important/);
   });
 });
+
+describe('content preservation regressions', () => {
+  it('keeps a deliberate break between bare text nodes', () => {
+    const doc = parse(preparePrintContent('Antes<div class="pagebreak" data-pagebreak="true"></div>Depois'));
+    expect(doc.querySelectorAll('.pagebreak')).toHaveLength(1);
+    expect(doc.body.textContent).toBe('AntesDepois');
+  });
+
+  it('does not delete text inside imported pagebreak wrappers', () => {
+    for (const manual of ['', 'data-pagebreak="true"']) {
+      const doc = parse(preparePrintContent(`<p>Antes</p><div class="pagebreak" ${manual}><p>Não apagar</p></div>`));
+      expect(doc.body.textContent).toBe('AntesNão apagar');
+      expect(doc.querySelectorAll('.pagebreak')).toHaveLength(manual ? 1 : 0);
+    }
+  });
+});

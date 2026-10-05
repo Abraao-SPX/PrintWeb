@@ -79,6 +79,14 @@ class DocumentHtmlSanitizerTest {
     }
 
     @Test
+    void shouldPreserveManualPageBreaksWithoutExecutableControls() {
+        String sanitized = DocumentHtmlSanitizer.sanitize(
+                "<p>Antes</p><div class=\"pagebreak\" data-pagebreak=\"true\" onclick=\"alert(1)\"></div><p>Depois</p>");
+        assertThat(sanitized).contains("data-pagebreak=\"true\"", "class=\"pagebreak\"")
+                .doesNotContain("onclick");
+    }
+
+    @Test
     void shouldReturnEmptyHtmlWhenInputIsNull() {
         assertThat(DocumentHtmlSanitizer.sanitize(null)).isEmpty();
     }

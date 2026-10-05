@@ -23,7 +23,7 @@ describe('VisualEditor rich document HTML', () => {
       expect(warning?.getAttribute('style')).toContain('border-width: 2px');
       expect(warning?.querySelector('.tag')?.textContent).toBe('Atenção');
       expect(container.querySelector('table.lines')).not.toBeNull();
-      expect(container.querySelectorAll('table.lines th')).toHaveLength(2);
+      expect(container.querySelectorAll('table.lines thead th')).toHaveLength(2);
       expect(container.querySelectorAll('table.lines td')).toHaveLength(2);
     });
   });
@@ -54,5 +54,27 @@ describe('VisualEditor rich document HTML', () => {
       expect(container.querySelector('svg.mindmap-connector')?.getAttribute('data-from')).toBe('a');
       expect(container.querySelector('svg.mindmap-connector line')?.getAttribute('stroke-width')).toBe('3');
     });
+  });
+});
+
+
+describe('manual page breaks', () => {
+  it('preserves the marker through editor serialization', async () => {
+    const { Editor } = await import('@tiptap/core');
+    const { default: StarterKit } = await import('@tiptap/starter-kit');
+    const { documentHtmlExtensions } = await import('../components/editor/documentHtmlExtensions');
+    const { preparePrintContent } = await import('../services/printLayout');
+    const editor = new Editor({
+      extensions: [StarterKit, ...documentHtmlExtensions],
+      content: '<p>Antes</p><div class="pagebreak" data-pagebreak="true"><span class="pagebreak-label">Quebra A4</span><button class="pagebreak-del">Excluir</button></div><p>Depois</p>',
+    });
+    try {
+      const html = editor.getHTML();
+      expect(html).toContain('data-pagebreak="true"');
+      expect(html).not.toContain('Excluir');
+      expect(preparePrintContent(html)).toContain('data-pagebreak="true"');
+      editor.commands.setContent('<div class="pagebreak" data-pagebreak="true"><p>Conteúdo do documento</p></div>');
+      expect(editor.getHTML()).toContain('Conteúdo do documento');
+    } finally { editor.destroy(); }
   });
 });

@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // @ts-nocheck
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Eye,
   Minimize,
@@ -8,6 +8,10 @@ import {
   Printer,
   Download,
   Save,
+  MoreHorizontal,
+  FileText,
+  Scissors,
+  LoaderCircle,
   Image as ImageIcon
 } from "lucide-react";
 
@@ -17,7 +21,7 @@ interface PreviewPanelProps {
   setPreviewExpanded: (expanded: boolean) => void;
   selectedFormat: "pdf" | "mindmap";
   triggerPrint: () => void;
-  downloadPdf: () => void;
+  downloadPdf: () => void | Promise<void>;
   downloadImage: () => void;
   downloadMarkdown: () => void;
   savePdfDocument: () => void;
@@ -43,7 +47,6 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
   downloadImage,
   downloadMarkdown,
   savePdfDocument,
-  execIframeCommand,
   triggerImageUpload,
   iframeRef,
   previewRefreshKey,
@@ -52,121 +55,93 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
   pageCount = 1,
   insertPageBreak,
 }) => {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [downloading, setDownloading] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const downloadInProgress = useRef(false);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const outside = (event: PointerEvent) => {
+      if (!menuRef.current?.contains(event.target as Node)) setMenuOpen(false);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [menuOpen]);
+
+  const runAction = (action: () => void) => {
+    setMenuOpen(false);
+    menuButtonRef.current?.focus();
+    action();
+  };
+  const handleDownload = async () => {
+    if (downloadInProgress.current) return;
+    downloadInProgress.current = true;
+    setDownloading(true);
+    try { await downloadPdf(); }
+    finally { downloadInProgress.current = false; setDownloading(false); }
+  };
+
   return (
     <section
       className={`flex-1 lg:flex flex-col min-w-0 min-h-0 bg-slate-100 overflow-hidden relative ${
         mobileView === "preview" ? "flex" : "hidden"
       }`}
     >
-      {/* Preview Header Toolbar */}
-      <div className="h-14 border-b border-slate-200 bg-white flex items-center justify-between px-4 shrink-0 shadow-xs z-10">
-        <div className="flex items-center gap-1 sm:gap-2">
-          <Eye className="w-5 h-5 text-slate-900" />
-          <span className="hidden sm:inline text-xs font-bold text-slate-900">
-            {selectedFormat === "mindmap"
-              ? "Visualização (Mapa Mental)"
-              : "Visualização (Folha A4)"}
+      <div className="min-h-14 border-b border-slate-200 bg-white flex items-center justify-between gap-2 px-2 sm:px-3 py-2 shrink-0 shadow-xs z-20">
+        <div className="flex items-center gap-2 min-w-0 text-slate-700">
+          <Eye className="w-4 h-4 shrink-0 hidden sm:block" />
+          <span className="text-xs font-semibold truncate">
+            {selectedFormat === "mindmap" ? "Mapa mental" : "A4"}
           </span>
           {selectedFormat !== "mindmap" && (
-            <span
-              className="px-2 py-0.5 bg-slate-100 border border-slate-300 text-slate-700 rounded-md text-[11px] font-bold"
-              title="Estimativa com base na altura útil de ~267mm (A4 com margens de 15mm/20mm)"
-            >
-              📄 ≈ {pageCount} {pageCount === 1 ? "folha A4" : "folhas A4"}
+            <span className="text-[11px] whitespace-nowrap text-slate-500" title="Estimativa com base na altura útil de 267mm; confira a paginação final ao imprimir.">
+              ≈ {pageCount} {pageCount === 1 ? "pág." : "págs."}
             </span>
           )}
         </div>
-
-        {/* Print & Download Action Buttons */}
-        <div className="flex gap-1 sm:gap-2 flex-wrap justify-end">
-          {selectedFormat !== "mindmap" && insertPageBreak && (
-            <button
-              onClick={insertPageBreak}
-              className="p-2 hover:bg-slate-200 active:scale-95 text-slate-900 rounded-lg flex items-center gap-1.5 text-xs font-bold transition-all cursor-pointer border border-dashed border-slate-400 bg-slate-50"
-              title="Inserir quebra de página A4 manual"
-              aria-label="Inserir quebra de página A4"
-              id="insert-pagebreak-btn"
-            >
-              <span>✂</span>
-              <span className="hidden md:inline">+ Quebra A4</span>
+        <div className="flex items-center gap-1 shrink-0">
+          <button onClick={triggerPrint} id="print-btn" aria-label="Imprimir documento" title="Imprimir (A4 / Impressora) ou salvar PDF com texto selecionável"
+            className="p-2 rounded-lg text-slate-700 hover:bg-slate-100 cursor-pointer">
+            <Printer className="w-4 h-4" />
+          </button>
+          <button onClick={handleDownload} disabled={downloading} id="download-pdf-btn" aria-label={downloading ? "Gerando PDF" : "Baixar PDF"}
+            title="Baixar arquivo PDF" aria-busy={downloading}
+            className="px-3 py-2 bg-slate-900 text-white rounded-lg flex items-center gap-2 text-xs font-bold cursor-pointer disabled:opacity-60 disabled:cursor-wait">
+            {downloading ? <LoaderCircle className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
+            {downloading ? "Gerando…" : "PDF"}
+          </button>
+          <div className="relative" ref={menuRef}>
+            <button ref={menuButtonRef} onClick={() => setMenuOpen(!menuOpen)} aria-label="Mais ações" aria-expanded={menuOpen}
+              className="p-2 rounded-lg text-slate-700 hover:bg-slate-100 cursor-pointer" title="Mais ações">
+              <MoreHorizontal className="w-5 h-5" />
             </button>
-          )}
-
-          <button
-            onClick={() => setPreviewExpanded(!previewExpanded)}
-            className="p-2 hover:bg-slate-200 text-slate-900 rounded-lg flex items-center gap-2 text-xs font-bold transition-all cursor-pointer border-2 border-transparent hover:border-slate-200"
-            title={previewExpanded ? "Restaurar layout" : "Expandir para Tela Cheia"}
-            aria-label={previewExpanded ? "Restaurar layout" : "Expandir para Tela Cheia"}
-          >
-            {previewExpanded ? (
-              <Minimize className="w-4 h-4 text-slate-900" />
-            ) : (
-              <Maximize className="w-4 h-4 text-slate-900" />
+            {menuOpen && (
+              <div className="absolute right-0 top-full mt-2 w-56 max-w-[calc(100vw-2rem)] max-h-[70vh] overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-xl p-1 text-xs text-slate-700"
+                role="group" aria-label="Ações do documento">
+                <button onClick={() => runAction(savePdfDocument)} id="save-draft-btn" className="w-full flex items-center gap-3 p-3 hover:bg-slate-100 rounded-lg text-left cursor-pointer"><Save className="w-4 h-4" />Salvar documento</button>
+                <button onClick={() => runAction(() => setPreviewExpanded(!previewExpanded))} className="w-full flex items-center gap-3 p-3 hover:bg-slate-100 rounded-lg text-left cursor-pointer">
+                  {previewExpanded ? <Minimize className="w-4 h-4" /> : <Maximize className="w-4 h-4" />}{previewExpanded ? "Restaurar layout" : "Expandir visualização"}
+                </button>
+                {triggerImageUpload && <button onClick={() => runAction(triggerImageUpload)} id="insert-image-header-btn" className="w-full flex items-center gap-3 p-3 hover:bg-slate-100 rounded-lg text-left cursor-pointer"><ImageIcon className="w-4 h-4" />Inserir imagem</button>}
+                {selectedFormat !== "mindmap" && insertPageBreak && <button onClick={() => runAction(insertPageBreak)} id="insert-pagebreak-btn" className="w-full flex items-center gap-3 p-3 hover:bg-slate-100 rounded-lg text-left cursor-pointer"><Scissors className="w-4 h-4" />Inserir quebra de página A4</button>}
+                <div className="border-t border-slate-100 my-1" />
+                <button onClick={() => runAction(downloadMarkdown)} id="download-md-btn" className="w-full flex items-center gap-3 p-3 hover:bg-slate-100 rounded-lg text-left cursor-pointer"><FileText className="w-4 h-4" />Baixar Markdown</button>
+                <button onClick={() => runAction(downloadImage)} id="download-png-btn" className="w-full flex items-center gap-3 p-3 hover:bg-slate-100 rounded-lg text-left cursor-pointer"><ImageIcon className="w-4 h-4" />Baixar imagem PNG</button>
+              </div>
             )}
-            <span className="hidden sm:inline">
-              {previewExpanded ? "Minimizar" : "Expandir"}
-            </span>
-          </button>
-
-          <button
-            onClick={triggerPrint}
-            className="p-2 hover:bg-slate-200 active:bg-slate-300 text-slate-900 rounded-lg flex items-center gap-2 text-xs font-bold transition-all cursor-pointer border-2 border-transparent hover:border-slate-200"
-            title="Imprimir documento em alta definição (A4 / Impressora)"
-            aria-label="Imprimir documento"
-            id="print-btn"
-          >
-            <Printer className="w-4 h-4 text-slate-900" />
-            <span className="hidden sm:inline">Imprimir</span>
-          </button>
-
-          <button
-            onClick={downloadPdf}
-            className="px-4 py-2 bg-slate-900 hover:bg-slate-800 active:bg-slate-950 text-white rounded-lg flex items-center gap-2 text-xs font-bold transition-all cursor-pointer shadow-sm border border-slate-200 hover:-translate-y-0.5 active:translate-y-0 hover:shadow-none"
-            title="Exportar como PDF vetorial de alta definição (via janela de impressão)"
-            aria-label="Exportar como PDF"
-            id="download-pdf-btn"
-          >
-            <Download className="w-4 h-4" />
-            PDF
-          </button>
-          
-          <button
-            onClick={downloadMarkdown}
-            className="px-3 py-2 bg-white hover:bg-slate-100 text-slate-900 rounded-lg hidden sm:flex items-center gap-2 text-xs font-bold transition-all cursor-pointer shadow-sm border border-slate-200 hover:-translate-y-0.5 hover:shadow-none"
-            title="Baixar conteúdo como Markdown (.md)"
-            id="download-md-btn"
-          >
-            MD
-          </button>
-          
-          <button
-            onClick={downloadImage}
-            className="px-3 py-2 bg-white hover:bg-slate-100 text-slate-900 rounded-lg hidden sm:flex items-center gap-2 text-xs font-bold transition-all cursor-pointer shadow-sm border border-slate-200 hover:-translate-y-0.5 hover:shadow-none"
-            title="Baixar imagem em formato PNG"
-            id="download-png-btn"
-          >
-            PNG
-          </button>
-
-          <button
-            onClick={triggerImageUpload}
-            className="p-2 hover:bg-sky-100 text-slate-900 rounded-lg flex items-center gap-1.5 text-xs font-bold transition-all cursor-pointer border-2 border-sky-200 hover:border-sky-400 bg-sky-50 shadow-xs"
-            title="Enviar uma imagem do seu computador/celular ou colar link"
-            id="insert-image-header-btn"
-          >
-            <ImageIcon className="w-4 h-4 text-sky-600" />
-            <span className="hidden sm:inline">+ Imagem</span>
-          </button>
-
-          <button
-            onClick={savePdfDocument}
-            className="p-2 hover:bg-slate-200 text-slate-900 rounded-lg flex items-center gap-2 text-xs font-bold transition-all cursor-pointer border-2 border-transparent hover:border-slate-200"
-            title="Salvar alterações no banco de dados"
-            id="save-draft-btn"
-          >
-            <Save className="w-4 h-4 text-slate-900" />
-            <span className="hidden sm:inline">Salvar</span>
-          </button>
+          </div>
         </div>
       </div>
 

@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { downloadPdf, triggerPrint } from '../services/printService';
+import { createPdfDownload, savePdfBlob } from '../services/pdfDownload';
+vi.mock('../services/pdfDownload', () => ({ createPdfDownload: vi.fn(), savePdfBlob: vi.fn() }));
 
 const options = () => ({
   themeConfig: { css: 'body { font-size: 11pt; }' }, selectedFormat: 'pdf' as const,
@@ -30,7 +32,7 @@ describe('native PDF export', () => {
       },
     };
     const open = vi.spyOn(window, 'open').mockReturnValue(printWindow as unknown as Window);
-    downloadPdf(options());
+    triggerPrint(options());
     expect(open).toHaveBeenCalledOnce();
     expect(printWindow.document.write).toHaveBeenCalledWith(expect.stringContaining('<h1>Documento</h1>'));
     expect(printWindow.print).not.toHaveBeenCalled();
@@ -42,21 +44,27 @@ describe('native PDF export', () => {
     expect(printWindow.print).toHaveBeenCalledOnce();
   });
 
-  it('notifies user appropriately when triggered directly or via PDF download', () => {
-    const printWindow = {
-      closed: false, focus: vi.fn(), print: vi.fn(),
-      document: {
-        open: vi.fn(), write: vi.fn(), close: vi.fn(), readyState: 'complete',
-      },
-    };
-    vi.spyOn(window, 'open').mockReturnValue(printWindow as unknown as Window);
+  it('downloads a PDF blob without opening a popup or printing', async () => {
+    const open = vi.spyOn(window, 'open').mockReturnValue(null);
+    const print = vi.spyOn(window, 'print').mockImplementation(() => {});
+    const blob = new Blob(['%PDF-test'], { type: 'application/pdf' });
+    vi.mocked(createPdfDownload).mockResolvedValue(blob);
+    const config = options();
+    await downloadPdf(config);
+    expect(open).not.toHaveBeenCalled();
+    expect(print).not.toHaveBeenCalled();
+    expect(savePdfBlob).toHaveBeenCalledWith(blob, 'Documento');
+    expect(config.showToast).toHaveBeenLastCalledWith(expect.stringContaining('Download iniciado'), 'success');
+  });
 
-    const directConfig = options();
-    triggerPrint(directConfig);
-    expect(directConfig.showToast).toHaveBeenCalledWith(expect.stringContaining('impressão'), 'info');
-
-    const pdfConfig = options();
-    downloadPdf(pdfConfig);
-    expect(pdfConfig.showToast).toHaveBeenCalledWith(expect.stringContaining('Salvar como PDF'), 'info');
+  it('reports generation failure and allows a new attempt', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.mocked(createPdfDownload).mockRejectedValueOnce(new Error('offline'));
+    const config = options();
+    await downloadPdf(config);
+    expect(config.showToast).toHaveBeenLastCalledWith(expect.stringContaining('Não foi possível'), 'error');
+    vi.mocked(createPdfDownload).mockResolvedValueOnce(new Blob(['%PDF']));
+    await downloadPdf(config);
+    expect(config.showToast).toHaveBeenLastCalledWith(expect.stringContaining('Download iniciado'), 'success');
   });
 });

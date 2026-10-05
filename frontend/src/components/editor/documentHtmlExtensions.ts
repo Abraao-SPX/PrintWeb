@@ -6,6 +6,36 @@ const preservedAttributes = {
   style: { default: null },
 };
 
+const DocumentPageBreak = Node.create({
+  name: 'documentPageBreak',
+  group: 'block',
+  atom: true,
+  priority: 1000,
+
+  addAttributes() {
+    return {
+      ...preservedAttributes,
+      'data-pagebreak': { default: null },
+    };
+  },
+
+  parseHTML() {
+    return [{
+      tag: 'div.pagebreak',
+      getAttrs: element => {
+        const copy = element.cloneNode(true) as HTMLElement;
+        copy.querySelectorAll('button, .pagebreak-label').forEach(el => el.remove());
+        // A nonempty imported wrapper must remain editable document content.
+        return copy.textContent?.trim() || copy.querySelector('img, svg, table, input') ? false : null;
+      },
+    }];
+  },
+
+  renderHTML({ HTMLAttributes }) {
+    return ['div', mergeAttributes(HTMLAttributes, { class: 'pagebreak' })];
+  },
+});
+
 const DocumentContainer = Node.create({
   name: 'documentContainer',
   group: 'block',
@@ -15,6 +45,7 @@ const DocumentContainer = Node.create({
   addAttributes() {
     return {
       ...preservedAttributes,
+      'data-pagebreak': { default: null },
       tag: {
         default: 'div',
         parseHTML: element => element.tagName.toLowerCase(),
@@ -64,7 +95,7 @@ const DocumentTag = Mark.create({
 const DocumentTable = Node.create({
   name: 'documentTable',
   group: 'block',
-  content: 'documentTableRow+',
+  content: '(documentTableSection | documentTableRow)+',
   isolating: true,
 
   addAttributes() {
@@ -76,7 +107,29 @@ const DocumentTable = Node.create({
   },
 
   renderHTML({ HTMLAttributes }) {
-    return ['table', mergeAttributes(HTMLAttributes), ['tbody', 0]];
+    return ['table', mergeAttributes(HTMLAttributes), 0];
+  },
+});
+
+// Keep thead/tbody/tfoot so printing can repeat table headers after editing.
+const DocumentTableSection = Node.create({
+  name: 'documentTableSection',
+  content: 'documentTableRow+',
+
+  addAttributes() {
+    return {
+      ...preservedAttributes,
+      tag: { default: 'tbody', parseHTML: element => element.tagName.toLowerCase() },
+    };
+  },
+
+  parseHTML() {
+    return [{ tag: 'thead' }, { tag: 'tbody' }, { tag: 'tfoot' }];
+  },
+
+  renderHTML({ HTMLAttributes }) {
+    const { tag, ...attributes } = HTMLAttributes;
+    return [tag, mergeAttributes(attributes), 0];
   },
 });
 
@@ -123,9 +176,11 @@ const DocumentTableHeader = createTableCell('documentTableHeader', 'th');
 const DocumentTableCell = createTableCell('documentTableCell', 'td');
 
 export const documentHtmlExtensions = [
+  DocumentPageBreak,
   DocumentContainer,
   DocumentTag,
   DocumentTable,
+  DocumentTableSection,
   DocumentTableRow,
   DocumentTableHeader,
   DocumentTableCell,

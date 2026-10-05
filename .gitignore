@@ -36,3 +36,7 @@ build/
 .env
 *.exe
 *.key
+/docs
+node_modules/
+*.pdf
+material_estudo*

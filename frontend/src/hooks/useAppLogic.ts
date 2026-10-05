@@ -17,9 +17,13 @@ import { useAuth } from "./useAuth";
 export function useAppLogic() {
   const [notification, setNotification] = useState<{ type: "success" | "error" | "info"; message: string } | null>(null);
 
+  const notificationTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (notificationTimer.current) clearTimeout(notificationTimer.current); }, []);
+
   const showToast = (message: string, type: "success" | "error" | "info" = "success") => {
+    if (notificationTimer.current) clearTimeout(notificationTimer.current);
     setNotification({ type, message });
-    setTimeout(() => {
+    notificationTimer.current = setTimeout(() => {
       setNotification(null);
     }, 5000);
   };
@@ -160,15 +164,14 @@ export function useAppLogic() {
       const editor = doc.getElementById("editor-content");
       if (!editor) return;
 
-      const breakHtml = `<div class="pagebreak" contenteditable="false" data-pagebreak="true"><span class="pagebreak-label">✂ 📄 QUEBRA DE PÁGINA (A4) ✂</span><button class="pagebreak-del" title="Excluir quebra" onclick="this.parentElement.remove(); document.getElementById('editor-content').dispatchEvent(new Event('input', {bubbles:true}));">✕ Excluir</button></div><p><br></p>`;
+      const breakHtml = `<div class="pagebreak" contenteditable="false" data-pagebreak="true"><span class="pagebreak-label">✂ 📄 QUEBRA DE PÁGINA (A4) ✂</span><button class="pagebreak-del" title="Excluir quebra">✕ Excluir</button></div><p><br></p>`;
 
       const sel = iframe.contentWindow.getSelection();
       let inserted = false;
       if (sel && sel.rangeCount > 0) {
         const range = sel.getRangeAt(0);
         if (editor.contains(range.commonAncestorContainer)) {
-          doc.execCommand("insertHTML", false, breakHtml);
-          inserted = true;
+          inserted = doc.execCommand("insertHTML", false, breakHtml);
         }
       }
 
@@ -190,7 +193,7 @@ export function useAppLogic() {
     const iframe = iframeRef.current;
     if (iframe && iframe.contentWindow) {
       iframe.contentWindow.document.execCommand(command, false, value);
-      iframe.contentWindow.document.body.dispatchEvent(new Event("input", { bubbles: true }));
+      iframe.contentWindow.document.getElementById("editor-content")?.dispatchEvent(new Event("input", { bubbles: true }));
       iframe.contentWindow.focus();
     }
   };
@@ -1107,39 +1110,6 @@ ${themePrompt}
               pointer-events: auto;
               box-shadow: 0 1px 3px rgba(0,0,0,0.08);
             }
-            .a4-collision-warning {
-              outline: 2px dashed #f59e0b !important;
-              outline-offset: 4px !important;
-              background-color: rgba(254, 243, 199, 0.25) !important;
-              border-radius: 4px !important;
-              transition: outline 0.2s ease, background-color 0.2s ease;
-            }
-            .a4-collision-badge {
-              position: absolute;
-              right: 12px;
-              top: -14px;
-              background: #ef4444;
-              color: white;
-              font-size: 11px;
-              font-weight: 700;
-              padding: 3px 10px;
-              border-radius: 6px;
-              font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-              pointer-events: auto;
-              cursor: pointer;
-              box-shadow: 0 2px 6px rgba(239, 68, 68, 0.35);
-              display: inline-flex;
-              align-items: center;
-              gap: 4px;
-              z-index: 100;
-              border: none;
-              transition: all 0.2s ease;
-            }
-            .a4-collision-badge:hover {
-              background: #dc2626;
-              transform: translateY(-1px);
-              box-shadow: 0 4px 10px rgba(239, 68, 68, 0.5);
-            }
             .mindmap-node {
               position: relative;
               margin-top: 12px !important;
@@ -1321,9 +1291,34 @@ ${themePrompt}
           </div>
         </body>
         <script>
+          const parentOrigin = ${JSON.stringify(window.location.origin)};
           const editorContent = document.getElementById('editor-content');
+          function restorePageBreakControls() {
+            editorContent.querySelectorAll('.pagebreak[data-pagebreak="true"]').forEach(function(marker) {
+              marker.contentEditable = 'false';
+              if (marker.querySelector('.pagebreak-del')) return;
+              const label = document.createElement('span');
+              label.className = 'pagebreak-label';
+              label.textContent = 'Quebra de página (A4)';
+              const button = document.createElement('button');
+              button.className = 'pagebreak-del';
+              button.type = 'button';
+              button.textContent = 'Excluir';
+              marker.replaceChildren(label, button);
+            });
+          }
+          editorContent.addEventListener('click', function(event) {
+            const button = event.target.closest('.pagebreak-del');
+            if (!button) return;
+            event.preventDefault();
+            button.closest('.pagebreak').remove();
+            editorContent.dispatchEvent(new Event('input', { bubbles: true }));
+          });
           editorContent.addEventListener('input', function() {
-            window.parent.postMessage({ type: 'IFRAME_CONTENT_UPDATE', html: editorContent.innerHTML }, window.location.origin);
+            const content = editorContent.cloneNode(true);
+            content.querySelectorAll('.pagebreak-label, .pagebreak-del').forEach(function(el) { el.remove(); });
+            content.querySelectorAll('.a4-collision-warning').forEach(function(el) { el.classList.remove('a4-collision-warning'); });
+            window.parent.postMessage({ type: 'IFRAME_CONTENT_UPDATE', html: content.innerHTML }, parentOrigin);
           });
 
           editorContent.addEventListener('change', function(event) {
@@ -1587,7 +1582,7 @@ ${themePrompt}
               e.preventDefault();
               const text = window.getSelection().toString();
               if (text) {
-                window.parent.postMessage({ type: 'GENERATE_PARTIAL_REQUEST', text: text }, window.location.origin);
+                window.parent.postMessage({ type: 'GENERATE_PARTIAL_REQUEST', text: text }, parentOrigin);
               }
             });
           }
@@ -1690,7 +1685,7 @@ ${themePrompt}
             });
 
             if (isMindMapMode) {
-              window.parent.postMessage({ type: 'PAGE_COUNT_UPDATE', count: 1 }, window.location.origin);
+              window.parent.postMessage({ type: 'PAGE_COUNT_UPDATE', count: 1 }, parentOrigin);
               return;
             }
 
@@ -1703,7 +1698,6 @@ ${themePrompt}
             const totalHeight = Math.max(editor.scrollHeight, editorRect.height);
             container.style.height = (editorTop + totalHeight) + 'px';
             const pageBreaks = Array.from(editor.querySelectorAll('.pagebreak[data-pagebreak="true"]'));
-            const candidateElements = Array.from(editor.querySelectorAll('h1, h2, h3, h4, h5, h6, p, blockquote, .card, table, .info, .what, .warn, .crit, ul, ol, pre, .codewrap, figure, img, .resizable-img-container'));
             let currentPageStart = 0;
             let pageNumber = 1;
             let nextBreak = 0;
@@ -1726,61 +1720,18 @@ ${themePrompt}
                 badge.textContent = '📄 Fim estimado da pág. ' + pageNumber;
                 boundary.appendChild(badge);
 
-                // Collision detection: find block element crossing the estimated boundary
-                let collidingEl = null;
-                for (let i = 0; i < candidateElements.length; i++) {
-                  const el = candidateElements[i];
-                  if (el.closest('.pagebreak')) continue;
-                  const r = el.getBoundingClientRect();
-                  const elTop = r.top - editorRect.top;
-                  const elBottom = r.bottom - editorRect.top;
-                  if (elTop < pageNaturalEnd && elBottom > pageNaturalEnd) {
-                    collidingEl = el;
-                    break;
-                  }
-                }
-
-                if (collidingEl) {
-                  const parentBox = collidingEl.closest('.info, .what, .warn, .crit, blockquote, table, .card, pre, ul, ol, p, h1, h2, h3, h4, h5, h6');
-                  const targetToBreak = (parentBox && parentBox !== editor) ? parentBox : collidingEl;
-                  const prevSibling = targetToBreak.previousElementSibling;
-                  const isAlreadyBroken = prevSibling && prevSibling.classList.contains('pagebreak');
-
-                  if (!isAlreadyBroken) {
-                    targetToBreak.classList.add('a4-collision-warning');
-
-                    const warningBtn = document.createElement('button');
-                    warningBtn.className = 'a4-collision-badge';
-                    warningBtn.title = 'Conteúdo cruza o limite estimado da folha A4. Clique para inserir quebra de página aqui.';
-                    warningBtn.innerHTML = '<span>✂</span><span>Quebrar Página Aqui</span>';
-
-                    warningBtn.addEventListener('click', function(e) {
-                      e.stopPropagation();
-                      e.preventDefault();
-                      const breakDiv = document.createElement('div');
-                      breakDiv.className = 'pagebreak';
-                      breakDiv.contentEditable = 'false';
-                      breakDiv.setAttribute('data-pagebreak', 'true');
-                      breakDiv.innerHTML = '<span class="pagebreak-label">✂ 📄 QUEBRA DE PÁGINA (A4) ✂</span><button class="pagebreak-del" title="Excluir quebra" onclick="this.parentElement.remove(); document.getElementById(\\'editor-content\\').dispatchEvent(new Event(\\'input\\', {bubbles:true}));">✕ Excluir</button>';
-                      targetToBreak.parentNode.insertBefore(breakDiv, targetToBreak);
-                      editor.dispatchEvent(new Event('input', { bubbles: true }));
-                    });
-
-                    boundary.appendChild(warningBtn);
-                  }
-                }
-
                 container.appendChild(boundary);
                 currentPageStart = pageNaturalEnd;
                 pageNumber++;
               } else break;
             }
 
-            window.parent.postMessage({ type: 'PAGE_COUNT_UPDATE', count: pageNumber }, window.location.origin);
+            window.parent.postMessage({ type: 'PAGE_COUNT_UPDATE', count: pageNumber }, parentOrigin);
           }
 
           let pageGuideTimer = null;
           function schedulePageGuideUpdate() {
+            restorePageBreakControls();
             if (pageGuideTimer) clearTimeout(pageGuideTimer);
             pageGuideTimer = setTimeout(updateA4PageGuides, 150);
           }
@@ -1804,10 +1755,7 @@ ${themePrompt}
     showToast, formatMindMapHTML, getCleanHtmlContent,
   });
 
-  const triggerPrint = () => {
-    showToast("Abrindo visualização de impressão...", "info");
-    printDocument(getPrintOptions());
-  };
+  const triggerPrint = () => printDocument(getPrintOptions());
   const downloadPdf = () => savePdf(getPrintOptions());
 
   const downloadImage = () => {

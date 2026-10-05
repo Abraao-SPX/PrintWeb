@@ -58,7 +58,10 @@ export const getPrintCss = (landscape = false) => `
       break-inside: auto !important;
       page-break-inside: auto !important;
       border-collapse: collapse !important;
+      overflow: visible !important;
+      max-width: 100% !important;
     }
+    tbody { break-inside: auto !important; page-break-inside: auto !important; }
     thead { display: table-header-group; }
     tfoot { display: table-footer-group; }
     tr {
@@ -122,8 +125,22 @@ export function preparePrintContent(html: string, landscape = false): string {
   doc.querySelectorAll(".a4-collision-warning").forEach(el => el.classList.remove("a4-collision-warning"));
 
   // Elimina quebras artificiais não intencionais em modo retrato
+  doc.querySelectorAll(".pagebreak button").forEach(el => el.remove());
   doc.querySelectorAll(".pagebreak").forEach(el => {
-    if (!landscape && el.getAttribute("data-pagebreak") !== "true") {
+    const keepBreak = landscape || el.getAttribute("data-pagebreak") === "true";
+    const hasContent = (el.textContent || "").trim() || el.querySelector("img, svg, table, input, hr, math, video, audio");
+    if (hasContent) {
+      // Imported HTML may use pagebreak as a wrapper, not just an empty marker.
+      // Keep its content even when automatic pagination discards the break.
+      if (keepBreak) {
+        const marker = doc.createElement("div");
+        marker.className = "pagebreak";
+        marker.setAttribute("data-pagebreak", "true");
+        el.before(marker);
+      }
+      el.classList.remove("pagebreak");
+      el.removeAttribute("data-pagebreak");
+    } else if (!keepBreak) {
       el.remove();
     } else {
       el.replaceChildren();
@@ -162,25 +179,6 @@ export function preparePrintContent(html: string, landscape = false): string {
 
   pendingBreak?.remove();
   emptyBreaks.forEach(el => el.remove());
-
-  // Limpeza de extremidades para garantir que não haja sobras que gerem páginas em branco
-  while (doc.body.lastElementChild) {
-    const last = doc.body.lastElementChild;
-    if (last.matches(".pagebreak") || isBlankParagraph(last) || last.tagName === "BR") {
-      last.remove();
-    } else {
-      break;
-    }
-  }
-
-  while (doc.body.firstElementChild) {
-    const first = doc.body.firstElementChild;
-    if (first.matches(".pagebreak") || isBlankParagraph(first) || first.tagName === "BR") {
-      first.remove();
-    } else {
-      break;
-    }
-  }
 
   return doc.body.innerHTML;
 }

@@ -25,6 +25,7 @@ public final class DocumentHtmlSanitizer {
                     "main", "nav", "aside", "details", "summary", "mark",
                     "input", "svg", "line")
             .addAttributes(":all", "class", "id", "style")
+            .addAttributes("div", "data-pagebreak")
             .addAttributes("input", "type", "checked", "disabled")
             .addAttributes("svg", "data-from", "data-to", "viewBox")
             .addAttributes("line", "x1", "y1", "x2", "y2", "stroke", "stroke-width", "stroke-dasharray")

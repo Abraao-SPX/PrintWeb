@@ -39,7 +39,7 @@ async function waitForPrintAssets(doc: Document) {
   clearTimeout(timeout!);
 }
 
-export const triggerPrint = (options: PrintOptions, isPdfDownload = false) => {
+export const triggerPrint = (options: PrintOptions) => {
   // Mantém window.open síncrono no evento de clique para contornar bloqueadores de pop-up
   const printWindow = window.open('', '_blank');
   if (!printWindow) {
@@ -47,9 +47,7 @@ export const triggerPrint = (options: PrintOptions, isPdfDownload = false) => {
     return;
   }
 
-  if (!isPdfDownload) {
-    options.showToast("Abrindo diálogo de impressão...", "info");
-  }
+  options.showToast("Abrindo diálogo de impressão...", "info");
 
   try {
     const displayHtml = options.selectedFormat === 'mindmap'
@@ -79,7 +77,25 @@ export const triggerPrint = (options: PrintOptions, isPdfDownload = false) => {
   });
 };
 
-export const downloadPdf = (options: PrintOptions) => {
-  options.showToast("Na janela de impressão, escolha ‘Salvar como PDF’ e desative cabeçalhos e rodapés.", "info");
-  triggerPrint(options, true);
+let downloadInProgress = false;
+export const downloadPdf = async (options: PrintOptions) => {
+  if (downloadInProgress) return;
+  downloadInProgress = true;
+  options.showToast("Preparando o PDF para download…", "info");
+  try {
+    const { createPdfDownload, savePdfBlob } = await import("./pdfDownload");
+    const html = options.selectedFormat === 'mindmap'
+      ? (options.mindmapHtmlContent || options.formatMindMapHTML(options.htmlContent))
+      : options.getCleanHtmlContent(options.htmlContent);
+    const blob = await createPdfDownload({
+      title: options.title, css: options.themeConfig.css, html,
+      landscape: options.selectedFormat === 'mindmap',
+      onProgress: (page, total) => options.showToast(`Gerando PDF: página ${page} de ${total}…`, "info"),
+    });
+    savePdfBlob(blob, options.title);
+    options.showToast("PDF pronto! Download iniciado.", "success");
+  } catch (error) {
+    console.error("PDF download failed", error);
+    options.showToast("Não foi possível gerar o PDF. Tente novamente ou use Imprimir.", "error");
+  } finally { downloadInProgress = false; }
 };
