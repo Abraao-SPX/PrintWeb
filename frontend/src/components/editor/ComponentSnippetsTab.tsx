@@ -251,7 +251,7 @@ export const ComponentSnippetsTab: React.FC<ComponentSnippetsTabProps> = ({
 
               <button
                 onMouseDown={(e) => e.preventDefault()}
-                onClick={() => insertSnippet('<div class="pagebreak"></div>')}
+                onClick={() => insertSnippet('<div class="pagebreak" data-pagebreak="true"></div><p></p>')}
                 className="p-4 bg-white border border-slate-200 rounded-xl flex items-center gap-4 transition-all cursor-pointer text-left shadow-md hover:-translate-y-0.5 hover:shadow-none"
               >
                 <div className="w-12 h-12 rounded-lg bg-slate-300 flex items-center justify-center font-bold text-slate-900 text-2xl border border-slate-200 shadow-sm">

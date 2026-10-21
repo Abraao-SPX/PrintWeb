@@ -106,6 +106,110 @@ export const getPrintCss = (landscape = false) => `
     .pagebreak > *, #page-guides-container, .a4-collision-badge, .a4-page-boundary,
     #floating-toolbar, .mindmap-handles { display: none !important; }
     .a4-collision-warning { outline: none !important; }
+
+    /* Flashcards em Impressão A4 / PDF */
+    .flashcard-container {
+      display: grid !important;
+      grid-template-columns: repeat(2, 1fr) !important;
+      gap: 8mm !important;
+      padding: 0 !important;
+      margin: 12px 0 !important;
+    }
+    .flashcard {
+      height: auto !important;
+      min-height: 48mm !important;
+      perspective: none !important;
+      break-inside: avoid !important;
+      page-break-inside: avoid !important;
+      margin-bottom: 6mm !important;
+      border: 1px solid #cbd5e1 !important;
+      border-radius: 6px !important;
+      background: #ffffff !important;
+      box-shadow: none !important;
+      cursor: default !important;
+    }
+    .flashcard-inner {
+      position: static !important;
+      width: 100% !important;
+      height: auto !important;
+      transform: none !important;
+      transform-style: flat !important;
+      box-shadow: none !important;
+      display: flex !important;
+      flex-direction: column !important;
+    }
+    .flashcard.flipped .flashcard-inner,
+    .flashcard[data-flipped="true"] .flashcard-inner {
+      transform: none !important;
+    }
+    .flashcard-front, .flashcard-back {
+      position: static !important;
+      width: 100% !important;
+      height: auto !important;
+      transform: none !important;
+      backface-visibility: visible !important;
+      -webkit-backface-visibility: visible !important;
+      padding: 8px 12px !important;
+      box-sizing: border-box !important;
+      text-align: left !important;
+      display: block !important;
+    }
+    .flashcard-front {
+      background-color: #f8fafc !important;
+      border: none !important;
+      border-bottom: 1px dashed #cbd5e1 !important;
+      border-radius: 6px 6px 0 0 !important;
+      color: #1e293b !important;
+    }
+    .flashcard-front::before {
+      content: "PERGUNTA:" !important;
+      position: static !important;
+      font-size: 9px !important;
+      font-weight: 700 !important;
+      letter-spacing: 0.05em !important;
+      color: #0284c7 !important;
+      display: block !important;
+      margin-bottom: 3px !important;
+      opacity: 1 !important;
+    }
+    .flashcard-back {
+      background-color: #ffffff !important;
+      border: none !important;
+      border-radius: 0 0 6px 6px !important;
+      color: #0f172a !important;
+    }
+    .flashcard-back::before {
+      content: "RESPOSTA:" !important;
+      position: static !important;
+      font-size: 9px !important;
+      font-weight: 700 !important;
+      letter-spacing: 0.05em !important;
+      color: #10b981 !important;
+      display: block !important;
+      margin-bottom: 3px !important;
+      opacity: 1 !important;
+    }
+    .flashcard-text {
+      font-size: 10pt !important;
+      font-weight: 500 !important;
+      line-height: 1.35 !important;
+    }
+
+    /* Marca d'água para usuários gratuitos */
+    body.free-watermark::after, .free-watermark .pagedjs_page::after {
+      content: "PRINTWEB";
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-45deg);
+      font-size: 140px;
+      font-weight: 900;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: rgba(0, 0, 0, 0.06);
+      z-index: 9999;
+      pointer-events: none;
+      white-space: nowrap;
+    }
   }
 `;
 
@@ -119,7 +223,7 @@ function isBlankParagraph(el: Element): boolean {
 }
 
 // Export a copy; never modify the saved HTML. Explicit editor breaks remain opt-in.
-export function preparePrintContent(html: string, landscape = false): string {
+export function preparePrintContent(html: string, landscape = false, _watermark = false): string {
   const doc = new DOMParser().parseFromString(DOMPurify.sanitize(html), "text/html");
   doc.querySelectorAll("style, #page-guides-container, #floating-toolbar, .mindmap-handles, .a4-collision-badge, .pagebreak-del, .pagebreak-label").forEach(el => el.remove());
   doc.querySelectorAll(".a4-collision-warning").forEach(el => el.classList.remove("a4-collision-warning"));
@@ -190,5 +294,5 @@ export function buildPrintDocument(options: { title: string; css: string; html: 
     <style>${options.css}
       @media screen { body { box-sizing: content-box; width: ${options.landscape ? 273 : 186}mm; max-width: none; margin: 0 auto; padding: 10mm 12mm 8mm 12mm; } }
       ${getPrintCss(options.landscape)}
-    </style></head><body class="${options.watermark ? "free-watermark" : ""}">${preparePrintContent(options.html, options.landscape)}</body></html>`;
+    </style></head><body class="${options.watermark ? "free-watermark" : ""}">${preparePrintContent(options.html, options.landscape, options.watermark)}</body></html>`;
 }

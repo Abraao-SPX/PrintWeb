@@ -8,6 +8,7 @@ interface DownloadOptions {
   css: string;
   html: string;
   landscape: boolean;
+  watermark?: boolean;
   onProgress?: (page: number, total: number) => void;
 }
 
@@ -58,8 +59,12 @@ export async function createPdfDownload(options: DownloadOptions) {
     await withTimeout(scriptLoaded, 15000);
     await withTimeout(fontsLoaded, 8000).catch(() => {});
 
+    if (options.watermark) {
+      doc.body.classList.add('free-watermark');
+    }
+
     const content = doc.createElement('div');
-    content.innerHTML = preparePrintContent(options.html, options.landscape);
+    content.innerHTML = preparePrintContent(options.html, options.landscape, options.watermark);
     // Paged.js can lose a trailing bare text node after an inline tag when a
     // callout crosses a page boundary. Give inline runs a real paragraph box.
     content.querySelectorAll('.info, .what, .warn, .crit, .card, blockquote').forEach(box => {

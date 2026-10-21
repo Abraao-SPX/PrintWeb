@@ -11,7 +11,9 @@ export default function SysHealthPage() {
 
   useEffect(() => {
     if (isInitializing) return;
-    if (!isAuthenticated || userProfile?.role !== 'SUPER_ADMIN') {
+    const userRole = userProfile?.role?.toLowerCase();
+    const isAdmin = userRole === 'admin' || userRole === 'super_admin';
+    if (!isAuthenticated || !isAdmin) {
       setError(true);
       return;
     }
@@ -120,7 +122,7 @@ export default function SysHealthPage() {
                     <td className="px-6 py-4">
                       {u.deletedAt ? (
                          <span className="px-2.5 py-1 bg-rose-100 text-rose-700 rounded-full text-xs font-bold">Deleted</span>
-                      ) : u.premium ? (
+                      ) : (u.isPremium ?? u.premium) ? (
                         <span className="px-2.5 py-1 bg-yellow-100 text-yellow-700 rounded-full text-xs font-bold flex items-center gap-1 w-max">
                           <Crown className="w-3 h-3" /> Premium
                         </span>
@@ -128,7 +130,7 @@ export default function SysHealthPage() {
                         <span className="px-2.5 py-1 bg-slate-100 text-slate-600 rounded-full text-xs font-bold">Free</span>
                       )}
                     </td>
-                    <td className="px-6 py-4 font-mono">{u.aiUsageCount || 0}</td>
+                    <td className="px-6 py-4 font-mono">{u.aiUsageCount ?? 0}</td>
                   </tr>
                 ))}
               </tbody>

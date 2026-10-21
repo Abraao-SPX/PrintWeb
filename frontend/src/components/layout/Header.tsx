@@ -81,39 +81,39 @@ const Header: React.FC<HeaderProps> = ({
   };
 
   return (
-    <header className="h-14 sm:h-20 border-b border-slate-200 bg-[#FAFAFA] flex items-center justify-between px-4 sm:px-6 z-20 shrink-0">
-      <div className="flex items-center gap-3">
+    <header className="h-14 sm:h-20 border-b border-slate-200 bg-[#FAFAFA] flex items-center justify-between px-3 sm:px-6 z-20 shrink-0 gap-2">
+      <div className="flex items-center gap-2 sm:gap-3 min-w-0">
         <button
           onClick={() => setSidebarOpen(!sidebarOpen)}
-          className="p-1.5 hover:bg-slate-200 rounded-md text-slate-900 transition-colors cursor-pointer"
+          className="p-1.5 hover:bg-slate-200 rounded-md text-slate-900 transition-colors cursor-pointer shrink-0"
           title="Toggle Sidebar"
           id="toggle-sidebar-btn"
         >
-          <Menu className="w-6 h-6" />
+          <Menu className="w-5 h-5 sm:w-6 sm:h-6" />
         </button>
 
-        <Link to="/" className="flex items-center gap-3 hover:opacity-85 transition-opacity" title="Voltar ao início">
+        <Link to="/" className="flex items-center gap-2 sm:gap-3 hover:opacity-85 transition-opacity shrink-0" title="Voltar ao início">
           <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-sky-400 border border-slate-200 flex items-center justify-center shadow-sm">
-            <Printer className="w-5 h-5 sm:w-6 sm:h-6 text-slate-900" />
+            <Printer className="w-4 h-4 sm:w-6 sm:h-6 text-slate-900" />
           </div>
           <div>
-            <span className="font-bold text-lg sm:text-2xl tracking-tighter text-slate-900">
+            <span className="font-bold text-base sm:text-2xl tracking-tighter text-slate-900">
               PrintWeb
             </span>
           </div>
         </Link>
 
-        <div className="hidden md:block w-0.5 h-8 bg-slate-900 mx-2 opacity-20"></div>
+        <div className="hidden sm:block w-0.5 h-8 bg-slate-900 mx-2 opacity-20 shrink-0"></div>
 
         {/* Title display & Save State badge */}
-        <div className="hidden md:flex items-center gap-3 max-w-[250px] lg:max-w-[400px]">
-          <span className="text-[10px] font-bold tracking-widest text-slate-500 uppercase">Título</span>
-          <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-3 min-w-0 max-w-[130px] xs:max-w-[180px] sm:max-w-xs md:max-w-md">
+          <span className="hidden sm:inline text-[10px] font-bold tracking-widest text-slate-500 uppercase shrink-0">Título</span>
+          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1">
             <input
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="bg-white border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:shadow-sm px-2 py-1.5 min-w-[200px] rounded-md transition-all"
+              className="bg-white border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:shadow-sm px-2 py-1.5 w-full min-w-0 rounded-md transition-all truncate"
               placeholder="Título do Documento..."
               id="document-title-input"
               disabled={isReadOnly}
@@ -128,10 +128,15 @@ const Header: React.FC<HeaderProps> = ({
                 <span className="w-1.5 h-1.5 bg-slate-900 rounded-full animate-pulse" />
                 Alterado
               </span>
-            ) : (
+            ) : currentPdfId !== null ? (
               <span className="text-[9px] font-bold uppercase px-2 py-1 bg-emerald-200 text-slate-900 border border-slate-200 rounded-md flex items-center gap-1 shrink-0 shadow-[1px_1px_0px_#0f172a]" title="Todas as alterações foram salvas">
                 <span className="w-1.5 h-1.5 bg-slate-900 rounded-full" />
                 Salvo
+              </span>
+            ) : (
+              <span className="text-[9px] font-bold uppercase px-2 py-1 bg-slate-100 text-slate-600 border border-slate-200 rounded-md flex items-center gap-1 shrink-0 shadow-[1px_1px_0px_#0f172a]" title="Rascunho ainda não salvo na nuvem">
+                <span className="w-1.5 h-1.5 bg-slate-400 rounded-full" />
+                Rascunho
               </span>
             )}
           </div>

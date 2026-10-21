@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.security.SecureRandom;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -219,8 +220,11 @@ public class AuthService {
     public Map<String, Object> getUserProfile(String email) {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("NOT_FOUND: Usuário não encontrado."));
-        
-        java.util.Map<String, Object> profile = new java.util.HashMap<>();
+        return getUserProfile(user);
+    }
+
+    public Map<String, Object> getUserProfile(User user) {
+        Map<String, Object> profile = new java.util.HashMap<>();
         profile.put("id", user.getId());
         profile.put("username", user.getUsername());
         profile.put("email", user.getEmail());
@@ -230,7 +234,15 @@ public class AuthService {
         boolean isPremium = user.getUserSubscriptions() != null && user.getUserSubscriptions().isPremium();
         profile.put("isPremium", isPremium);
         
-        int aiUsageCount = user.getUserAiMetrics() != null ? user.getUserAiMetrics().getAiUsageCount() : 0;
+        int aiUsageCount = 0;
+        if (user.getUserAiMetrics() != null) {
+            LocalDate lastDate = user.getUserAiMetrics().getLastAiUsageDate();
+            if (lastDate != null && lastDate.isBefore(LocalDate.now())) {
+                aiUsageCount = 0;
+            } else {
+                aiUsageCount = user.getUserAiMetrics().getAiUsageCount() != null ? user.getUserAiMetrics().getAiUsageCount() : 0;
+            }
+        }
         profile.put("aiUsageCount", aiUsageCount);
         
         if (user.getUserSubscriptions() != null && user.getUserSubscriptions().getSubscriptionExpiresAt() != null) {

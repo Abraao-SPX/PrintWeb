@@ -18,6 +18,7 @@ import me.printweb.model.PaymentHistory;
 import me.printweb.repository.PaymentHistoryRepository;
 import me.printweb.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 
@@ -31,6 +32,9 @@ public class SubscriptionService {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Value("${app.frontend.url:https://printweb.me}")
+    private String frontendUrl;
 
     public String createPaymentPreference(User user, int months) {
         try {
@@ -67,9 +71,9 @@ public class SubscriptionService {
             items.add(item);
 
             PreferenceBackUrlsRequest backUrls = PreferenceBackUrlsRequest.builder()
-                    .success("http://localhost:3000/planos?status=success")
-                    .failure("http://localhost:3000/planos?status=failure")
-                    .pending("http://localhost:3000/planos?status=pending")
+                    .success(frontendUrl + "/planos?status=success")
+                    .failure(frontendUrl + "/planos?status=failure")
+                    .pending(frontendUrl + "/planos?status=pending")
                     .build();
 
             // externalReference enviará o ID do usuário e a quantidade de meses, separados por hífen (ex: "1-3" -> userID 1, 3 meses)

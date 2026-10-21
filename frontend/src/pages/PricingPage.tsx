@@ -58,7 +58,7 @@ export default function PricingPage() {
             </li>
             <li className="flex gap-3 text-slate-600">
               <CheckCircle2 className="text-sky-500 w-5 h-5 shrink-0" />
-              Limitação de 5 usos de IA por dia
+              30 usos de IA por dia
             </li>
             <li className="flex gap-3 text-slate-600">
               <CheckCircle2 className="text-sky-500 w-5 h-5 shrink-0" />
@@ -128,14 +128,21 @@ export default function PricingPage() {
           </p>
           
           <button 
-            disabled={true}
-            className="w-full mt-auto py-3 rounded-lg font-bold transition flex justify-center items-center gap-2 bg-slate-700 text-slate-400 cursor-not-allowed"
+            onClick={handleSubscribe}
+            disabled={loading || userProfile?.isPremium}
+            className={`w-full mt-auto py-3 rounded-lg font-bold transition flex justify-center items-center gap-2 ${
+              userProfile?.isPremium 
+                ? "bg-slate-700 text-slate-400 cursor-not-allowed"
+                : "bg-sky-500 hover:bg-sky-400 text-slate-900 active:bg-sky-600 shadow-lg shadow-sky-500/20 cursor-pointer disabled:opacity-60 disabled:cursor-wait"
+            }`}
           >
             {userProfile?.isPremium 
               ? (userProfile.subscriptionExpiresAt 
                   ? `Plano ativo até ${new Date(userProfile.subscriptionExpiresAt).toLocaleDateString('pt-BR')}` 
                   : "Você já é Premium")
-              : "Pagamentos temporariamente indisponíveis"
+              : loading
+              ? "Gerando pagamento..."
+              : <>Assinar Agora <ArrowRight className="w-5 h-5" /></>
             }
           </button>
         </div>

@@ -427,15 +427,16 @@ export function useAppLogic() {
 
     if (!currentPdfId && !hasUrlId) {
       try {
-        const savedDraft = localStorage.getItem("printweb_draft_v1");
+        const savedDraft = localStorage.getItem("printweb_draft_v1") || localStorage.getItem("printweb_local_draft");
         if (savedDraft) {
           const draft = JSON.parse(savedDraft);
           if (draft && typeof draft === "object") {
+            const draftHtml = draft.htmlContent || draft.html;
             if (draft.title) setTitle(draft.title);
-            if (draft.htmlContent) {
-              setHtmlContent(draft.htmlContent);
+            if (draftHtml) {
+              setHtmlContent(draftHtml);
               if (draft.format === "mindmap") {
-                setMindmapHtmlContent(draft.htmlContent);
+                setMindmapHtmlContent(draftHtml);
               }
             }
             if (draft.theme) setSelectedTheme(draft.theme);
@@ -588,6 +589,7 @@ export function useAppLogic() {
         setInitialTheme(selectedTheme);
         setIsDirty(false);
         localStorage.removeItem("printweb_draft_v1");
+        localStorage.removeItem("printweb_local_draft");
 
         if (method === "POST" && data.pdf?.id) {
           setCurrentPdfId(data.pdf.id);
@@ -718,6 +720,7 @@ export function useAppLogic() {
     }
 
     localStorage.removeItem("printweb_draft_v1");
+    localStorage.removeItem("printweb_local_draft");
 
     setCurrentPdfId(null);
     const defaultTitle = selectedFormat === "pdf" ? "Nova Ficha de Estudos" : "Novo Mapa Mental";
@@ -774,16 +777,16 @@ ${themePrompt}`;
 O usuário enviou um texto ou anotações. Você deve ler e interpretar esse texto e criar EXATAMENTE 10 Flashcards (perguntas e respostas interativas) baseados nele.
 MUITO IMPORTANTE: A sua resposta DEVE ser EXCLUSIVAMENTE o código HTML.
 Você NÃO deve colocar Markdown de código (\`\`\`html ou similar). APENAS o HTML, que começa com <div class="flashcard-container">.
-Siga EXATAMENTE esta estrutura HTML para CADA flashcard:
+Siga EXATAMENTE esta estrutura HTML para CADA flashcard (NÃO utilize atributo onclick inline):
 
 <div class="flashcard-container">
-  <div class="flashcard" onclick="this.classList.toggle('flipped')">
+  <div class="flashcard" data-flashcard="true">
     <div class="flashcard-inner">
       <div class="flashcard-front"><div class="flashcard-text">PERGUNTA AQUI?</div></div>
       <div class="flashcard-back"><div class="flashcard-text">RESPOSTA AQUI</div></div>
     </div>
   </div>
-  <!-- repita o <div class="flashcard"...> 10 vezes -->
+  <!-- repita o <div class="flashcard" data-flashcard="true">...</div> 10 vezes -->
 </div>`;
     } else if (aiMode === "quiz") {
       themePrompt = `ATUE COMO UM GERADOR DE QUESTÕES E SIMULADOS.
@@ -834,7 +837,26 @@ ${themePrompt}`;
           setTitle(newTitle);
           setInitialHtml(data.htmlContent);
           setInitialTitle(newTitle);
-          setIsDirty(false);
+          setCurrentPdfId(null);
+          setIsDirty(true);
+          try {
+            localStorage.setItem(
+              'printweb_local_draft',
+              JSON.stringify({ html: data.htmlContent, title: newTitle, updatedAt: Date.now() })
+            );
+            localStorage.setItem(
+              'printweb_draft_v1',
+              JSON.stringify({
+                title: newTitle,
+                htmlContent: data.htmlContent,
+                theme: selectedTheme,
+                format: selectedFormat,
+                updatedAt: new Date().toISOString(),
+              })
+            );
+          } catch (e) {
+            console.error('Failed to save local draft', e);
+          }
 
           setActiveTab("editor");
           showToast("Ficha de estudos gerada com perfeição!", "success");
@@ -873,17 +895,29 @@ ${themePrompt}`;
 O usuário enviou um texto ou anotações. Você deve ler e interpretar esse texto e criar EXATAMENTE 10 Flashcards (perguntas e respostas interativas) baseados nele.
 MUITO IMPORTANTE: A sua resposta DEVE ser EXCLUSIVAMENTE o código HTML.
 Você NÃO deve colocar Markdown de código (\`\`\`html ou similar). APENAS o HTML, que começa com <div class="flashcard-container">.
-Siga EXATAMENTE esta estrutura HTML para CADA flashcard:
+Siga EXATAMENTE esta estrutura HTML para CADA flashcard (NÃO utilize atributo onclick inline):
 
 <div class="flashcard-container">
-  <div class="flashcard" onclick="this.classList.toggle('flipped')">
+  <div class="flashcard" data-flashcard="true">
     <div class="flashcard-inner">
       <div class="flashcard-front"><div class="flashcard-text">PERGUNTA AQUI?</div></div>
       <div class="flashcard-back"><div class="flashcard-text">RESPOSTA AQUI</div></div>
     </div>
   </div>
-  <!-- repita o <div class="flashcard"...> 10 vezes -->
+  <!-- repita o <div class="flashcard" data-flashcard="true">...</div> 10 vezes -->
 </div>\n\nTexto:\n` + aiNotes;
+    } else if (aiMode === "quiz") {
+      themePrompt = `ATUE COMO UM GERADOR DE QUESTÕES E SIMULADOS.
+O usuário enviou um tema ou anotações. Você deve criar um simulado com questões de múltipla escolha baseadas nesse conteúdo.
+REGRAS OBRIGATÓRIAS:
+1. Crie questões com enunciado claro, contextualizado e didático.
+2. Cada questão deve ter exatamente 5 alternativas (A, B, C, D, E), com apenas uma correta.
+3. Numere as questões sequencialmente (ex: 1., 2., 3.).
+4. NÃO revele o gabarito imediatamente após a questão.
+5. No FINAL do documento, crie uma seção separada "<h2>Gabarito Comentado</h2>" contendo a alternativa correta de cada questão e uma breve explicação didática do porquê a alternativa é a correta.
+6. O resultado DEVE ser exclusivamente o código HTML formatado com as tags do tema (<h1>, <h2>, <p>, <ul>, <li>, <strong>, etc.), sem blocos markdown de código (\`\`\`html).
+
+${themePrompt}\n\nTexto ou Assunto:\n` + aiNotes;
     } else if (aiMode === "format") {
       themePrompt = `ATUE APENAS COMO UM DESIGNER/FORMATADOR. 
 NÃO INVENTE MATÉRIA OU CONTEÚDO EXTRA. O usuário irá colar suas próprias anotações de aula ou textos crus.
@@ -901,6 +935,7 @@ ${themePrompt}
 
     try {
       await navigator.clipboard.writeText(themePrompt);
+      showToast("Prompt copiado para a área de transferência!", "success");
       auth.setExternalAIGuideOpen(true);
     } catch (err) {
       showToast("Erro ao copiar o prompt.", "error");
@@ -1274,6 +1309,104 @@ ${themePrompt}
               background: #334155;
               margin: 0 4px;
             }
+
+            /* Flashcard Interactive Styles */
+            .flashcard-container {
+              display: grid;
+              grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+              gap: 1.25rem;
+              padding: 1rem 0;
+              margin: 1.5rem 0;
+            }
+            .flashcard {
+              background-color: transparent;
+              width: 100%;
+              min-height: 200px;
+              height: 200px;
+              perspective: 1000px;
+              cursor: pointer;
+              user-select: none;
+            }
+            .flashcard-inner {
+              position: relative;
+              width: 100%;
+              height: 100%;
+              text-align: center;
+              transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+              transform-style: preserve-3d;
+              box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+              border-radius: 0.75rem;
+            }
+            .flashcard.flipped .flashcard-inner,
+            .flashcard[data-flipped="true"] .flashcard-inner {
+              transform: rotateY(180deg);
+            }
+            .flashcard-front, .flashcard-back {
+              position: absolute;
+              width: 100%;
+              height: 100%;
+              -webkit-backface-visibility: hidden;
+              backface-visibility: hidden;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              padding: 1.5rem;
+              border-radius: 0.75rem;
+              border: 1px solid #e2e8f0;
+              box-sizing: border-box;
+            }
+            .flashcard-front {
+              background-color: #ffffff;
+              color: #1e293b;
+            }
+            .flashcard-front::before {
+              content: 'Q';
+              position: absolute;
+              top: 10px;
+              left: 10px;
+              font-weight: 800;
+              color: #38bdf8;
+              font-size: 1.25rem;
+              opacity: 0.6;
+            }
+            .flashcard-back {
+              background-color: #f8fafc;
+              color: #0f172a;
+              transform: rotateY(180deg);
+              border-color: #bae6fd;
+            }
+            .flashcard-back::before {
+              content: 'R';
+              position: absolute;
+              top: 10px;
+              left: 10px;
+              font-weight: 800;
+              color: #10b981;
+              font-size: 1.25rem;
+              opacity: 0.6;
+            }
+            .flashcard-text {
+              font-size: 1.1rem;
+              font-weight: 600;
+              line-height: 1.5;
+            }
+            ${!auth.isAuthenticated || !auth.userProfile?.isPremium ? `
+              body.free-watermark::after {
+                content: "PRINTWEB";
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%) rotate(-45deg);
+                font-size: 140px;
+                font-weight: 900;
+                font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+                color: rgba(0, 0, 0, 0.04);
+                z-index: 1;
+                pointer-events: none;
+                white-space: nowrap;
+                user-select: none;
+              }
+            ` : ""}
           </style>
         </head>
         <body class="${!auth.isAuthenticated || !auth.userProfile?.isPremium ? 'free-watermark' : ''}">
@@ -1293,6 +1426,12 @@ ${themePrompt}
         <script>
           const parentOrigin = ${JSON.stringify(window.location.origin)};
           const editorContent = document.getElementById('editor-content');
+          document.addEventListener('click', function(e) {
+            var card = e.target.closest('.flashcard, [data-flashcard]');
+            if (card) {
+              card.classList.toggle('flipped');
+            }
+          });
           function restorePageBreakControls() {
             editorContent.querySelectorAll('.pagebreak[data-pagebreak="true"]').forEach(function(marker) {
               marker.contentEditable = 'false';

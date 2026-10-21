@@ -19,7 +19,8 @@ export function useAuth(showToast: (msg: string, type: "success" | "error" | "in
   const [userEmail, setUserEmail] = useState<string>("");
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   
-  const [showLanding, setShowLanding] = useState<boolean>(!localStorage.getItem("printweb_token"));
+  const isSharedInitial = typeof window !== "undefined" && (window.location.pathname.startsWith('/shared') || window.location.pathname.includes('/shared/'));
+  const [showLanding, setShowLanding] = useState<boolean>(!isSharedInitial && !localStorage.getItem("printweb_token"));
   const [authModalOpen, setAuthModalOpen] = useState<boolean>(false);
   const [authMode, setAuthMode] = useState<"login" | "register" | "forgot" | "reset">("login");
   const [externalAIGuideOpen, setExternalAIGuideOpen] = useState<boolean>(false);
@@ -228,11 +229,12 @@ export function useAuth(showToast: (msg: string, type: "success" | "error" | "in
   };
 
   useEffect(() => {
+    const isSharedRoute = typeof window !== "undefined" && (window.location.pathname.startsWith('/shared') || window.location.pathname.includes('/shared/'));
     const savedToken = localStorage.getItem("printweb_token");
     if (savedToken) {
       setToken(savedToken);
       fetchProtectedProfile(savedToken);
-    } else {
+    } else if (!isSharedRoute) {
       setAuthModalOpen(true);
     }
 

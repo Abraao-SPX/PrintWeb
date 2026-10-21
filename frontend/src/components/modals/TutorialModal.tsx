@@ -59,14 +59,13 @@ const TutorialModal: React.FC<TutorialModalProps> = ({ isOpen, onClose }) => {
                   <Sparkles className="w-6 h-6" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-bold text-slate-900 mb-2">1. O Início: O "Prompt Mestre" (Gerador com IA)</h3>
-                  <p className="text-sm leading-relaxed mb-3">Quando você quiser criar uma ficha do zero ou um resumo completo:</p>
+                  <h3 className="text-lg font-bold text-slate-900 mb-2">1. O Início: Gerador com IA</h3>
+                  <p className="text-sm leading-relaxed mb-3">Quando você quiser criar uma ficha do zero, formatar notas, gerar flashcards ou simulados:</p>
                   <ol className="list-decimal list-inside text-sm space-y-2 text-slate-600 font-medium bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
                     <li>No painel esquerdo, clique em <strong>Gerador com IA</strong> (ícone de brilho).</li>
-                    <li>Escolha o modo <strong>Prompt Mestre</strong>.</li>
-                    <li><strong>Assunto:</strong> Digite sobre o que você quer estudar.</li>
-                    <li><strong>Anotações:</strong> Cole o material bruto (aulas, textos) e peça formatos desejados.</li>
-                    <li>Clique em <strong>Gerar Resumo Mágico</strong>. A IA vai compilar tudo no Editor Visual.</li>
+                    <li>Escolha o modo desejado: <strong>Criar do Zero</strong>, <strong>Formatar</strong>, <strong>Flashcards</strong> ou <strong>Questões</strong>.</li>
+                    <li><strong>Assunto / Anotações:</strong> Digite o tema ou cole seu material bruto. Você também pode selecionar os <strong>Modelos Rápidos</strong>.</li>
+                    <li>Clique no botão de ação principal (ex: <strong>Criar Ficha do Zero</strong>, <strong>Diagramar meu Texto</strong> ou <strong>Gerar 10 Flashcards</strong>). A IA irá compilar e organizar tudo na folha A4 em tempo real.</li>
                   </ol>
                 </div>
               </section>
@@ -78,13 +77,12 @@ const TutorialModal: React.FC<TutorialModalProps> = ({ isOpen, onClose }) => {
                   <Wand2 className="w-6 h-6" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-bold text-slate-900 mb-2">2. As Mágicas Flutuantes (Bubble Menu)</h3>
-                  <p className="text-sm leading-relaxed mb-3">Você não precisa gerar a ficha inteira de novo se não gostar de uma frase. O editor visual agora tem IA embutida!</p>
+                  <h3 className="text-lg font-bold text-slate-900 mb-2">2. Edição no Preview e Menus Rápidos</h3>
+                  <p className="text-sm leading-relaxed mb-3">Você pode editar qualquer texto diretamente na página de visualização com suporte a formatação avançada:</p>
                   <ul className="list-disc list-inside text-sm space-y-3 text-slate-600 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-                    <li>Selecione qualquer frase ou parágrafo com o mouse dentro do <strong>Editor Visual</strong>.</li>
-                    <li>Um menuzinho flutuante lindo aparecerá logo acima da seleção.</li>
-                    <li><strong>Formatar Mágica:</strong> Clica nele para a IA reescrever aquele trecho específico de forma mais fluida e humana.</li>
-                    <li><strong>Aprofundar Tema:</strong> Selecionou uma palavra ou conceito raso? Clica nesse botão e a IA substitui por uma explicação muito mais detalhada!</li>
+                    <li>Clique em qualquer parágrafo ou título da folha no <strong>Preview</strong> para editar o texto livremente.</li>
+                    <li>Selecione uma frase com o cursor para abrir o menu flutuante de formatação rápida.</li>
+                    <li>Alterne entre temas visuais (Moderno, Minimalista, Dark Mode, etc.) para personalizar o design instantaneamente.</li>
                   </ul>
                 </div>
               </section>
@@ -97,11 +95,11 @@ const TutorialModal: React.FC<TutorialModalProps> = ({ isOpen, onClose }) => {
                 </div>
                 <div>
                   <h3 className="text-lg font-bold text-slate-900 mb-2">3. Inserindo Blocos e Design (Snippets)</h3>
-                  <p className="text-sm leading-relaxed mb-3">Quer deixar o documento mais bonito manualmente sem usar a IA?</p>
+                  <p className="text-sm leading-relaxed mb-3">Quer deixar o documento mais rico e estilizado sem precisar escrever código?</p>
                   <ul className="list-disc list-inside text-sm space-y-2 text-slate-600 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-                    <li>Clique na aba <strong>Blocos & Design</strong> (ícone de mais <code className="bg-slate-100 px-1 py-0.5 rounded text-rose-500">+</code>).</li>
-                    <li>Lá você encontra Caixas de Dica (Azul), Alertas (Amarelo), Avisos (Vermelho) e Tabelas.</li>
-                    <li>Ao clicar em <strong>Inserir</strong> de um bloco, ele será colado automaticamente no final do seu documento.</li>
+                    <li>Clique na aba <strong>Blocos & Design</strong> (ícone <code className="bg-slate-100 px-1 py-0.5 rounded text-indigo-600 font-bold">+</code>).</li>
+                    <li>Lá você encontra Caixas de Dica (Azul), Alertas (Amarelo), Avisos (Vermelho), Tabelas e Quebras de Página A4.</li>
+                    <li>Ao clicar em <strong>Inserir</strong> de um bloco, ele será posicionado automaticamente no seu documento.</li>
                   </ul>
                 </div>
               </section>
@@ -113,20 +111,20 @@ const TutorialModal: React.FC<TutorialModalProps> = ({ isOpen, onClose }) => {
                   <Download className="w-6 h-6" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-bold text-slate-900 mb-2">4. Visualização, Salvamento e Download</h3>
-                  <p className="text-sm leading-relaxed mb-3">No painel da direita, você tem o Preview em tempo real da sua folha A4 perfeita.</p>
+                  <h3 className="text-lg font-bold text-slate-900 mb-2">4. Visualização, Salvamento e Exportação</h3>
+                  <p className="text-sm leading-relaxed mb-3">No painel direito você acompanha o documento pronto para estudo ou impressão em tempo real.</p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm text-sm">
                       <strong className="text-slate-800 block mb-1">Scroll e Tela Cheia</strong>
-                      Rola para baixo normalmente se a ficha for grande. Clique em "Expandir" para ver tela cheia.
+                      Role a página para navegar pelas folhas A4. Clique no ícone de expandir para trabalhar em tela cheia.
                     </div>
                     <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm text-sm">
-                      <strong className="text-slate-800 block mb-1">Botão PDF (Download)</strong>
-                      Clique no botão preto superior direito para gerar o PDF em altíssima qualidade.
+                      <strong className="text-slate-800 block mb-1">Exportação (PDF e Impressão)</strong>
+                      Clique no botão <strong>PDF</strong> ou no ícone da impressora para exportar com paginação perfeita e texto pesquisável.
                     </div>
                     <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm text-sm sm:col-span-2">
-                      <strong className="text-slate-800 block mb-1">Salvar na Nuvem (Disquete)</strong>
-                      Não esqueça de clicar em <strong>Salvar</strong>! Suas fichas ficam na aba escura da lateral para você estudar ou alterar depois.
+                      <strong className="text-slate-800 block mb-1">Salvar na Nuvem</strong>
+                      No menu Mais Ações (<strong>...</strong>), clique em <strong>Salvar documento</strong> para gravar suas fichas na sua conta e acessá-las de qualquer dispositivo.
                     </div>
                   </div>
                 </div>

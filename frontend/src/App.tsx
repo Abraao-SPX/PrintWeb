@@ -253,7 +253,7 @@ export default function App() {
                   }`}
                   id="ai-tab-btn"
                 >
-                  <Sparkles className={`w-4 h-4 ${activeTab === "ai" ? "text-slate-900" : "text-slate-400"}`} />
+                  <Sparkles className={`w-4 h-4 ${activeTab === "ai" ? "text-indigo-400" : "text-slate-400"}`} />
                   Gerador com IA
                 </button>
               )}
@@ -267,7 +267,7 @@ export default function App() {
                   }`}
                   id="editor-tab-btn"
                 >
-                  <Code className={`w-4 h-4 ${activeTab === "editor" ? "text-slate-900" : "text-slate-400"}`} />
+                  <Code className={`w-4 h-4 ${activeTab === "editor" ? "text-indigo-400" : "text-slate-400"}`} />
                   Editor HTML
                 </button>
               )}
@@ -281,7 +281,7 @@ export default function App() {
                   }`}
                   id="components-tab-btn"
                 >
-                  <Plus className={`w-4 h-4 ${activeTab === "components" ? "text-slate-900" : "text-slate-400"}`} />
+                  <Plus className={`w-4 h-4 ${activeTab === "components" ? "text-indigo-400" : "text-slate-400"}`} />
                   Blocos & Design
                 </button>
               )}
@@ -383,6 +383,7 @@ export default function App() {
 
         {/* Right Section: Real-time Interactive Preview IFrame */}
         <PreviewPanel
+          isReadOnly={isReadOnly}
           mobileView={mobileView}
           previewExpanded={previewExpanded}
           setPreviewExpanded={setPreviewExpanded}
@@ -448,10 +449,10 @@ export default function App() {
       <AnimatePresence>
         {notification && (
           <motion.div
-            initial={{ opacity: 0, y: 50, scale: 0.95 }}
+            initial={{ opacity: 0, y: -20, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.95 }}
-            className={`fixed bottom-6 right-6 z-[999] p-4 rounded-xl border border-slate-200 shadow-md flex items-start gap-3 max-w-sm ${
+            exit={{ opacity: 0, y: -20, scale: 0.95 }}
+            className={`fixed top-6 right-6 z-[999] p-4 rounded-xl border border-slate-200 shadow-md flex items-start gap-3 max-w-sm ${
               notification.type === "success"
                 ? "bg-emerald-300 text-slate-900"
                 : notification.type === "error"

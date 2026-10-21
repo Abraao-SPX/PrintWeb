@@ -7,6 +7,7 @@ interface PrintOptions {
   mindmapHtmlContent: string;
   title: string;
   watermark?: boolean;
+  isPremium?: boolean;
   showToast: (msg: string, type?: "success" | "error" | "info") => void;
   formatMindMapHTML: (htmlContent: string) => string;
   getCleanHtmlContent: (htmlContent: string) => string;
@@ -50,6 +51,7 @@ export const triggerPrint = (options: PrintOptions) => {
   options.showToast("Abrindo diálogo de impressão...", "info");
 
   try {
+    const isWatermark = options.watermark !== undefined ? options.watermark : !options.isPremium;
     const displayHtml = options.selectedFormat === 'mindmap'
       ? (options.mindmapHtmlContent || options.formatMindMapHTML(options.htmlContent))
       : options.getCleanHtmlContent(options.htmlContent);
@@ -60,7 +62,7 @@ export const triggerPrint = (options: PrintOptions) => {
       css: options.themeConfig.css,
       html: displayHtml,
       landscape: options.selectedFormat === 'mindmap',
-      watermark: options.watermark,
+      watermark: isWatermark,
     }));
     printWindow.document.close();
   } catch (_err) {
@@ -87,9 +89,11 @@ export const downloadPdf = async (options: PrintOptions) => {
     const html = options.selectedFormat === 'mindmap'
       ? (options.mindmapHtmlContent || options.formatMindMapHTML(options.htmlContent))
       : options.getCleanHtmlContent(options.htmlContent);
+    const isWatermark = options.watermark !== undefined ? options.watermark : !options.isPremium;
     const blob = await createPdfDownload({
       title: options.title, css: options.themeConfig.css, html,
       landscape: options.selectedFormat === 'mindmap',
+      watermark: isWatermark,
       onProgress: (page, total) => options.showToast(`Gerando PDF: página ${page} de ${total}…`, "info"),
     });
     savePdfBlob(blob, options.title);

@@ -14,19 +14,43 @@ export default function CookieConsent() {
   });
 
   useEffect(() => {
+    // Carrega preferências salvas do localStorage se existirem
+    try {
+      const saved = localStorage.getItem('printweb_cookie_consent');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && typeof parsed === 'object') {
+          setPreferences((prev) => ({ ...prev, ...parsed, essential: true }));
+        }
+      }
+    } catch {}
+
     const consent = localStorage.getItem('printweb_cookie_consent');
+    let timer: NodeJS.Timeout | null = null;
     if (!consent) {
-      const timer = setTimeout(() => setIsVisible(true), 1500);
-      return () => clearTimeout(timer);
+      timer = setTimeout(() => setIsVisible(true), 1500);
     }
     
-    // Configura um listener para reabrir via rodapé
+    // Configura o listener para reabrir via rodapé (SEMPRE registrado!)
     const handleOpenConsent = () => {
+      try {
+        const saved = localStorage.getItem('printweb_cookie_consent');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && typeof parsed === 'object') {
+            setPreferences((prev) => ({ ...prev, ...parsed, essential: true }));
+          }
+        }
+      } catch {}
       setIsVisible(true);
       setShowPreferences(true);
     };
+
     window.addEventListener('open-cookie-preferences', handleOpenConsent);
-    return () => window.removeEventListener('open-cookie-preferences', handleOpenConsent);
+    return () => {
+      if (timer) clearTimeout(timer);
+      window.removeEventListener('open-cookie-preferences', handleOpenConsent);
+    };
   }, []);
 
   const saveConsent = async (prefs: typeof preferences) => {
@@ -34,6 +58,9 @@ export default function CookieConsent() {
     setPreferences(prefs);
     setIsVisible(false);
     setShowPreferences(false);
+
+    // Dispara evento global para o index.html (gtag) atualizar o consentimento em tempo real
+    window.dispatchEvent(new CustomEvent('printweb_cookie_consent_updated', { detail: prefs }));
 
     // Salvar logs no backend
     const consentTypes = ['COOKIES_ESSENTIAL'];

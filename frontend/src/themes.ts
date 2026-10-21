@@ -1391,6 +1391,181 @@ Retorne APENAS o código HTML completo final, sem blocos de texto explicativos a
 // Alias editorial para executive (tema editorial serifado) garantindo compatibilidade total
 THEME_CONFIGS.editorial = THEME_CONFIGS.executive;
 
+export const FLASHCARD_STYLES = `
+/* Flashcards Base & Print Styles */
+.flashcard-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  margin: 16px 0;
+}
+.flashcard {
+  background-color: transparent;
+  width: 100%;
+  height: 200px;
+  perspective: 1000px;
+  cursor: pointer;
+  user-select: none;
+}
+.flashcard-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  text-align: center;
+  transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+  transform-style: preserve-3d;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  border-radius: 8px;
+}
+.flashcard.flipped .flashcard-inner,
+.flashcard[data-flipped="true"] .flashcard-inner {
+  transform: rotateY(180deg);
+}
+.flashcard-front, .flashcard-back {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  box-sizing: border-box;
+}
+.flashcard-front {
+  background-color: #ffffff;
+  color: #1e293b;
+}
+.flashcard-front::before {
+  content: 'Q';
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  font-weight: 800;
+  color: #38bdf8;
+  font-size: 1.25rem;
+  opacity: 0.6;
+}
+.flashcard-back {
+  background-color: #f8fafc;
+  color: #0f172a;
+  transform: rotateY(180deg);
+  border-color: #bae6fd;
+}
+.flashcard-back::before {
+  content: 'R';
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  font-weight: 800;
+  color: #10b981;
+  font-size: 1.25rem;
+  opacity: 0.6;
+}
+.flashcard-text {
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+@media print {
+  .flashcard-container {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 8mm !important;
+    padding: 0 !important;
+    margin: 12px 0 !important;
+  }
+  .flashcard {
+    height: auto !important;
+    min-height: 48mm !important;
+    perspective: none !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    margin-bottom: 6mm !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 6px !important;
+    background: #ffffff !important;
+    box-shadow: none !important;
+  }
+  .flashcard-inner {
+    position: static !important;
+    width: 100% !important;
+    height: auto !important;
+    transform: none !important;
+    transform-style: flat !important;
+    box-shadow: none !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  .flashcard.flipped .flashcard-inner,
+  .flashcard[data-flipped="true"] .flashcard-inner {
+    transform: none !important;
+  }
+  .flashcard-front, .flashcard-back {
+    position: static !important;
+    width: 100% !important;
+    height: auto !important;
+    transform: none !important;
+    backface-visibility: visible !important;
+    -webkit-backface-visibility: visible !important;
+    padding: 8px 12px !important;
+    box-sizing: border-box !important;
+    text-align: left !important;
+    display: block !important;
+  }
+  .flashcard-front {
+    background-color: #f8fafc !important;
+    border: none !important;
+    border-bottom: 1px dashed #cbd5e1 !important;
+    border-radius: 6px 6px 0 0 !important;
+    color: #1e293b !important;
+  }
+  .flashcard-front::before {
+    content: "PERGUNTA:" !important;
+    position: static !important;
+    font-size: 9px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.05em !important;
+    color: #0284c7 !important;
+    display: block !important;
+    margin-bottom: 3px !important;
+    opacity: 1 !important;
+  }
+  .flashcard-back {
+    background-color: #ffffff !important;
+    border: none !important;
+    border-radius: 0 0 6px 6px !important;
+    color: #0f172a !important;
+  }
+  .flashcard-back::before {
+    content: "RESPOSTA:" !important;
+    position: static !important;
+    font-size: 9px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.05em !important;
+    color: #10b981 !important;
+    display: block !important;
+    margin-bottom: 3px !important;
+    opacity: 1 !important;
+  }
+  .flashcard-text {
+    font-size: 10pt !important;
+    font-weight: 500 !important;
+    line-height: 1.35 !important;
+  }
+}
+`;
+
+// Anexa estilos de flashcards para todos os temas
+Object.values(THEME_CONFIGS).forEach(cfg => {
+  if (!cfg.css.includes(".flashcard-container")) {
+    cfg.css += FLASHCARD_STYLES;
+  }
+});
+
 export const FORMAT_THEMES = {
   pdf: [
     { value: 'classic', label: 'Clássico' },

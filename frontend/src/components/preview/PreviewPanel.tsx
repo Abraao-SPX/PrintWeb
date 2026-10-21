@@ -35,6 +35,7 @@ interface PreviewPanelProps {
   setZoomLevel?: React.Dispatch<React.SetStateAction<number>>;
   pageCount?: number;
   insertPageBreak?: () => void;
+  isReadOnly?: boolean;
 }
 
 export const PreviewPanel: React.FC<PreviewPanelProps> = ({
@@ -54,6 +55,7 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
   getBaseIframeHtml,
   pageCount = 1,
   insertPageBreak,
+  isReadOnly = false,
 }) => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [downloading, setDownloading] = useState(false);
@@ -130,12 +132,14 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
             {menuOpen && (
               <div className="absolute right-0 top-full mt-2 w-56 max-w-[calc(100vw-2rem)] max-h-[70vh] overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-xl p-1 text-xs text-slate-700"
                 role="group" aria-label="Ações do documento">
-                <button onClick={() => runAction(savePdfDocument)} id="save-draft-btn" className="w-full flex items-center gap-3 p-3 hover:bg-slate-100 rounded-lg text-left cursor-pointer"><Save className="w-4 h-4" />Salvar documento</button>
+                {!isReadOnly && (
+                  <button onClick={() => runAction(savePdfDocument)} id="save-draft-btn" className="w-full flex items-center gap-3 p-3 hover:bg-slate-100 rounded-lg text-left cursor-pointer"><Save className="w-4 h-4" />Salvar documento</button>
+                )}
                 <button onClick={() => runAction(() => setPreviewExpanded(!previewExpanded))} className="w-full flex items-center gap-3 p-3 hover:bg-slate-100 rounded-lg text-left cursor-pointer">
                   {previewExpanded ? <Minimize className="w-4 h-4" /> : <Maximize className="w-4 h-4" />}{previewExpanded ? "Restaurar layout" : "Expandir visualização"}
                 </button>
-                {triggerImageUpload && <button onClick={() => runAction(triggerImageUpload)} id="insert-image-header-btn" className="w-full flex items-center gap-3 p-3 hover:bg-slate-100 rounded-lg text-left cursor-pointer"><ImageIcon className="w-4 h-4" />Inserir imagem</button>}
-                {selectedFormat !== "mindmap" && insertPageBreak && <button onClick={() => runAction(insertPageBreak)} id="insert-pagebreak-btn" className="w-full flex items-center gap-3 p-3 hover:bg-slate-100 rounded-lg text-left cursor-pointer"><Scissors className="w-4 h-4" />Inserir quebra de página A4</button>}
+                {!isReadOnly && triggerImageUpload && <button onClick={() => runAction(triggerImageUpload)} id="insert-image-header-btn" className="w-full flex items-center gap-3 p-3 hover:bg-slate-100 rounded-lg text-left cursor-pointer"><ImageIcon className="w-4 h-4" />Inserir imagem</button>}
+                {!isReadOnly && selectedFormat !== "mindmap" && insertPageBreak && <button onClick={() => runAction(insertPageBreak)} id="insert-pagebreak-btn" className="w-full flex items-center gap-3 p-3 hover:bg-slate-100 rounded-lg text-left cursor-pointer"><Scissors className="w-4 h-4" />Inserir quebra de página A4</button>}
                 <div className="border-t border-slate-100 my-1" />
                 <button onClick={() => runAction(downloadMarkdown)} id="download-md-btn" className="w-full flex items-center gap-3 p-3 hover:bg-slate-100 rounded-lg text-left cursor-pointer"><FileText className="w-4 h-4" />Baixar Markdown</button>
                 <button onClick={() => runAction(downloadImage)} id="download-png-btn" className="w-full flex items-center gap-3 p-3 hover:bg-slate-100 rounded-lg text-left cursor-pointer"><ImageIcon className="w-4 h-4" />Baixar imagem PNG</button>
