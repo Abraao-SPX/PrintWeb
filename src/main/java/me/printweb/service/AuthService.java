@@ -104,8 +104,7 @@ public class AuthService {
         if (userOpt.isEmpty()) {
             logger.warn("Solicitação de reset para e-mail inexistente: {}", email);
             return Map.of(
-                "message", "Se o e-mail estiver cadastrado, um código de redefinição foi enviado.",
-                "simulation", true
+                "message", "Se o e-mail estiver cadastrado, um código de redefinição foi enviado."
             );
         }
 
@@ -116,12 +115,11 @@ public class AuthService {
         user.setResetAttempts(0);
         userRepository.save(user);
 
-        boolean emailSent = emailService.sendResetEmail(email, code);
+        emailService.sendResetEmail(email, code);
         logger.info("Código de reset gerado para o e-mail: {}", email);
 
         return Map.of(
-            "message", "Se o e-mail estiver cadastrado, um código de redefinição foi enviado.",
-            "simulation", !emailSent
+            "message", "Se o e-mail estiver cadastrado, um código de redefinição foi enviado."
         );
     }
 
