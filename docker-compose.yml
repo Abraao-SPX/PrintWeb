@@ -4,7 +4,7 @@ services:
     container_name: printweb-mysql
     environment:
       MYSQL_ROOT_PASSWORD: '${DB_PASS}'
-      MYSQL_DATABASE: '${DB_NAME:-secure_auth_db}'
+      MYSQL_DATABASE: '${DB_NAME:-printweb}'
     ports:
       - "3306:3306"
     volumes:
@@ -29,15 +29,21 @@ services:
     environment:
       - DB_HOST=mysql
       - DB_PORT=3306
+      - DB_NAME=${DB_NAME:-printweb}
+      - DB_USER=${DB_USER:-root}
+      - DB_PASS=${DB_PASS}
       - DB_SSL_MODE=DISABLED
       - PORT=8080
-      - CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:5173,http://localhost:8080}
+      - CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS:-http://localhost:8080,http://localhost:5173}
       - DDL_AUTO=${DDL_AUTO:-update}
       - GEMINI_MODELS=${GEMINI_MODELS:-gemini-2.0-flash,gemini-2.0-flash-lite,gemini-1.5-flash,gemini-1.5-flash-8b,gemini-flash-latest,gemini-1.5-pro}
       - JWT_EXPIRATION=${JWT_EXPIRATION:-3600000}
       - JWT_REFRESH_EXPIRATION=${JWT_REFRESH_EXPIRATION:-2592000000}
-      - MANAGEMENT_HEALTH_MAIL_ENABLED=false
-      - MANAGEMENT_ENDPOINT_HEALTH_SHOW_DETAILS=always
+      - MERCADO_PAGO_ACCESS_TOKEN=${MERCADO_PAGO_ACCESS_TOKEN:-}
+      - MERCADO_PAGO_WEBHOOK_SECRET=${MERCADO_PAGO_WEBHOOK_SECRET:-}
+      - APP_FRONTEND_URL=${APP_FRONTEND_URL:-http://localhost:8080}
+      - MANAGEMENT_HEALTH_MAIL_ENABLED=${MANAGEMENT_HEALTH_MAIL_ENABLED:-false}
+      - MANAGEMENT_ENDPOINT_HEALTH_SHOW_DETAILS=${MANAGEMENT_ENDPOINT_HEALTH_SHOW_DETAILS:-never}
     depends_on:
       mysql:
         condition: service_healthy

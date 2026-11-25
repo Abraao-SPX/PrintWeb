@@ -33,10 +33,25 @@ build/
 ### VS Code ###
 .vscode/
 
+### Environment & Secrets ###
 .env
-*.exe
+.env.*
+!.env.example
 *.key
-/docs
+*.pem
+*.p12
+*.jks
+
+### Frontend ###
 node_modules/
+frontend/dist/
+frontend/node_modules/
+
+### Logs, Docs & Artifacts ###
+/docs
+*.exe
 *.pdf
 material_estudo*
+conversa_*.txt
+*.jsonl
+.ipynb_checkpoints/
