@@ -50,45 +50,7 @@
     <script src="https://cdn.jsdelivr.net/npm/driver.js@1.3.1/dist/driver.js.iife.js" defer></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/driver.js@1.3.1/dist/driver.css" />
 
-    <!-- Google tag (gtag.js) com Consent Mode LGPD -->
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-
-      // Verifica consentimento analítico previamente salvo no localStorage
-      var hasAnalyticsConsent = false;
-      try {
-        var rawConsent = localStorage.getItem('printweb_cookie_consent');
-        if (rawConsent) {
-          var parsedConsent = JSON.parse(rawConsent);
-          if (parsedConsent && parsedConsent.analytics) {
-            hasAnalyticsConsent = true;
-          }
-        }
-      } catch (e) {}
-
-      // Configuração de Consent Mode padrão conforme a LGPD
-      gtag('consent', 'default', {
-        'analytics_storage': hasAnalyticsConsent ? 'granted' : 'denied',
-        'ad_storage': 'denied',
-        'ad_user_data': 'denied',
-        'ad_personalization': 'denied'
-      });
-
-      gtag('js', new Date());
-      gtag('config', 'G-KT2GW62YNJ');
-
-      // Atualiza o consentimento dinamicamente ao salvar preferências no modal
-      window.addEventListener('printweb_cookie_consent_updated', function(e) {
-        if (e && e.detail) {
-          gtag('consent', 'update', {
-            'analytics_storage': e.detail.analytics ? 'granted' : 'denied',
-            'ad_storage': e.detail.marketing ? 'granted' : 'denied'
-          });
-        }
-      });
-    </script>
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-KT2GW62YNJ"></script>
+    <!-- PRINTWEB_GA_SCRIPT -->
   </head>
   <body>
     <div id="root">
