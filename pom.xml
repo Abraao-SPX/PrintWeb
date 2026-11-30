@@ -112,7 +112,7 @@
         <dependency>
             <groupId>com.resend</groupId>
             <artifactId>resend-java</artifactId>
-            <version>3.1.0</version>
+            <version>4.32.0</version>
         </dependency>
         <!-- Mercado Pago SDK -->
         <dependency>
