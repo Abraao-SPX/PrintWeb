@@ -7,6 +7,7 @@ import me.printweb.dto.ResetPasswordRequest;
 import me.printweb.model.User;
 import me.printweb.model.UserAiMetrics;
 import me.printweb.model.UserSubscriptions;
+import me.printweb.repository.PdfHistoryRepository;
 import me.printweb.repository.UserRepository;
 import me.printweb.security.JwtUtils;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -33,12 +34,19 @@ public class AuthService {
     private static final Logger logger = LoggerFactory.getLogger(AuthService.class);
 
     private final UserRepository userRepository;
+    private final PdfHistoryRepository pdfHistoryRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtUtils jwtUtils;
     private final EmailService emailService;
 
-    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtUtils jwtUtils, EmailService emailService) {
+    public AuthService(
+            UserRepository userRepository,
+            PdfHistoryRepository pdfHistoryRepository,
+            PasswordEncoder passwordEncoder,
+            JwtUtils jwtUtils,
+            EmailService emailService) {
         this.userRepository = userRepository;
+        this.pdfHistoryRepository = pdfHistoryRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtUtils = jwtUtils;
         this.emailService = emailService;
@@ -309,6 +317,7 @@ public class AuthService {
             throw new RuntimeException("AUTH_ERROR: Senha incorreta.");
         }
         
+        pdfHistoryRepository.unpublishAllByUserId(user.getId());
         userRepository.delete(user);
         logger.info("Conta excluída (soft delete) pelo usuário: {}", email);
     }

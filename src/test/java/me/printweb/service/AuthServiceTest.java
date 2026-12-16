@@ -4,6 +4,7 @@ import me.printweb.dto.AuthRequest;
 import me.printweb.dto.AuthResponse;
 import me.printweb.dto.RegisterRequest;
 import me.printweb.model.User;
+import me.printweb.repository.PdfHistoryRepository;
 import me.printweb.repository.UserRepository;
 import me.printweb.security.JwtUtils;
 import org.junit.jupiter.api.BeforeEach;
@@ -26,6 +27,9 @@ public class AuthServiceTest {
 
     @Mock
     private UserRepository userRepository;
+
+    @Mock
+    private PdfHistoryRepository pdfHistoryRepository;
 
     @Mock
     private PasswordEncoder passwordEncoder;

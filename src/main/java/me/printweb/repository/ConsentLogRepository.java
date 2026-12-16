@@ -9,5 +9,6 @@ import java.util.List;
 @Repository
 public interface ConsentLogRepository extends JpaRepository<ConsentLog, Long> {
     List<ConsentLog> findByUserId(Long userId);
+    List<ConsentLog> findByUserIdOrderByConsentedAtDesc(Long userId);
     List<ConsentLog> findByIpAddress(String ipAddress);
 }

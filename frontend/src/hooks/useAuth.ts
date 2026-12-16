@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import type { FormEvent } from "react";
+import { LEGAL_POLICY_VERSION } from "../components/legal/LegalContent";
 
 export interface UserProfile {
   id: number;
@@ -62,28 +63,108 @@ export function useAuth(showToast: (msg: string, type: "success" | "error" | "in
     setIsAuthenticated(false);
     setUserEmail("");
     setUsername("");
+    setUserProfile(null);
     showToast("Sessão encerrada.", "info");
     setAuthModalOpen(false);
     setShowLanding(true);
   };
 
-  const handleDeleteAccount = async () => {
-    if (
-      !window.confirm(
-        "ATENÇÃO! Esta ação não pode ser desfeita. Tem certeza que deseja excluir sua conta e todos os seus dados permanentemente?"
-      )
-    ) {
+  const handleExportMyData = async () => {
+    const activeToken = token || localStorage.getItem("printweb_token");
+    if (!activeToken) {
+      showToast("Faça login para exportar seus dados.", "error");
       return;
     }
 
     try {
       const res = await fetch("/api/lgpd/my-data", {
+        headers: { Authorization: `Bearer ${activeToken}` },
+      });
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        showToast(errData.error || "Não foi possível exportar seus dados.", "error");
+        return;
+      }
+
+      const data = await res.json();
+      const blob = new Blob([JSON.stringify(data, null, 2)], {
+        type: "application/json;charset=utf-8",
+      });
+      const url = URL.createObjectURL(blob);
+      const dateStr = new Date().toISOString().slice(0, 10);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `printweb-meus-dados-lgpd-${dateStr}.json`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      showToast("Seus dados (JSON) foram baixados com sucesso.", "success");
+    } catch (err) {
+      console.error("Erro ao exportar dados LGPD:", err);
+      showToast("Erro de conexão ao exportar dados.", "error");
+    }
+  };
+
+  const handleUpdateUsername = async (newUsername: string): Promise<boolean> => {
+    const activeToken = token || localStorage.getItem("printweb_token");
+    if (!activeToken) {
+      showToast("Faça login para atualizar seus dados.", "error");
+      return false;
+    }
+
+    const trimmed = newUsername.trim();
+    if (trimmed.length < 2 || trimmed.length > 80) {
+      showToast("O nome de usuário deve ter entre 2 e 80 caracteres.", "error");
+      return false;
+    }
+
+    try {
+      const res = await fetch("/api/lgpd/my-data", {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${activeToken}`,
+        },
+        body: JSON.stringify({ username: trimmed }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showToast(data.error || "Erro ao atualizar nome de usuário.", "error");
+        return false;
+      }
+
+      const updatedName = data.username || trimmed;
+      setUsername(updatedName);
+      setUserProfile((prev) => (prev ? { ...prev, username: updatedName } : prev));
+      window.dispatchEvent(new CustomEvent("printweb_profile_updated"));
+      showToast("Nome de usuário atualizado com sucesso.", "success");
+      return true;
+    } catch (err) {
+      console.error("Erro ao atualizar usuário LGPD:", err);
+      showToast("Erro de conexão ao atualizar dados.", "error");
+      return false;
+    }
+  };
+
+  const handleDeleteAccount = async () => {
+    const activeToken = token || localStorage.getItem("printweb_token");
+    if (!activeToken) return;
+
+    try {
+      const res = await fetch("/api/lgpd/my-data", {
         method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` },
+        headers: { Authorization: `Bearer ${activeToken}` },
       });
       if (res.ok) {
-        showToast("Conta excluída com sucesso. Lamentamos ver você partir.", "success");
+        localStorage.removeItem("printweb_draft_v1");
+        localStorage.removeItem("printweb_local_draft");
         handleLogoutLocal();
+        showToast(
+          "Conta desativada e links compartilhados removidos. A anonimização irreversível ocorrerá em até 7 dias.",
+          "success"
+        );
       } else {
         const data = await res.json().catch(() => ({}));
         showToast(data.error || "Erro ao excluir conta.", "error");
@@ -134,6 +215,19 @@ export function useAuth(showToast: (msg: string, type: "success" | "error" | "in
           setAuthModalOpen(false);
           fetchProtectedProfile(data.accessToken);
           showToast("Cadastro realizado com sucesso!", "success");
+
+          // Registra evidência do aceite dos Termos e Política de Privacidade (LGPD)
+          fetch("/api/lgpd/consent", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${data.accessToken}`,
+            },
+            body: JSON.stringify({
+              consentTypes: ["TERMS_OF_SERVICE", "PRIVACY_POLICY"],
+              consentVersion: LEGAL_POLICY_VERSION,
+            }),
+          }).catch(() => {});
         } else {
           showToast(data.error || "Erro ao realizar cadastro.", "error");
         }
@@ -301,6 +395,8 @@ export function useAuth(showToast: (msg: string, type: "success" | "error" | "in
     setVerificationInput,
     handleLogoutLocal,
     handleDeleteAccount,
+    handleExportMyData,
+    handleUpdateUsername,
     handleAuthSubmit,
     handleRequestVerification,
     handleVerifyCode,

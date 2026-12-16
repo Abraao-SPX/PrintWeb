@@ -40,7 +40,7 @@ public class SecurityConfig {
             .cors(cors -> cors.configurationSource(request -> {
                 CorsConfiguration config = new CorsConfiguration();
                 config.setAllowedOriginPatterns(List.of(allowedOrigins.split(",")));
-                config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+                config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
                 config.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept", "X-Requested-With"));
                 config.setAllowCredentials(true);
                 return config;
@@ -95,6 +95,10 @@ public class SecurityConfig {
                 // 6. Encaminhamento e navegação SPA
                 .requestMatchers(
                     "/planos",
+                    "/privacidade",
+                    "/privacy",
+                    "/termos",
+                    "/terms",
                     "/shared/**",
                     "/sys-health-check-m9x2"
                 ).permitAll()

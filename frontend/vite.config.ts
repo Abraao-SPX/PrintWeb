@@ -21,8 +21,9 @@ function googleAnalyticsPlugin(gaMeasurementId: string) {
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
 
-      // Verifica consentimento analítico previamente salvo no localStorage
+      // Verifica consentimento analítico e de marketing previamente salvos no localStorage
       var hasAnalyticsConsent = false;
+      var hasMarketingConsent = false;
       try {
         var rawConsent = localStorage.getItem('printweb_cookie_consent');
         if (rawConsent) {
@@ -30,15 +31,19 @@ function googleAnalyticsPlugin(gaMeasurementId: string) {
           if (parsedConsent && parsedConsent.analytics) {
             hasAnalyticsConsent = true;
           }
+          if (parsedConsent && parsedConsent.marketing) {
+            hasMarketingConsent = true;
+          }
         }
       } catch (e) {}
 
-      // Configuração de Consent Mode padrão conforme a LGPD
+      // Configuração de Consent Mode v2 padrão conforme a LGPD
       gtag('consent', 'default', {
         'analytics_storage': hasAnalyticsConsent ? 'granted' : 'denied',
-        'ad_storage': 'denied',
-        'ad_user_data': 'denied',
-        'ad_personalization': 'denied'
+        'ad_storage': hasMarketingConsent ? 'granted' : 'denied',
+        'ad_user_data': hasMarketingConsent ? 'granted' : 'denied',
+        'ad_personalization': hasMarketingConsent ? 'granted' : 'denied',
+        'wait_for_update': 500
       });
 
       gtag('js', new Date());
@@ -47,9 +52,13 @@ function googleAnalyticsPlugin(gaMeasurementId: string) {
       // Atualiza o consentimento dinamicamente ao salvar preferências no modal
       window.addEventListener('printweb_cookie_consent_updated', function(e) {
         if (e && e.detail) {
+          var analyticsState = e.detail.analytics ? 'granted' : 'denied';
+          var marketingState = e.detail.marketing ? 'granted' : 'denied';
           gtag('consent', 'update', {
-            'analytics_storage': e.detail.analytics ? 'granted' : 'denied',
-            'ad_storage': e.detail.marketing ? 'granted' : 'denied'
+            'analytics_storage': analyticsState,
+            'ad_storage': marketingState,
+            'ad_user_data': marketingState,
+            'ad_personalization': marketingState
           });
         }
       });

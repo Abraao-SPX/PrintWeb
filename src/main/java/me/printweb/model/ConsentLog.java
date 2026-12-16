@@ -1,5 +1,6 @@
 package me.printweb.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
@@ -17,6 +18,7 @@ public class ConsentLog {
     @Column(name = "user_agent", length = 1000)
     private String userAgent;
     
+    @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
     private User user; // Pode ser nulo se o usuário não estiver logado

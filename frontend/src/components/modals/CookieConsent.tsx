@@ -1,47 +1,51 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Cookie, XCircle, CheckCircle, Settings2, ShieldCheck } from 'lucide-react';
-import { fetchWithAuth } from '../../services/api'; // Or just use fetch if not authenticated
+import { XCircle, Settings2, ShieldCheck } from 'lucide-react';
+import { LEGAL_POLICY_VERSION } from '../legal/LegalContent';
+
+interface CookiePreferences {
+  essential: boolean;
+  analytics: boolean;
+  marketing: boolean;
+}
 
 export default function CookieConsent() {
   const [isVisible, setIsVisible] = useState(false);
   const [showPreferences, setShowPreferences] = useState(false);
-  
-  const [preferences, setPreferences] = useState({
-    essential: true, // Sempre true
+
+  const [preferences, setPreferences] = useState<CookiePreferences>({
+    essential: true,
     analytics: false,
-    marketing: false
+    marketing: false,
   });
 
-  useEffect(() => {
-    // Carrega preferências salvas do localStorage se existirem
+  const loadSavedPreferences = () => {
     try {
       const saved = localStorage.getItem('printweb_cookie_consent');
       if (saved) {
         const parsed = JSON.parse(saved);
         if (parsed && typeof parsed === 'object') {
-          setPreferences((prev) => ({ ...prev, ...parsed, essential: true }));
+          setPreferences({
+            essential: true,
+            analytics: Boolean(parsed.analytics),
+            marketing: Boolean(parsed.marketing),
+          });
+          return true;
         }
       }
     } catch {}
+    return false;
+  };
 
-    const consent = localStorage.getItem('printweb_cookie_consent');
-    let timer: NodeJS.Timeout | null = null;
-    if (!consent) {
-      timer = setTimeout(() => setIsVisible(true), 1500);
+  useEffect(() => {
+    const hasSaved = loadSavedPreferences();
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    if (!hasSaved) {
+      timer = setTimeout(() => setIsVisible(true), 1200);
     }
-    
-    // Configura o listener para reabrir via rodapé (SEMPRE registrado!)
+
     const handleOpenConsent = () => {
-      try {
-        const saved = localStorage.getItem('printweb_cookie_consent');
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (parsed && typeof parsed === 'object') {
-            setPreferences((prev) => ({ ...prev, ...parsed, essential: true }));
-          }
-        }
-      } catch {}
+      loadSavedPreferences();
       setIsVisible(true);
       setShowPreferences(true);
     };
@@ -53,31 +57,53 @@ export default function CookieConsent() {
     };
   }, []);
 
-  const saveConsent = async (prefs: typeof preferences) => {
-    localStorage.setItem('printweb_cookie_consent', JSON.stringify(prefs));
-    setPreferences(prefs);
+  useEffect(() => {
+    if (!isVisible) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && localStorage.getItem('printweb_cookie_consent')) {
+        setIsVisible(false);
+        setShowPreferences(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isVisible]);
+
+  const saveConsent = async (prefs: CookiePreferences) => {
+    const normalized: CookiePreferences = {
+      essential: true,
+      analytics: Boolean(prefs.analytics),
+      marketing: Boolean(prefs.marketing),
+    };
+
+    localStorage.setItem('printweb_cookie_consent', JSON.stringify(normalized));
+    setPreferences(normalized);
     setIsVisible(false);
     setShowPreferences(false);
 
-    // Dispara evento global para o index.html (gtag) atualizar o consentimento em tempo real
-    window.dispatchEvent(new CustomEvent('printweb_cookie_consent_updated', { detail: prefs }));
+    window.dispatchEvent(new CustomEvent('printweb_cookie_consent_updated', { detail: normalized }));
 
-    // Salvar logs no backend
     const consentTypes = ['COOKIES_ESSENTIAL'];
-    if (prefs.analytics) consentTypes.push('COOKIES_ANALYTICS');
-    if (prefs.marketing) consentTypes.push('COOKIES_MARKETING');
+    if (normalized.analytics) consentTypes.push('COOKIES_ANALYTICS');
+    if (normalized.marketing) consentTypes.push('COOKIES_MARKETING');
+
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    const token = localStorage.getItem('printweb_token');
+    if (token) {
+      headers.Authorization = `Bearer ${token}`;
+    }
 
     try {
       await fetch('/api/lgpd/consent', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({
           consentTypes,
-          consentVersion: 'v1.0'
-        })
+          consentVersion: LEGAL_POLICY_VERSION,
+        }),
       });
     } catch (e) {
-      console.error("Falha ao salvar log de consentimento", e);
+      console.error('Falha ao salvar log de consentimento', e);
     }
   };
 
@@ -97,91 +123,168 @@ export default function CookieConsent() {
     <AnimatePresence>
       {isVisible && (
         <motion.div
-          initial={{ y: 50, opacity: 0 }}
+          initial={{ y: 40, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          exit={{ y: 50, opacity: 0 }}
+          exit={{ y: 40, opacity: 0 }}
+          transition={{ duration: 0.2 }}
           className="fixed bottom-0 left-0 right-0 z-[9999] p-4 sm:p-6 pointer-events-none flex justify-center"
+          role="dialog"
+          aria-modal={showPreferences ? 'true' : undefined}
+          aria-label="Preferências de Privacidade e Cookies"
         >
-          <div className="bg-white text-slate-900 rounded-2xl shadow-2xl border border-slate-200 p-4 sm:p-6 w-full max-w-4xl pointer-events-auto shadow-[0px_-4px_20px_rgba(0,0,0,0.1)]">
+          <div className="bg-[var(--pw-paper)] text-[var(--pw-ink)] rounded-2xl shadow-2xl border border-[var(--pw-border-strong)] p-5 sm:p-6 w-full max-w-4xl pointer-events-auto">
             {!showPreferences ? (
-              <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
-                <div className="flex items-start sm:items-center gap-4">
-                  <div className="p-3 bg-slate-100 rounded-xl hidden sm:block">
-                    <ShieldCheck className="w-6 h-6 text-sky-600" />
+              <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
+                <div className="flex items-start gap-3.5">
+                  <div className="p-2.5 bg-[var(--pw-accent-soft)] rounded-xl hidden sm:flex text-[var(--pw-accent)] shrink-0">
+                    <ShieldCheck className="w-5 h-5" />
                   </div>
-                  <div>
-                    <h3 className="font-bold text-lg mb-1 flex items-center gap-2">
-                      <ShieldCheck className="w-5 h-5 text-sky-600 sm:hidden" />
+                  <div className="space-y-1">
+                    <h3 className="font-[family-name:var(--font-editorial)] font-bold text-lg flex items-center gap-2 text-[var(--pw-ink)]">
+                      <ShieldCheck className="w-4 h-4 text-[var(--pw-accent)] sm:hidden shrink-0" />
                       Privacidade e Cookies (LGPD)
                     </h3>
-                    <p className="text-sm text-slate-600 font-medium leading-relaxed">
-                      Utilizamos cookies essenciais para o funcionamento da plataforma e, com seu consentimento, cookies de análise e marketing para melhorar sua experiência, em conformidade com a <strong>LGPD</strong>.
+                    <p className="text-xs sm:text-sm text-[var(--pw-ink-muted)] leading-relaxed">
+                      Utilizamos cookies e armazenamento essencial para autenticação e rascunhos. Cookies opcionais de
+                      análise e marketing ficam bloqueados até o seu consentimento. Consulte nossa{' '}
+                      <button
+                        type="button"
+                        onClick={() => window.dispatchEvent(new CustomEvent('open-privacy-policy'))}
+                        className="font-semibold text-[var(--pw-accent)] hover:underline cursor-pointer"
+                      >
+                        Política de Privacidade
+                      </button>
+                      .
                     </p>
                   </div>
                 </div>
-                <div className="flex flex-col sm:flex-row w-full sm:w-auto shrink-0 gap-3 justify-end">
-                  <button onClick={() => setShowPreferences(true)} className="px-4 py-2.5 text-slate-600 font-bold hover:bg-slate-100 rounded-lg transition-all text-sm whitespace-nowrap">
-                    Gerenciar Preferências
+
+                <div className="flex flex-wrap sm:flex-nowrap w-full md:w-auto shrink-0 gap-2.5 justify-end">
+                  <button
+                    type="button"
+                    onClick={() => setShowPreferences(true)}
+                    className="px-3.5 py-2 text-xs font-semibold text-[var(--pw-ink-muted)] hover:text-[var(--pw-ink)] hover:bg-[var(--pw-surface-hover)] rounded-xl transition-colors whitespace-nowrap cursor-pointer"
+                  >
+                    Gerenciar
                   </button>
-                  <button onClick={handleRejectAll} className="px-4 py-2.5 text-slate-900 font-bold border border-slate-300 hover:bg-slate-50 rounded-lg transition-all text-sm whitespace-nowrap">
+                  <button
+                    type="button"
+                    onClick={handleRejectAll}
+                    className="px-3.5 py-2 text-xs font-semibold text-[var(--pw-ink)] bg-[var(--pw-surface)] border border-[var(--pw-border-strong)] hover:bg-[var(--pw-surface-hover)] rounded-xl transition-colors whitespace-nowrap cursor-pointer"
+                  >
                     Rejeitar Opcionais
                   </button>
-                  <button onClick={handleAcceptAll} className="px-6 py-2.5 bg-sky-500 hover:bg-sky-400 text-white font-bold rounded-lg transition-all text-sm whitespace-nowrap shadow-[2px_2px_0px_#0284c7] hover:-translate-y-0.5 hover:shadow-[0px_0px_0px_#0284c7]">
+                  <button
+                    type="button"
+                    onClick={handleAcceptAll}
+                    className="px-4 py-2 text-xs font-semibold bg-[var(--pw-cta)] text-[var(--pw-cta-text)] hover:opacity-90 rounded-xl transition-opacity whitespace-nowrap cursor-pointer shadow-xs"
+                  >
                     Aceitar Todos
                   </button>
                 </div>
               </div>
             ) : (
               <div className="flex flex-col gap-4">
-                <div className="flex items-center justify-between mb-2">
-                  <h3 className="font-bold text-xl flex items-center gap-2 text-slate-900">
-                    <Settings2 className="w-6 h-6 text-sky-600" />
+                <div className="flex items-center justify-between">
+                  <h3 className="font-[family-name:var(--font-editorial)] font-bold text-xl flex items-center gap-2 text-[var(--pw-ink)]">
+                    <Settings2 className="w-5 h-5 text-[var(--pw-accent)]" />
                     Preferências de Cookies
                   </h3>
-                  <button onClick={() => {
+                  <button
+                    type="button"
+                    onClick={() => {
                       if (!localStorage.getItem('printweb_cookie_consent')) {
-                          setShowPreferences(false);
+                        setShowPreferences(false);
                       } else {
-                          setIsVisible(false);
+                        setIsVisible(false);
+                        setShowPreferences(false);
                       }
-                  }} className="text-slate-400 hover:text-slate-900">
-                    <XCircle className="w-6 h-6" />
+                    }}
+                    aria-label="Fechar preferências de cookies"
+                    className="text-[var(--pw-ink-subtle)] hover:text-[var(--pw-ink)] p-1 rounded-lg hover:bg-[var(--pw-surface-hover)] transition-colors cursor-pointer"
+                  >
+                    <XCircle className="w-5 h-5" />
                   </button>
                 </div>
-                
-                <div className="space-y-4">
-                  <div className="flex items-start justify-between p-4 bg-slate-50 rounded-xl border border-slate-200">
-                    <div>
-                      <h4 className="font-bold text-slate-900">Estritamente Necessários</h4>
-                      <p className="text-xs text-slate-600 mt-1">Garantem o funcionamento básico do site e segurança da conta. Não podem ser desativados.</p>
-                    </div>
-                    <input type="checkbox" checked disabled className="w-5 h-5 text-slate-400 rounded cursor-not-allowed" />
-                  </div>
 
-                  <div className="flex items-start justify-between p-4 border border-slate-200 rounded-xl hover:border-sky-300 transition-colors">
+                <div className="space-y-3">
+                  <label className="flex items-start justify-between gap-4 p-3.5 bg-[var(--pw-surface)] rounded-xl border border-[var(--pw-border)]">
                     <div>
-                      <h4 className="font-bold text-slate-900">Desempenho e Análise</h4>
-                      <p className="text-xs text-slate-600 mt-1">Ajudam-nos a entender como os visitantes interagem com o site, coletando métricas de forma anônima.</p>
+                      <span className="block text-sm font-bold text-[var(--pw-ink)]">Estritamente Necessários</span>
+                      <span className="block text-xs text-[var(--pw-ink-muted)] mt-0.5">
+                        Garantem sessão segura, tema escolhido, rascunho local e registro da sua preferência LGPD. Sempre ativos.
+                      </span>
                     </div>
-                    <input type="checkbox" checked={preferences.analytics} onChange={(e) => setPreferences({...preferences, analytics: e.target.checked})} className="w-5 h-5 text-sky-600 rounded cursor-pointer mt-1" />
-                  </div>
+                    <input
+                      type="checkbox"
+                      checked
+                      disabled
+                      className="w-4 h-4 mt-1 accent-[var(--pw-accent)] cursor-not-allowed shrink-0"
+                    />
+                  </label>
 
-                  <div className="flex items-start justify-between p-4 border border-slate-200 rounded-xl hover:border-sky-300 transition-colors">
+                  <label className="flex items-start justify-between gap-4 p-3.5 bg-[var(--pw-paper)] border border-[var(--pw-border)] hover:border-[var(--pw-border-strong)] rounded-xl transition-colors cursor-pointer">
                     <div>
-                      <h4 className="font-bold text-slate-900">Marketing</h4>
-                      <p className="text-xs text-slate-600 mt-1">Usados para rastrear visitantes em sites para exibir anúncios relevantes e envolventes.</p>
+                      <span className="block text-sm font-bold text-[var(--pw-ink)]">Desempenho e Análise</span>
+                      <span className="block text-xs text-[var(--pw-ink-muted)] mt-0.5">
+                        Permitem medir o uso da plataforma (Google Analytics) respeitando o Google Consent Mode v2.
+                      </span>
                     </div>
-                    <input type="checkbox" checked={preferences.marketing} onChange={(e) => setPreferences({...preferences, marketing: e.target.checked})} className="w-5 h-5 text-sky-600 rounded cursor-pointer mt-1" />
-                  </div>
+                    <input
+                      type="checkbox"
+                      checked={preferences.analytics}
+                      onChange={(e) => setPreferences({ ...preferences, analytics: e.target.checked })}
+                      className="w-4 h-4 mt-1 accent-[var(--pw-accent)] cursor-pointer shrink-0"
+                    />
+                  </label>
+
+                  <label className="flex items-start justify-between gap-4 p-3.5 bg-[var(--pw-paper)] border border-[var(--pw-border)] hover:border-[var(--pw-border-strong)] rounded-xl transition-colors cursor-pointer">
+                    <div>
+                      <span className="block text-sm font-bold text-[var(--pw-ink)]">Marketing</span>
+                      <span className="block text-xs text-[var(--pw-ink-muted)] mt-0.5">
+                        Controlam sinais de personalização e mensuração de campanhas (ad_storage, ad_user_data e ad_personalization).
+                      </span>
+                    </div>
+                    <input
+                      type="checkbox"
+                      checked={preferences.marketing}
+                      onChange={(e) => setPreferences({ ...preferences, marketing: e.target.checked })}
+                      className="w-4 h-4 mt-1 accent-[var(--pw-accent)] cursor-pointer shrink-0"
+                    />
+                  </label>
                 </div>
 
-                <div className="flex justify-end gap-3 mt-4 pt-4 border-t border-slate-100">
-                  <button onClick={handleAcceptAll} className="px-6 py-2.5 text-slate-900 font-bold border border-slate-300 hover:bg-slate-50 rounded-lg transition-all text-sm whitespace-nowrap">
-                    Aceitar Todos
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[var(--pw-border)]">
+                  <button
+                    type="button"
+                    onClick={() => window.dispatchEvent(new CustomEvent('open-privacy-policy'))}
+                    className="text-xs font-semibold text-[var(--pw-accent)] hover:underline cursor-pointer"
+                  >
+                    Ler Política de Privacidade
                   </button>
-                  <button onClick={handleSavePreferences} className="px-6 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-lg transition-all text-sm whitespace-nowrap shadow-[2px_2px_0px_#475569] hover:-translate-y-0.5 hover:shadow-[0px_0px_0px_#475569]">
-                    Salvar Preferências
-                  </button>
+                  <div className="flex flex-wrap items-center gap-2.5 ml-auto">
+                    <button
+                      type="button"
+                      onClick={handleRejectAll}
+                      className="px-3.5 py-2 text-xs font-semibold text-[var(--pw-ink)] bg-[var(--pw-surface)] border border-[var(--pw-border-strong)] hover:bg-[var(--pw-surface-hover)] rounded-xl transition-colors cursor-pointer"
+                    >
+                      Rejeitar Opcionais
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleAcceptAll}
+                      className="px-3.5 py-2 text-xs font-semibold text-[var(--pw-ink)] bg-[var(--pw-surface)] border border-[var(--pw-border-strong)] hover:bg-[var(--pw-surface-hover)] rounded-xl transition-colors cursor-pointer"
+                    >
+                      Aceitar Todos
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleSavePreferences}
+                      className="px-4 py-2 text-xs font-semibold bg-[var(--pw-cta)] text-[var(--pw-cta-text)] hover:opacity-90 rounded-xl transition-opacity cursor-pointer"
+                    >
+                      Salvar Preferências
+                    </button>
+                  </div>
                 </div>
               </div>
             )}

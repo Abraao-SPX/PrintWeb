@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // @ts-nocheck
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import {
   XCircle,
@@ -61,10 +61,17 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   setServerOtpHint,
   handleAuthSubmit,
 }) => {
+  const [acceptedLegal, setAcceptedLegal] = useState(false);
+
   const handleClose = () => {
     setAuthModalOpen(false);
     setServerOtpHint(null);
+    setAcceptedLegal(false);
   };
+
+  useEffect(() => {
+    setAcceptedLegal(false);
+  }, [authMode, authModalOpen]);
 
   useEffect(() => {
     if (!authModalOpen) return;
@@ -77,11 +84,19 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [authModalOpen]);
 
+  const onFormSubmit = (e: React.FormEvent) => {
+    if (authMode === "register" && !acceptedLegal) {
+      e.preventDefault();
+      return;
+    }
+    handleAuthSubmit(e);
+  };
+
   return (
     <AnimatePresence>
       {authModalOpen && (
         <div
-          className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 bg-stone-950/50 backdrop-blur-sm z-50 flex items-center justify-center p-4"
           onClick={(e) => {
             if (e.target === e.currentTarget) handleClose();
           }}
@@ -90,29 +105,27 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             initial={{ scale: 0.95, opacity: 0, y: 10 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ scale: 0.95, opacity: 0, y: 10 }}
-            className="bg-white border border-slate-200 rounded-xl w-full max-w-md p-8 shadow-lg relative overflow-hidden"
+            className="bg-[var(--pw-paper)] text-[var(--pw-ink)] border border-[var(--pw-border-strong)] rounded-2xl w-full max-w-md p-7 sm:p-8 shadow-2xl relative overflow-hidden max-h-[92vh] overflow-y-auto"
             id="auth-modal"
           >
-            <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-24 h-8 bg-slate-50/50 backdrop-blur-sm rotate-2"></div>
-
             <button
               type="button"
               onClick={handleClose}
-              className="absolute top-4 right-4 text-slate-400 hover:text-slate-900 p-1 transition-colors cursor-pointer"
+              className="absolute top-4 right-4 text-[var(--pw-ink-subtle)] hover:text-[var(--pw-ink)] p-1 rounded-lg hover:bg-[var(--pw-surface-hover)] transition-colors cursor-pointer"
               id="close-auth-modal-btn"
               aria-label="Fechar modal de autenticação"
             >
               <XCircle className="w-6 h-6" />
             </button>
 
-            <div className="text-center mb-8 mt-2 space-y-3">
-              <h3 className="text-3xl font-bold text-slate-900 tracking-tighter">
+            <div className="text-center mb-7 mt-2 space-y-2.5">
+              <h3 className="font-[family-name:var(--font-editorial)] text-3xl font-bold text-[var(--pw-ink)] tracking-tight">
                 {authMode === "login" && "Acesse sua Conta"}
                 {authMode === "register" && "Crie sua Conta"}
                 {authMode === "forgot" && "Recuperar Acesso"}
                 {authMode === "reset" && "Nova Senha"}
               </h3>
-              <p className="text-sm text-slate-600 font-medium max-w-[280px] mx-auto leading-relaxed">
+              <p className="text-xs sm:text-sm text-[var(--pw-ink-muted)] font-medium max-w-[290px] mx-auto leading-relaxed">
                 {authMode === "login" &&
                   "Entre para salvar suas fichas de estudo e manter seu histórico."}
                 {authMode === "register" &&
@@ -124,10 +137,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               </p>
             </div>
 
-            <form onSubmit={handleAuthSubmit} className="space-y-5">
+            <form onSubmit={onFormSubmit} className="space-y-4">
               {authMode === "register" && (
                 <div>
-                  <label className="block text-xs font-bold font-medium text-slate-900 mb-2">
+                  <label className="block text-xs font-semibold text-[var(--pw-ink)] mb-1.5">
                     Nome de Usuário
                   </label>
                   <div className="relative">
@@ -136,17 +149,17 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       required
                       value={authUsername}
                       onChange={(e) => setAuthUsername(e.target.value)}
-                      className="w-full bg-white border border-slate-200 rounded-lg py-3 pl-11 pr-4 text-sm font-medium text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-0 focus:shadow-md transition-all"
+                      className="w-full bg-[var(--pw-surface)] border border-[var(--pw-border)] focus:border-[var(--pw-accent)] rounded-xl py-2.5 pl-11 pr-4 text-sm font-medium text-[var(--pw-ink)] placeholder-[var(--pw-ink-subtle)] focus:outline-none transition-colors"
                       placeholder="Ex: João da Silva"
                       id="auth-username-input"
                     />
-                    <User className="w-5 h-5 text-slate-400 absolute left-4 top-3" />
+                    <User className="w-4 h-4 text-[var(--pw-ink-subtle)] absolute left-4 top-3" />
                   </div>
                 </div>
               )}
 
               <div>
-                <label className="block text-xs font-bold font-medium text-slate-900 mb-2">
+                <label className="block text-xs font-semibold text-[var(--pw-ink)] mb-1.5">
                   Endereço de E-mail
                 </label>
                 <div className="relative">
@@ -155,17 +168,17 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     required
                     value={authEmail}
                     onChange={(e) => setAuthEmail(e.target.value)}
-                    className="w-full bg-white border border-slate-200 rounded-lg py-3 pl-11 pr-4 text-sm font-medium text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-0 focus:shadow-md transition-all"
+                    className="w-full bg-[var(--pw-surface)] border border-[var(--pw-border)] focus:border-[var(--pw-accent)] rounded-xl py-2.5 pl-11 pr-4 text-sm font-medium text-[var(--pw-ink)] placeholder-[var(--pw-ink-subtle)] focus:outline-none transition-colors"
                     placeholder="seu-email@provedor.com"
                     id="auth-email-input"
                   />
-                  <Mail className="w-5 h-5 text-slate-400 absolute left-4 top-3" />
+                  <Mail className="w-4 h-4 text-[var(--pw-ink-subtle)] absolute left-4 top-3" />
                 </div>
               </div>
 
               {authMode === "reset" && (
                 <div>
-                  <label className="block text-xs font-bold font-medium text-slate-900 mb-2">
+                  <label className="block text-xs font-semibold text-[var(--pw-ink)] mb-1.5">
                     Código de Verificação
                   </label>
                   <input
@@ -173,7 +186,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     required
                     value={authCode}
                     onChange={(e) => setAuthCode(e.target.value)}
-                    className="w-full bg-white border border-slate-200 rounded-lg py-3 px-4 text-lg text-slate-900 text-center font-bold tracking-[0.3em] placeholder-slate-300 focus:outline-none focus:ring-0 focus:shadow-md transition-all uppercase"
+                    className="w-full bg-[var(--pw-surface)] border border-[var(--pw-border)] focus:border-[var(--pw-accent)] rounded-xl py-2.5 px-4 text-lg text-[var(--pw-ink)] text-center font-bold tracking-[0.3em] placeholder-[var(--pw-ink-subtle)] focus:outline-none transition-colors uppercase"
                     placeholder="000000"
                     maxLength={6}
                     id="auth-otp-code-input"
@@ -185,15 +198,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 authMode === "register" ||
                 authMode === "reset") && (
                 <div>
-                  <div className="flex justify-between items-end mb-2">
-                    <label className="block text-xs font-bold font-medium text-slate-900">
+                  <div className="flex justify-between items-end mb-1.5">
+                    <label className="block text-xs font-semibold text-[var(--pw-ink)]">
                       {authMode === "reset" ? "Nova Senha" : "Senha"}
                     </label>
                     {authMode === "login" && (
                       <button
                         type="button"
                         onClick={() => setAuthMode("forgot")}
-                        className="text-xs font-bold text-slate-500 hover:text-slate-900 underline decoration-2 decoration-transparent hover:decoration-yellow-300 transition-all cursor-pointer"
+                        className="text-xs font-semibold text-[var(--pw-ink-muted)] hover:text-[var(--pw-accent)] transition-colors cursor-pointer"
                       >
                         Esqueceu a senha?
                       </button>
@@ -205,21 +218,21 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       required
                       value={authPassword}
                       onChange={(e) => setAuthPassword(e.target.value)}
-                      className="w-full bg-white border border-slate-200 rounded-lg py-3 pl-11 pr-11 text-sm font-medium text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-0 focus:shadow-md transition-all"
+                      className="w-full bg-[var(--pw-surface)] border border-[var(--pw-border)] focus:border-[var(--pw-accent)] rounded-xl py-2.5 pl-11 pr-11 text-sm font-medium text-[var(--pw-ink)] placeholder-[var(--pw-ink-subtle)] focus:outline-none transition-colors"
                       placeholder="••••••••"
                       id="auth-password-input"
                     />
-                    <Lock className="w-5 h-5 text-slate-400 absolute left-4 top-3" />
+                    <Lock className="w-4 h-4 text-[var(--pw-ink-subtle)] absolute left-4 top-3" />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-4 top-3 text-slate-400 hover:text-slate-900 focus:outline-none cursor-pointer transition-colors"
+                      className="absolute right-4 top-3 text-[var(--pw-ink-subtle)] hover:text-[var(--pw-ink)] focus:outline-none cursor-pointer transition-colors"
                       aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
                     >
                       {showPassword ? (
-                        <EyeOff className="w-5 h-5" />
+                        <EyeOff className="w-4 h-4" />
                       ) : (
-                        <Eye className="w-5 h-5" />
+                        <Eye className="w-4 h-4" />
                       )}
                     </button>
                   </div>
@@ -228,7 +241,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
               {authMode === "reset" && (
                 <div>
-                  <label className="block text-xs font-bold font-medium text-slate-900 mb-2">
+                  <label className="block text-xs font-semibold text-[var(--pw-ink)] mb-1.5">
                     Confirme a Nova Senha
                   </label>
                   <div className="relative">
@@ -237,30 +250,69 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       required
                       value={authConfirmPassword}
                       onChange={(e) => setAuthConfirmPassword(e.target.value)}
-                      className="w-full bg-white border border-slate-200 rounded-lg py-3 pl-11 pr-11 text-sm font-medium text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-0 focus:shadow-md transition-all"
+                      className="w-full bg-[var(--pw-surface)] border border-[var(--pw-border)] focus:border-[var(--pw-accent)] rounded-xl py-2.5 pl-11 pr-11 text-sm font-medium text-[var(--pw-ink)] placeholder-[var(--pw-ink-subtle)] focus:outline-none transition-colors"
                       placeholder="••••••••"
                       id="auth-confirm-password-input"
                     />
-                    <Lock className="w-5 h-5 text-slate-400 absolute left-4 top-3" />
+                    <Lock className="w-4 h-4 text-[var(--pw-ink-subtle)] absolute left-4 top-3" />
                     <button
                       type="button"
                       onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                      className="absolute right-4 top-3 text-slate-400 hover:text-slate-900 focus:outline-none cursor-pointer transition-colors"
+                      className="absolute right-4 top-3 text-[var(--pw-ink-subtle)] hover:text-[var(--pw-ink)] focus:outline-none cursor-pointer transition-colors"
                       aria-label={showConfirmPassword ? "Ocultar senha" : "Mostrar senha"}
                     >
                       {showConfirmPassword ? (
-                        <EyeOff className="w-5 h-5" />
+                        <EyeOff className="w-4 h-4" />
                       ) : (
-                        <Eye className="w-5 h-5" />
+                        <Eye className="w-4 h-4" />
                       )}
                     </button>
                   </div>
                 </div>
               )}
 
+              {authMode === "register" && (
+                <label className="flex items-start gap-2.5 p-3 rounded-xl bg-[var(--pw-surface)] border border-[var(--pw-border)] text-xs text-[var(--pw-ink-muted)] leading-relaxed cursor-pointer">
+                  <input
+                    type="checkbox"
+                    required
+                    checked={acceptedLegal}
+                    onChange={(e) => setAcceptedLegal(e.target.checked)}
+                    className="mt-0.5 w-4 h-4 accent-[var(--pw-accent)] shrink-0 cursor-pointer"
+                    id="auth-accept-legal-checkbox"
+                  />
+                  <span>
+                    Li e concordo com os{" "}
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        window.dispatchEvent(new CustomEvent("open-terms"));
+                      }}
+                      className="font-semibold underline text-[var(--pw-ink)] hover:text-[var(--pw-accent)] cursor-pointer"
+                    >
+                      Termos de Uso
+                    </button>{" "}
+                    e a{" "}
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        window.dispatchEvent(new CustomEvent("open-privacy-policy"));
+                      }}
+                      className="font-semibold underline text-[var(--pw-ink)] hover:text-[var(--pw-accent)] cursor-pointer"
+                    >
+                      Política de Privacidade (LGPD)
+                    </button>
+                    .
+                  </span>
+                </label>
+              )}
+
               <button
                 type="submit"
-                className="w-full py-4 px-4 bg-slate-900 text-white text-sm font-bold rounded-xl shadow-[4px_4px_0px_#cbd5e1] hover:shadow-[2px_2px_0px_#cbd5e1] hover:-translate-y-0.5 transition-all cursor-pointer mt-4 flex items-center justify-center gap-2"
+                disabled={authMode === "register" && !acceptedLegal}
+                className="w-full py-3.5 px-4 bg-[var(--pw-cta)] text-[var(--pw-cta-text)] disabled:opacity-50 disabled:cursor-not-allowed text-sm font-semibold rounded-xl hover:opacity-90 transition-opacity cursor-pointer mt-2 flex items-center justify-center gap-2 shadow-xs"
                 id="submit-auth-btn"
               >
                 {authMode === "login" && "Entrar na Conta"}
@@ -270,51 +322,55 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 <ChevronRight className="w-4 h-4" />
               </button>
 
-              <p className="text-[11px] text-slate-500 text-center mt-3 leading-relaxed">
-                Ao continuar você concorda com nossos{" "}
-                <button
-                  type="button"
-                  onClick={() => window.dispatchEvent(new CustomEvent("open-terms"))}
-                  className="font-bold underline text-slate-700 hover:text-slate-900 cursor-pointer"
-                >
-                  Termos de Uso
-                </button>{" "}
-                e{" "}
-                <button
-                  type="button"
-                  onClick={() => window.dispatchEvent(new CustomEvent("open-privacy-policy"))}
-                  className="font-bold underline text-slate-700 hover:text-slate-900 cursor-pointer"
-                >
-                  Política de Privacidade
-                </button>
-                .
-              </p>
+              {authMode !== "register" && (
+                <p className="text-[11px] text-[var(--pw-ink-subtle)] text-center mt-2 leading-relaxed">
+                  Consulte nossos{" "}
+                  <button
+                    type="button"
+                    onClick={() => window.dispatchEvent(new CustomEvent("open-terms"))}
+                    className="font-semibold underline text-[var(--pw-ink-muted)] hover:text-[var(--pw-ink)] cursor-pointer"
+                  >
+                    Termos de Uso
+                  </button>{" "}
+                  e{" "}
+                  <button
+                    type="button"
+                    onClick={() => window.dispatchEvent(new CustomEvent("open-privacy-policy"))}
+                    className="font-semibold underline text-[var(--pw-ink-muted)] hover:text-[var(--pw-ink)] cursor-pointer"
+                  >
+                    Política de Privacidade
+                  </button>
+                  .
+                </p>
+              )}
             </form>
 
             {serverOtpHint && (
-              <div className="mt-5 p-4 bg-slate-100 border border-slate-200 rounded-lg text-xs leading-relaxed text-slate-900 font-bold shadow-sm">
+              <div className="mt-5 p-4 bg-[var(--pw-surface)] border border-[var(--pw-border)] rounded-xl text-xs leading-relaxed text-[var(--pw-ink)] font-semibold">
                 {serverOtpHint}
               </div>
             )}
 
-            <div className="mt-8 pt-6 border-t border-slate-100 text-center">
+            <div className="mt-7 pt-5 border-t border-[var(--pw-border)] text-center">
               {authMode === "login" && (
-                <p className="text-sm font-medium text-slate-600">
+                <p className="text-sm font-medium text-[var(--pw-ink-muted)]">
                   Não possui uma conta?{" "}
                   <button
+                    type="button"
                     onClick={() => setAuthMode("register")}
-                    className="font-bold text-slate-900 underline decoration-2 decoration-yellow-300 hover:bg-yellow-300 transition-colors cursor-pointer px-1"
+                    className="font-semibold text-[var(--pw-accent)] hover:underline cursor-pointer"
                   >
                     Cadastre-se
                   </button>
                 </p>
               )}
               {authMode === "register" && (
-                <p className="text-sm font-medium text-slate-600">
+                <p className="text-sm font-medium text-[var(--pw-ink-muted)]">
                   Já possui registro?{" "}
                   <button
+                    type="button"
                     onClick={() => setAuthMode("login")}
-                    className="font-bold text-slate-900 underline decoration-2 decoration-yellow-300 hover:bg-yellow-300 transition-colors cursor-pointer px-1"
+                    className="font-semibold text-[var(--pw-accent)] hover:underline cursor-pointer"
                   >
                     Faça seu login
                   </button>
@@ -322,11 +378,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               )}
               {(authMode === "forgot" || authMode === "reset") && (
                 <button
+                  type="button"
                   onClick={() => {
                     setAuthMode("login");
                     setServerOtpHint(null);
                   }}
-                  className="text-sm font-bold text-slate-900 underline decoration-2 decoration-yellow-300 hover:bg-yellow-300 transition-colors cursor-pointer px-1"
+                  className="text-sm font-semibold text-[var(--pw-accent)] hover:underline cursor-pointer"
                 >
                   Voltar para o Login
                 </button>
