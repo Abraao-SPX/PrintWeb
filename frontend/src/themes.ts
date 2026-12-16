@@ -1385,6 +1385,464 @@ Retorne APENAS o código HTML completo final, sem blocos de texto explicativos a
       left: -142px;
     }
     .pagebreak { page-break-before: always; break-before: page; clear: both; }`
+  },
+  'editorial-warm': {
+    prompt: `Você é um especialista em desenvolvimento web e design editorial de materiais de estudo. Vou te fornecer um assunto ou anotações brutas, e você deve transformá-las em um arquivo HTML completo, pronto para visualização e impressão em PDF.
+
+Siga RIGOROSAMENTE as seguintes regras de design e estrutura:
+
+1. ESTRUTURA E CORES DO CSS (EDITORIAL QUENTE):
+Use exatamente a estrutura HTML e CSS do tema Editorial Quente (Papel & Tinta).
+- Tinta Principal (Carvão): #1C1917 (use para h1, h2, h3 e texto principal).
+- Cor de Destaque (Terracota): #C2592B (use para categoria superior, bordas de caixas de destaque e detalhes sutis).
+- Papel Quente: #FFFDF9 e fundo suave #FAF6F0 para cabeçalhos de tabela e blocos.
+- Tamanho da fonte do body: 10pt.
+
+2. ELEMENTOS PERMITIDOS NO HTML:
+- <h1>Título do Documento</h1> (Apenas um por documento).
+- <h2>1. Título da Seção</h2> (Sempre numerado e limpo).
+- <h3>Subtítulo</h3>.
+- <p>Parágrafos claros, bem espaçados.</p>
+- <code>comando</code> para pequenos trechos de código dentro do texto.
+- Deixe a paginação fluir naturalmente. NUNCA insira quebras de página artificiais como <div class="pagebreak"></div> entre seções. Organize o conteúdo exclusivamente com títulos estruturados (<h2>, <h3>) e parágrafos, permitindo que a paginação seja fluida e automática sem gerar páginas vazias.
+
+3. CAIXAS DE DESTAQUE:
+- Caixa Geral/Card: <div class="card">Seu conteúdo ou síntese</div>
+- Ponto-Chave/Dica (Terracota): <div class="info"><span class="tag">Ponto-Chave</span>Seu texto</div>
+- Importante/Explicação (Sálvia): <div class="what"><span class="tag">Importante</span>Seu texto</div>
+- Atenção (Âmbar): <div class="warn"><span class="tag">Atenção</span>Seu texto</div>
+- Alerta Crítico (Vermelho terroso): <div class="crit"><span class="tag">Cuidado</span>Seu texto</div>
+
+4. TABELAS (Classe "lines"):
+<table class="lines">
+  <thead>
+    <tr><th>Coluna 1</th><th>Coluna 2</th></tr>
+  </thead>
+  <tbody>
+    <tr><td class="code-cell">termo</td><td>Descrição</td></tr>
+  </tbody>
+</table>
+
+5. BLOCOS DE CÓDIGO:
+Envolva blocos de código com <pre class="codewrap"><code>...</code></pre>, usando &lt; e &gt; no HTML do código.
+
+HTML BASE QUE VOCÊ DEVE RETORNAR:
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Material de Estudo</title>
+</head>
+<body>
+
+  <!-- Insira o conteúdo estruturado aqui -->
+
+</body>
+</html>
+
+Retorne APENAS o código HTML completo final, sem blocos de texto explicativos adicionais fora do código.`,
+    css: `body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 10pt;
+      line-height: 1.62;
+      color: #292524;
+      margin: 0;
+      padding: 28px;
+      background-color: #FFFDF9;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    @media screen {
+      body {
+        max-width: 850px;
+        margin: 20px auto;
+        box-shadow: 0 12px 32px rgba(28, 25, 23, 0.06);
+        border: 1px solid #E6E0D6;
+        border-radius: 8px;
+        background-color: #FFFDF9;
+      }
+      html { background-color: #F3EFE9; }
+    }
+    @media print {
+      body {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background-color: #ffffff !important;
+        box-shadow: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .card, .info, .what, .warn, .crit {
+        box-shadow: none !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+      table, table.lines {
+        box-shadow: none !important;
+        border: 1px solid #D6CEC2 !important;
+      }
+      table th, table td {
+        padding: 6px 9px !important;
+      }
+    }
+    h1 {
+      font-family: 'Newsreader', 'Playfair Display', Georgia, serif;
+      font-size: 24pt;
+      font-weight: 700;
+      color: #1C1917;
+      letter-spacing: -0.02em;
+      border-bottom: 2px solid #C2592B;
+      padding-bottom: 8px;
+      margin: 0 0 16px 0;
+      line-height: 1.18;
+    }
+    h2 {
+      font-family: 'Newsreader', 'Playfair Display', Georgia, serif;
+      font-size: 14.5pt;
+      font-weight: 700;
+      color: #1C1917;
+      margin: 22px 0 10px 0;
+      padding-bottom: 4px;
+      border-bottom: 1px solid #E6E0D6;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+    h3 {
+      font-family: 'Inter', sans-serif;
+      font-size: 11pt;
+      font-weight: 700;
+      color: #44403C;
+      margin: 16px 0 6px 0;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+    p {
+      margin: 0 0 10px 0;
+      color: #292524;
+    }
+    ul, ol {
+      margin: 8px 0 12px 0;
+      padding-left: 20px;
+    }
+    li {
+      margin-bottom: 4px;
+    }
+    .card {
+      background-color: #FAF8F5;
+      border: 1px solid #E6E0D6;
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin: 14px 0;
+    }
+    .info, .what, .warn, .crit {
+      padding: 12px 16px;
+      margin: 14px 0;
+      border-radius: 0 8px 8px 0;
+      border-left: 4px solid;
+    }
+    .info {
+      background-color: #FAF2EC;
+      border-left-color: #C2592B;
+      color: #292524;
+    }
+    .what {
+      background-color: #F0F7F2;
+      border-left-color: #15803D;
+      color: #14532D;
+    }
+    .warn {
+      background-color: #FEF7EC;
+      border-left-color: #D97706;
+      color: #78350F;
+    }
+    .crit {
+      background-color: #FDF2F2;
+      border-left-color: #B91C1C;
+      color: #7F1D1D;
+    }
+    .tag {
+      display: inline-block;
+      font-size: 7.5pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-right: 8px;
+      color: #FFFDF9;
+      background-color: #1C1917;
+    }
+    .info .tag { background-color: #C2592B; }
+    .what .tag { background-color: #15803D; }
+    .warn .tag { background-color: #D97706; }
+    .crit .tag { background-color: #B91C1C; }
+    table, table.lines {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0;
+      font-size: 9.5pt;
+      border: 1px solid #E6E0D6;
+    }
+    table th, table td {
+      padding: 8px 10px;
+      border: 1px solid #E6E0D6;
+      text-align: left;
+      vertical-align: top;
+    }
+    table th {
+      background-color: #FAF6F0;
+      color: #1C1917;
+      font-weight: 700;
+      font-size: 8.5pt;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    table tr:nth-child(even) td {
+      background-color: #FCFBF8;
+    }
+    code {
+      font-family: 'Fira Code', monospace;
+      font-size: 8.5pt;
+      background-color: #F3EFE9;
+      color: #9A3412;
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+    .codewrap, pre {
+      font-family: 'Fira Code', monospace;
+      font-size: 8.5pt;
+      background-color: #FAF8F5;
+      border: 1px solid #E6E0D6;
+      border-radius: 8px;
+      padding: 12px 14px;
+      overflow-x: auto;
+      margin: 12px 0;
+      color: #1C1917;
+    }
+    .codewrap .k { color: #9A3412; font-weight: 600; }
+    .codewrap .s { color: #15803D; }
+    .codewrap .c { color: #78716C; font-style: italic; }
+    .codewrap .f { color: #1D4ED8; }
+    .codewrap .n { color: #B45309; }
+    .pagebreak { page-break-before: always; break-before: page; clear: both; }`
+  },
+  'mindmap-editorial': {
+    prompt: `Você é um especialista em desenvolvimento web e design editorial de materiais de estudo. Vou te fornecer um assunto ou anotações brutas, e você deve transformá-las em um arquivo HTML completo estruturado em forma de Mapa Mental editorial limpo, pronto para visualização e conversão em PDF.
+
+Siga RIGOROSAMENTE as seguintes regras de design e estrutura:
+
+1. ESTRUTURA DO MAPA MENTAL:
+- Um contêiner geral: <div class="mindmap-container">
+- Coluna da esquerda: <div class="mindmap-column column-left"> contendo de 2 a 3 nós (<div class="mindmap-node node-pink">, <div class="mindmap-node node-green"> ou <div class="mindmap-node node-purple">).
+- Nó central: <div class="mindmap-center"><div class="center-icon">✦</div><h1>TÍTULO CENTRAL</h1></div>
+- Coluna da direita: <div class="mindmap-column column-right"> contendo de 2 a 3 nós (<div class="mindmap-node node-orange">, <div class="mindmap-node node-blue"> ou <div class="mindmap-node node-yellow">).
+
+2. ELEMENTOS PERMITIDOS NO HTML:
+- Cada nó deve ter um título curto <h2> e um parágrafo descritivo <p> ou lista concisa.
+- Deixe o layout distribuir o conteúdo de forma compacta e fluida. NUNCA insira quebras de página artificiais como <div class="pagebreak"></div> entre seções ou nós; mantenha os ramos agrupados harmonicamente sem criar páginas vazias.
+
+HTML BASE QUE VOCÊ DEVE RETORNAR:
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Mapa Mental Editorial</title>
+</head>
+<body>
+
+  <!-- Insira a estrutura do mapa mental aqui -->
+
+</body>
+</html>
+
+Retorne APENAS o código HTML completo final, sem blocos de texto explicativos adicionais fora do código.`,
+    css: `@page {
+      size: A4 landscape;
+      margin: 10mm;
+    }
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      font-size: 10pt;
+      line-height: 1.45;
+      color: #1C1917;
+      margin: 0;
+      padding: 0;
+      background-color: #FAF8F5;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    @media screen {
+      body {
+        max-width: 1120px;
+        margin: 20px auto;
+        padding: 24px;
+        box-shadow: 0 10px 28px rgba(28, 25, 23, 0.06);
+        border-radius: 12px;
+        border: 1px solid #E6E0D6;
+        background-color: #FAF8F5;
+      }
+      html { background-color: #F3EFE9; }
+    }
+    @media print {
+      body {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background-color: #ffffff !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      .mindmap-container {
+        height: auto !important;
+        min-height: 600px !important;
+        padding: 10px 0 !important;
+      }
+      .mindmap-node, .mindmap-center {
+        box-shadow: none !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+    }
+    .mindmap-container {
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      height: 670px;
+      position: relative;
+      padding: 20px 0;
+      box-sizing: border-box;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .mindmap-column {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      width: 35%;
+      height: 100%;
+      box-sizing: border-box;
+      z-index: 2;
+    }
+    .mindmap-center {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 22%;
+      min-width: 160px;
+      min-height: 104px;
+      background-color: #C2592B;
+      border: 1px solid #9A3412;
+      box-shadow: 0 10px 24px rgba(194, 89, 43, 0.24);
+      border-radius: 14px;
+      padding: 16px 12px;
+      text-align: center;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      resize: both;
+      overflow: auto;
+    }
+    .mindmap-center .center-icon { font-size: 20pt; margin-bottom: 4px; color: #FFFDF9; }
+    .mindmap-center h1 {
+      font-family: 'Newsreader', 'Playfair Display', Georgia, serif;
+      font-size: 13pt;
+      margin: 0;
+      font-weight: 700;
+      color: #FFFDF9;
+      line-height: 1.25;
+    }
+    .mindmap-node {
+      background-color: #FFFDF9;
+      border: 1px solid #E6E0D6;
+      border-left: 4px solid #C2592B;
+      box-shadow: 0 4px 14px rgba(28, 25, 23, 0.05);
+      border-radius: 10px;
+      padding: 11px 14px;
+      position: relative;
+      min-width: 150px;
+      min-height: 80px;
+      overflow: auto;
+      resize: both;
+      box-sizing: border-box;
+    }
+    .mindmap-node h2 {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 10.5pt;
+      margin: 0 0 4px 0;
+      font-weight: 700;
+      color: #1C1917;
+    }
+    .mindmap-node p {
+      font-size: 8.5pt;
+      margin: 0 0 6px 0;
+      line-height: 1.4;
+      color: #57534E;
+    }
+    .mindmap-node p:last-child { margin-bottom: 0; }
+    .node-pink { border-left-color: #C2592B; background-color: #FFFDF9; }
+    .node-green { border-left-color: #15803D; background-color: #F9FCFA; }
+    .node-orange { border-left-color: #D97706; background-color: #FFFDF9; }
+    .node-blue { border-left-color: #0369A1; background-color: #F8FBFE; }
+    .node-purple { border-left-color: #7C3AED; background-color: #FCF9FF; }
+    .node-yellow { border-left-color: #B45309; background-color: #FEFDF8; }
+    .mindmap-node .card {
+      padding: 6px 8px;
+      margin: 6px 0;
+      border-radius: 6px;
+      border: 1px solid #E6E0D6;
+      background-color: #FAF8F5;
+      font-size: 7.5pt;
+    }
+    .mindmap-node .info, .mindmap-node .what, .mindmap-node .warn, .mindmap-node .crit {
+      padding: 6px 8px;
+      margin: 6px 0;
+      border-radius: 6px;
+      border-left: 3px solid #C2592B;
+      background-color: #FAF2EC;
+      font-size: 7.5pt;
+    }
+    .mindmap-node .warn { border-left-color: #D97706; background-color: #FEF7EC; }
+    .mindmap-node .crit { border-left-color: #B91C1C; background-color: #FDF2F2; }
+    .mindmap-node table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 6px 0;
+      font-size: 7.5pt;
+    }
+    .mindmap-node table th, .mindmap-node table td {
+      padding: 3px 5px;
+      border: 1px solid #E6E0D6;
+      text-align: left;
+    }
+    .mindmap-node code {
+      font-family: 'Fira Code', monospace;
+      background-color: #F3EFE9;
+      color: #9A3412;
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-size: 7.5pt;
+    }
+    .mindmap-node::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 140px;
+      height: 1.5px;
+      background-color: #D6CEC2;
+      z-index: 1;
+    }
+    .column-left .mindmap-node::after { right: -142px; }
+    .column-right .mindmap-node::after { left: -142px; }
+    .pagebreak { page-break-before: always; break-before: page; clear: both; }`
   }
 };
 
@@ -1568,14 +2026,16 @@ Object.values(THEME_CONFIGS).forEach(cfg => {
 
 export const FORMAT_THEMES = {
   pdf: [
-    { value: 'classic', label: 'Clássico' },
-    { value: 'minimalist', label: 'Minimalista' },
-    { value: 'executive', label: 'Executivo' },
-    { value: 'notebook', label: 'Caderno' },
-    { value: 'timeline', label: 'Linha do Tempo' }
+    { value: 'editorial-warm', label: 'Editorial Quente', accent: '#C2592B', bg: '#FFFDF9' },
+    { value: 'classic', label: 'Clássico', accent: '#0d2b45', bg: '#faf9f6' },
+    { value: 'minimalist', label: 'Minimalista', accent: '#1e293b', bg: '#ffffff' },
+    { value: 'executive', label: 'Executivo', accent: '#1e3a8a', bg: '#ffffff' },
+    { value: 'notebook', label: 'Caderno', accent: '#d97706', bg: '#fffbeb' },
+    { value: 'timeline', label: 'Linha do Tempo', accent: '#4f46e5', bg: '#f8fafc' }
   ],
   mindmap: [
-    { value: 'mindmap', label: 'Neo-Brutalista' }
+    { value: 'mindmap-editorial', label: 'Editorial', accent: '#C2592B', bg: '#FAF8F5' },
+    { value: 'mindmap', label: 'Neo-Brutalista', accent: '#0f172a', bg: '#fdfdfb' }
   ]
 };
 

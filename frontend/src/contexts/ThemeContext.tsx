@@ -3,6 +3,8 @@ import React, { createContext, useContext, useState, useEffect, ReactNode } from
 interface ThemeContextData {
   isAppDarkMode: boolean;
   setIsAppDarkMode: (val: boolean) => void;
+  isPaperNightMode: boolean;
+  setIsPaperNightMode: (val: boolean) => void;
   selectedTheme: string;
   setSelectedTheme: (val: string) => void;
   toggleDarkMode: () => void;
@@ -11,17 +13,18 @@ interface ThemeContextData {
 const ThemeContext = createContext<ThemeContextData | undefined>(undefined);
 
 export const ThemeProvider = ({ children }: { children: ReactNode }) => {
-  const [selectedTheme, setSelectedTheme] = useState<string>("classic");
-  
+  const [selectedTheme, setSelectedTheme] = useState<string>("editorial-warm");
+  const [isPaperNightMode, setIsPaperNightMode] = useState<boolean>(false);
+
   const [isAppDarkMode, setIsAppDarkMode] = useState<boolean>(() => {
     return localStorage.getItem("printweb_darkmode") === "true";
   });
 
   useEffect(() => {
     if (isAppDarkMode) {
-      document.documentElement.classList.add("dark");
+      document.documentElement.classList.add("dark", "dark-theme");
     } else {
-      document.documentElement.classList.remove("dark");
+      document.documentElement.classList.remove("dark", "dark-theme");
     }
   }, [isAppDarkMode]);
 
@@ -34,6 +37,7 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
   return (
     <ThemeContext.Provider value={{
       isAppDarkMode, setIsAppDarkMode,
+      isPaperNightMode, setIsPaperNightMode,
       selectedTheme, setSelectedTheme,
       toggleDarkMode
     }}>

@@ -1,10 +1,51 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *, .dark-theme, .dark-theme *));
+
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-outfit: "Outfit", sans-serif;
   --font-serif: "Playfair Display", Georgia, serif;
+  --font-editorial: "Newsreader", "Playfair Display", Georgia, serif;
   --font-mono: "Fira Code", monospace;
+}
+
+/* Editorial Quente — Papel & Tinta (Light Mode) */
+:root {
+  --pw-canvas: #F3EFE9;
+  --pw-surface: #FAF8F5;
+  --pw-surface-hover: #EFEAE1;
+  --pw-paper: #FFFDF9;
+  --pw-border: #E6E0D6;
+  --pw-border-strong: #D6CEC2;
+  --pw-ink: #1C1917;
+  --pw-ink-muted: #57534E;
+  --pw-ink-subtle: #78716C;
+  --pw-accent: #C2592B;
+  --pw-accent-strong: #9A3412;
+  --pw-accent-soft: #F7EAE3;
+  --pw-cta: #1C1917;
+  --pw-cta-text: #FAF8F5;
+}
+
+/* Carvão Quente (Dark Mode Anti-Flashbang) */
+html.dark,
+html.dark-theme {
+  --pw-canvas: #121110;
+  --pw-surface: #1A1816;
+  --pw-surface-hover: #25221F;
+  --pw-paper: #211F1C;
+  --pw-border: rgba(255, 248, 240, 0.10);
+  --pw-border-strong: rgba(255, 248, 240, 0.18);
+  --pw-ink: #F2EDE6;
+  --pw-ink-muted: #A8A29E;
+  --pw-ink-subtle: #8C857B;
+  --pw-accent: #E07A47;
+  --pw-accent-strong: #F2986B;
+  --pw-accent-soft: rgba(224, 122, 71, 0.16);
+  --pw-cta: #F2EDE6;
+  --pw-cta-text: #121110;
+  color-scheme: dark;
 }
 
 html, body, #root {
@@ -13,36 +54,38 @@ html, body, #root {
   margin: 0;
   padding: 0;
   overflow: hidden;
+  background-color: var(--pw-canvas);
+  color: var(--pw-ink);
 }
 
-/* Custom styles for our preview and app */
+/* Warm Editorial Scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: rgba(30, 41, 59, 0.1);
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.3);
-  border-radius: 4px;
+  background: rgba(120, 113, 108, 0.28);
+  border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.5);
+  background: rgba(120, 113, 108, 0.48);
 }
 
 @keyframes pulse-ring {
   0% {
     transform: scale(0.95);
-    box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.4);
+    box-shadow: 0 0 0 0 rgba(194, 89, 43, 0.35);
   }
   70% {
     transform: scale(1);
-    box-shadow: 0 0 0 10px rgba(79, 70, 229, 0);
+    box-shadow: 0 0 0 10px rgba(194, 89, 43, 0);
   }
   100% {
     transform: scale(0.95);
-    box-shadow: 0 0 0 0 rgba(79, 70, 229, 0);
+    box-shadow: 0 0 0 0 rgba(194, 89, 43, 0);
   }
 }
 
@@ -92,12 +135,12 @@ html, body, #root {
   justify-content: center;
   padding: 1.5rem;
   border-radius: 0.75rem;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--pw-border);
 }
 
 .flashcard-front {
-  background-color: #ffffff;
-  color: #1e293b;
+  background-color: var(--pw-paper);
+  color: var(--pw-ink);
 }
 
 .flashcard-front::before {
@@ -106,16 +149,16 @@ html, body, #root {
   top: 10px;
   left: 10px;
   font-weight: 800;
-  color: #38bdf8;
+  color: var(--pw-accent);
   font-size: 1.5rem;
   opacity: 0.5;
 }
 
 .flashcard-back {
-  background-color: #f8fafc;
-  color: #0f172a;
+  background-color: var(--pw-surface);
+  color: var(--pw-ink);
   transform: rotateY(180deg);
-  border-color: #bae6fd;
+  border-color: var(--pw-accent);
 }
 
 .flashcard-back::before {
@@ -124,7 +167,7 @@ html, body, #root {
   top: 10px;
   left: 10px;
   font-weight: 800;
-  color: #10b981;
+  color: #15803d;
   font-size: 1.5rem;
   opacity: 0.5;
 }
@@ -135,31 +178,14 @@ html, body, #root {
   line-height: 1.5;
 }
 
-/* Dark Mode Theme overrides (Premium Soft Dark) */
-html.dark-theme {
-  /* invert(0.93) makes it darker than 0.88 but avoids pure black, hue-rotate keeps colors natural but shifts them slightly to a slate tone, brightness/contrast adjust to make it softer */
-  filter: invert(0.93) hue-rotate(185deg) brightness(0.95) contrast(0.95);
-  background-color: #0f172a; /* Slate 900 */
-}
-
-/* Exclude certain elements from being inverted (e.g. images, iframes like PDF preview) */
-html.dark-theme img,
-html.dark-theme video,
-html.dark-theme iframe,
-html.dark-theme .no-invert {
-  /* Perfectly counter-act the parent filter so the document/images look normal but slightly dimmed for eye comfort */
-  filter: invert(1) hue-rotate(175deg) brightness(1.05) contrast(1.05);
-}
-
-/* Adjust scrollbars for dark mode */
-html.dark-theme ::-webkit-scrollbar-track {
-  background: rgba(255, 255, 255, 0.1);
-}
+/* Dark Mode scrollbars */
+html.dark ::-webkit-scrollbar-thumb,
 html.dark-theme ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.3);
+  background: rgba(242, 237, 230, 0.18);
 }
+html.dark ::-webkit-scrollbar-thumb:hover,
 html.dark-theme ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.5);
+  background: rgba(242, 237, 230, 0.34);
 }
 
 /* Watermark for Free Users (Only visible when printing) */
@@ -187,7 +213,7 @@ html.dark-theme ::-webkit-scrollbar-thumb:hover {
   max-width: 65ch;
   margin: 0 auto;
   font-family: var(--font-sans);
-  color: #1e293b;
+  color: var(--pw-ink);
   line-height: 1.75;
 }
 
@@ -196,10 +222,10 @@ html.dark-theme ::-webkit-scrollbar-thumb:hover {
 }
 
 .ProseMirror h1, .ProseMirror h2, .ProseMirror h3, .ProseMirror h4 {
-  font-family: var(--font-outfit);
-  color: #0f172a;
-  font-weight: 800;
-  letter-spacing: -0.025em;
+  font-family: var(--font-editorial);
+  color: var(--pw-ink);
+  font-weight: 700;
+  letter-spacing: -0.02em;
   margin-top: 2em;
   margin-bottom: 0.5em;
 }
@@ -213,13 +239,13 @@ html.dark-theme ::-webkit-scrollbar-thumb:hover {
 }
 
 .ProseMirror blockquote {
-  border-left: 4px solid #38bdf8;
-  background: linear-gradient(to right, #f0f9ff, transparent);
+  border-left: 4px solid var(--pw-accent);
+  background: linear-gradient(to right, var(--pw-accent-soft), transparent);
   padding: 1rem 1.5rem;
   margin-left: 0;
   margin-right: 0;
   font-style: italic;
-  color: #334155;
+  color: var(--pw-ink-muted);
   border-radius: 0 0.5rem 0.5rem 0;
 }
 

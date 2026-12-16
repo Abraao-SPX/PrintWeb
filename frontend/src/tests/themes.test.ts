@@ -9,9 +9,16 @@ describe("Themes and AI Prompts Specification", () => {
     expect(themeKeys).toContain("minimalist");
     expect(themeKeys).toContain("executive");
     expect(themeKeys).toContain("editorial");
+    expect(themeKeys).toContain("editorial-warm");
     expect(themeKeys).toContain("notebook");
     expect(themeKeys).toContain("timeline");
     expect(themeKeys).toContain("mindmap");
+    expect(themeKeys).toContain("mindmap-editorial");
+  });
+
+  it("should expose editorial-warm and mindmap-editorial in FORMAT_THEMES", () => {
+    expect(FORMAT_THEMES.pdf.some((t) => t.value === "editorial-warm")).toBe(true);
+    expect(FORMAT_THEMES.mindmap.some((t) => t.value === "mindmap-editorial")).toBe(true);
   });
 
   it("should ensure editorial is an alias for executive", () => {
