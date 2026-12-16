@@ -294,7 +294,7 @@ export default function App() {
                     } ${
                       activeTab === "editor"
                         ? "lg:w-[460px] xl:w-[520px] shrink-0"
-                        : "lg:w-[340px] xl:w-[360px] shrink-0"
+                        : "lg:w-[390px] xl:w-[430px] 2xl:w-[460px] shrink-0"
                     }`}
                   >
                     {activeTab === "ai" && (
