@@ -7,6 +7,12 @@ import {
   SAMPLE_MINDMAP
 } from "../themes";
 import { formatMindMapHTML } from "../utils/formatters";
+import {
+  DEFAULT_PDF_TITLE,
+  DEFAULT_MINDMAP_TITLE,
+  extractDocumentTitle,
+  isGenericDocumentTitle,
+} from "../utils/documentTitle";
 import { triggerPrint as printDocument, downloadPdf as savePdf } from "../services/printService";
 import { getPrintCss } from "../services/printLayout";
 
@@ -33,14 +39,17 @@ export function useAppLogic() {
   // PDF / Document Management States
   const [pdfsList, setPdfsList] = useState<Array<{ id: number; title: string }>>([]);
   const [currentPdfId, setCurrentPdfId] = useState<number | null>(null);
-  const [title, setTitle] = useState<string>("Ficha de Estudos - Ciclo de Krebs");
+  const [title, setTitle] = useState<string>(DEFAULT_PDF_TITLE);
   const [htmlContent, setHtmlContent] = useState<string>(SAMPLE_STUDY_SHEET);
   const [mindmapHtmlContent, setMindmapHtmlContent] = useState<string>("");
 
   // System Status Tracking
-  const [initialTitle, setInitialTitle] = useState<string>("Ficha de Estudos - Ciclo de Krebs");
+  const [initialTitle, setInitialTitle] = useState<string>(DEFAULT_PDF_TITLE);
   const [initialHtml, setInitialHtml] = useState<string>(SAMPLE_STUDY_SHEET);
   const [isDirty, setIsDirty] = useState<boolean>(false);
+  const [isAutoSaving, setIsAutoSaving] = useState<boolean>(false);
+  const isSavingRef = useRef<boolean>(false);
+  const lastAutoExtractedTitleRef = useRef<string | null>(null);
 
   // Undo & Modals
   const [lastDeletedPdf, setLastDeletedPdf] = useState<{ title: string; htmlContent: string } | null>(null);
@@ -49,22 +58,25 @@ export function useAppLogic() {
 
   // Theme & Format selection
   const [selectedFormat, setSelectedFormat] = useState<"pdf" | "mindmap">("pdf");
-  const [selectedTheme, setSelectedTheme] = useState<string>("classic");
+  const [selectedTheme, setSelectedTheme] = useState<string>("editorial-warm");
   const [initialFormat, setInitialFormat] = useState<"pdf" | "mindmap">("pdf");
-  const [initialTheme, setInitialTheme] = useState<string>("classic");
+  const [initialTheme, setInitialTheme] = useState<string>("editorial-warm");
 
   // App Appearance
   const [isAppDarkMode, setIsAppDarkMode] = useState<boolean>(() => {
-    return localStorage.getItem("printweb-dark-mode") === "true";
+    return localStorage.getItem("printweb-dark-mode") === "true" || localStorage.getItem("printweb_darkmode") === "true";
   });
+  const [isPaperNightMode, setIsPaperNightMode] = useState<boolean>(false);
 
   useEffect(() => {
     if (isAppDarkMode) {
-      document.documentElement.classList.add("dark-theme");
+      document.documentElement.classList.add("dark", "dark-theme");
       localStorage.setItem("printweb-dark-mode", "true");
+      localStorage.setItem("printweb_darkmode", "true");
     } else {
-      document.documentElement.classList.remove("dark-theme");
+      document.documentElement.classList.remove("dark", "dark-theme");
       localStorage.setItem("printweb-dark-mode", "false");
+      localStorage.setItem("printweb_darkmode", "false");
     }
   }, [isAppDarkMode]);
 
@@ -86,8 +98,6 @@ export function useAppLogic() {
   const [isPublic, setIsPublic] = useState<boolean>(false);
   const [publicToken, setPublicToken] = useState<string | null>(null);
   const [isReadOnly, setIsReadOnly] = useState<boolean>(false);
-  const [termsModalOpen, setTermsModalOpen] = useState<boolean>(false);
-  const [privacyPolicyOpen, setPrivacyPolicyOpen] = useState<boolean>(false);
 
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const monacoEditorRef = useRef<any>(null);
@@ -378,6 +388,7 @@ export function useAppLogic() {
       const res = await fetch(`/pdfs/public/${token}`);
       if (res.ok) {
         const data = await res.json();
+        lastAutoExtractedTitleRef.current = null;
         setTitle(data.title);
         setHtmlContent(data.htmlContent);
         setMindmapHtmlContent("");
@@ -450,39 +461,29 @@ export function useAppLogic() {
     }
   }, []);
 
-  useEffect(() => {
-    const openPrivacy = () => setPrivacyPolicyOpen(true);
-    const openTerms = () => setTermsModalOpen(true);
-    window.addEventListener("open-privacy-policy", openPrivacy);
-    window.addEventListener("open-terms", openTerms);
-
-    return () => {
-      window.removeEventListener("open-privacy-policy", openPrivacy);
-      window.removeEventListener("open-terms", openTerms);
-    };
-  }, []);
-
   const handleFormatChange = (format: "pdf" | "mindmap") => {
     setSelectedFormat(format);
     if (format === "pdf") {
-      setSelectedTheme("classic");
+      setSelectedTheme((prev) => (prev === "mindmap" || prev === "mindmap-editorial" ? "editorial-warm" : prev));
       if (htmlContent.trim() === SAMPLE_MINDMAP.trim() || htmlContent === "") {
+        lastAutoExtractedTitleRef.current = null;
         setHtmlContent(SAMPLE_STUDY_SHEET);
-        setTitle("Ficha de Estudos - Ciclo de Krebs");
+        setTitle(DEFAULT_PDF_TITLE);
         setInitialHtml(SAMPLE_STUDY_SHEET);
-        setInitialTitle("Ficha de Estudos - Ciclo de Krebs");
+        setInitialTitle(DEFAULT_PDF_TITLE);
         setInitialFormat("pdf");
-        setInitialTheme("classic");
+        setInitialTheme("editorial-warm");
       }
     } else {
-      setSelectedTheme("mindmap");
+      setSelectedTheme((prev) => (prev === "mindmap" || prev === "mindmap-editorial" ? prev : "mindmap-editorial"));
       if (htmlContent.trim() === SAMPLE_STUDY_SHEET.trim() || htmlContent === "") {
+        lastAutoExtractedTitleRef.current = null;
         setHtmlContent(SAMPLE_MINDMAP);
-        setTitle("Mapa Mental - React Hooks");
+        setTitle(DEFAULT_MINDMAP_TITLE);
         setInitialHtml(SAMPLE_MINDMAP);
-        setInitialTitle("Mapa Mental - React Hooks");
+        setInitialTitle(DEFAULT_MINDMAP_TITLE);
         setInitialFormat("mindmap");
-        setInitialTheme("mindmap");
+        setInitialTheme("mindmap-editorial");
       }
     }
   };
@@ -518,6 +519,7 @@ export function useAppLogic() {
       });
       if (res.ok) {
         const data = await res.json();
+        lastAutoExtractedTitleRef.current = null;
         setCurrentPdfId(data.id);
         setTitle(data.title);
         setHtmlContent(data.htmlContent);
@@ -547,7 +549,34 @@ export function useAppLogic() {
     }
   };
 
+  useEffect(() => {
+    if (isReadOnly) return;
+    const trimmedContent = effectiveHtmlContent.trim();
+    if (
+      !trimmedContent ||
+      trimmedContent === SAMPLE_STUDY_SHEET.trim() ||
+      trimmedContent === SAMPLE_MINDMAP.trim()
+    ) {
+      return;
+    }
+
+    const extracted = extractDocumentTitle(effectiveHtmlContent);
+    if (!extracted || extracted === title) return;
+
+    const matchesPreviousAutoTitle = title === lastAutoExtractedTitleRef.current;
+    const canReplaceGenericTitle =
+      isGenericDocumentTitle(title) &&
+      extracted.toLowerCase() !== title.trim().toLowerCase();
+
+    if (matchesPreviousAutoTitle || canReplaceGenericTitle) {
+      setTitle(extracted);
+      lastAutoExtractedTitleRef.current = extracted;
+    }
+  }, [effectiveHtmlContent, isReadOnly]);
+
   const savePdfDocument = async (isAutoSave = false) => {
+    if (isSavingRef.current) return;
+
     if (!auth.isAuthenticated) {
       if (!isAutoSave) {
         auth.setAuthModalOpen(true);
@@ -557,12 +586,18 @@ export function useAppLogic() {
       return;
     }
 
-    if (!title.trim() || !effectiveHtmlContent.trim()) {
+    const effectiveTitle = isGenericDocumentTitle(title)
+      ? extractDocumentTitle(effectiveHtmlContent) || title.trim() || "Nova Ficha de Estudos"
+      : title.trim();
+
+    if (!effectiveTitle || !effectiveHtmlContent.trim()) {
       if (!isAutoSave) showToast("O título e o conteúdo não podem estar vazios.", "error");
       return;
     }
 
     try {
+      isSavingRef.current = true;
+      setIsAutoSaving(true);
       const method = currentPdfId ? "PUT" : "POST";
       const url = currentPdfId ? `/pdfs/${currentPdfId}` : "/pdfs";
 
@@ -573,7 +608,7 @@ export function useAppLogic() {
           Authorization: `Bearer ${auth.token}`,
         },
         body: JSON.stringify({
-          title,
+          title: effectiveTitle,
           theme: selectedTheme,
           format: selectedFormat,
           htmlContent: effectiveHtmlContent,
@@ -583,7 +618,11 @@ export function useAppLogic() {
       const data = await res.json();
       if (res.ok) {
         if (!isAutoSave) showToast(data.message, "success");
-        setInitialTitle(title);
+        if (effectiveTitle !== title) {
+          setTitle(effectiveTitle);
+          lastAutoExtractedTitleRef.current = effectiveTitle;
+        }
+        setInitialTitle(effectiveTitle);
         setInitialHtml(effectiveHtmlContent);
         setInitialFormat(selectedFormat);
         setInitialTheme(selectedTheme);
@@ -602,17 +641,35 @@ export function useAppLogic() {
       }
     } catch (err) {
       if (!isAutoSave) showToast("Falha ao salvar no banco de dados.", "error");
+    } finally {
+      isSavingRef.current = false;
+      setIsAutoSaving(false);
     }
   };
 
   useEffect(() => {
-    if (isDirty && auth.isAuthenticated && currentPdfId) {
+    const trimmedContent = effectiveHtmlContent.trim();
+    const isSampleContent =
+      trimmedContent === SAMPLE_STUDY_SHEET.trim() ||
+      trimmedContent === SAMPLE_MINDMAP.trim();
+    const shouldAutoSave =
+      currentPdfId !== null ||
+      !isSampleContent ||
+      !isGenericDocumentTitle(title);
+
+    if (
+      isDirty &&
+      auth.isAuthenticated &&
+      !isReadOnly &&
+      trimmedContent.length > 0 &&
+      shouldAutoSave
+    ) {
       const timer = setTimeout(() => {
         savePdfDocument(true);
-      }, 3000);
+      }, 2500);
       return () => clearTimeout(timer);
     }
-  }, [title, htmlContent, mindmapHtmlContent, selectedFormat, selectedTheme, isDirty, auth.isAuthenticated, currentPdfId]);
+  }, [title, effectiveHtmlContent, selectedFormat, selectedTheme, isDirty, auth.isAuthenticated, currentPdfId, isReadOnly]);
 
   const requestDeletePdf = (id: number, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -637,6 +694,7 @@ export function useAppLogic() {
       const data = await res.json();
       if (res.ok) {
         if (data.pdf?.id) {
+          lastAutoExtractedTitleRef.current = null;
           setCurrentPdfId(data.pdf.id);
           setTitle(lastDeletedPdf.title);
           setHtmlContent(lastDeletedPdf.htmlContent);
@@ -690,6 +748,7 @@ export function useAppLogic() {
       if (res.ok) {
         showToast("Documento excluído. Clique em 'Desfazer' para restaurar.", "success");
         if (currentPdfId === id) {
+          lastAutoExtractedTitleRef.current = null;
           setCurrentPdfId(null);
           const defaultTitle = selectedFormat === "pdf" ? "Nova Ficha de Estudos" : "Novo Mapa Mental";
           const defaultHtml = selectedFormat === "pdf" ? SAMPLE_STUDY_SHEET : SAMPLE_MINDMAP;
@@ -722,6 +781,7 @@ export function useAppLogic() {
     localStorage.removeItem("printweb_draft_v1");
     localStorage.removeItem("printweb_local_draft");
 
+    lastAutoExtractedTitleRef.current = null;
     setCurrentPdfId(null);
     const defaultTitle = selectedFormat === "pdf" ? "Nova Ficha de Estudos" : "Novo Mapa Mental";
     const defaultHtml = selectedFormat === "pdf" ? SAMPLE_STUDY_SHEET : SAMPLE_MINDMAP;
@@ -823,17 +883,17 @@ ${themePrompt}`;
           setHtmlContent(data.htmlContent);
           setMindmapHtmlContent("");
 
-          let newTitle =
+          const extractedAiTitle = extractDocumentTitle(data.htmlContent || "");
+          const fallbackSnippet = aiNotes.trim().replace(/\s+/g, " ").slice(0, 48);
+          const fallbackPrefix =
             aiMode === "flashcard"
-              ? `Flashcards - ${aiNotes.slice(0, 30)}...`
+              ? "Flashcards - "
               : aiMode === "quiz"
-              ? `Simulado - ${aiNotes.slice(0, 30)}...`
-              : `Ficha - ${aiNotes.slice(0, 30)}...`;
-          const match = data.htmlContent?.match(/<h1>([^<]+)<\/h1>/i);
-          if (match && match[1]) {
-            newTitle = match[1].trim();
-          }
+              ? "Simulado - "
+              : "Ficha - ";
+          const newTitle = extractedAiTitle || `${fallbackPrefix}${fallbackSnippet}`;
 
+          lastAutoExtractedTitleRef.current = newTitle;
           setTitle(newTitle);
           setInitialHtml(data.htmlContent);
           setInitialTitle(newTitle);
@@ -890,6 +950,9 @@ ${themePrompt}`;
    O material gerado DEVE conter NO MÍNIMO 2 tipos diferentes desses componentes. Quanto mais relevante ao conteúdo, mais componentes devem ser usados. NUNCA retorne um material que seja apenas parágrafos e títulos — isso é considerado uma falha. O objetivo é um material visualmente rico, didático e agradável de estudar.
 2. PROIBIDO INVENTAR CÓDIGO FONTE: Como o foco costuma ser teoria/resumo, NUNCA crie ou adicione exemplos inventados de código de programação, scripts ou tutoriais técnicos a menos que o usuário TENHA COLOCADO explicitamente código no texto original. Se o texto contiver código original, formate-o corretamente.
 3. VARIEDADE É OBRIGATÓRIA: Distribua os componentes visuais ao longo de TODO o documento, não concentre tudo no início ou no final. Cada seção principal deve ter pelo menos um componente visual de destaque.`;
+    const trimmedNotes = aiNotes.trim();
+    const notesSuffix = trimmedNotes ? `\n\n${trimmedNotes}` : "";
+
     if (aiMode === "flashcard") {
       themePrompt = `ATUE COMO UM CRIADOR DE FLASHCARDS.
 O usuário enviou um texto ou anotações. Você deve ler e interpretar esse texto e criar EXATAMENTE 10 Flashcards (perguntas e respostas interativas) baseados nele.
@@ -905,7 +968,7 @@ Siga EXATAMENTE esta estrutura HTML para CADA flashcard (NÃO utilize atributo o
     </div>
   </div>
   <!-- repita o <div class="flashcard" data-flashcard="true">...</div> 10 vezes -->
-</div>\n\nTexto:\n` + aiNotes;
+</div>` + notesSuffix;
     } else if (aiMode === "quiz") {
       themePrompt = `ATUE COMO UM GERADOR DE QUESTÕES E SIMULADOS.
 O usuário enviou um tema ou anotações. Você deve criar um simulado com questões de múltipla escolha baseadas nesse conteúdo.
@@ -917,20 +980,19 @@ REGRAS OBRIGATÓRIAS:
 5. No FINAL do documento, crie uma seção separada "<h2>Gabarito Comentado</h2>" contendo a alternativa correta de cada questão e uma breve explicação didática do porquê a alternativa é a correta.
 6. O resultado DEVE ser exclusivamente o código HTML formatado com as tags do tema (<h1>, <h2>, <p>, <ul>, <li>, <strong>, etc.), sem blocos markdown de código (\`\`\`html).
 
-${themePrompt}\n\nTexto ou Assunto:\n` + aiNotes;
+${themePrompt}` + notesSuffix;
     } else if (aiMode === "format") {
       themePrompt = `ATUE APENAS COMO UM DESIGNER/FORMATADOR. 
 NÃO INVENTE MATÉRIA OU CONTEÚDO EXTRA. O usuário irá colar suas próprias anotações de aula ou textos crus.
 Seu único objetivo é organizar esse texto usando as estruturas HTML visuais listadas abaixo.
 Crie subtítulos pertinentes, converta blocos de texto em listas com bullet points, destaque palavras-chave em negrito, utilize tabelas ou caixas de dicas (quando apropriado), e distribua tudo perfeitamente dentro do layout. Mantenha a fidelidade da matéria original.
 
-${themePrompt}\n\nTexto:\n` + aiNotes;
+${themePrompt}` + notesSuffix;
     } else {
       themePrompt = `Atue como um gerador inteligente de material didático. Transforme as seguintes anotações em um material de estudo bem formatado usando exclusivamente tags HTML (como <h1>, <h2>, <p>, <ul>, <li>, <strong>, etc.). Você não precisa incluir as tags <html>, <head> ou <body>. Apenas o conteúdo interno.
 Tema selecionado pelo usuário: ${selectedTheme}.
 
-${themePrompt}
-\n\nAqui estão as anotações do usuário: \n` + aiNotes;
+${themePrompt}` + notesSuffix;
     }
 
     try {
@@ -1011,10 +1073,10 @@ ${themePrompt}
       iframe.addEventListener("load", updateIframe);
       return () => iframe.removeEventListener("load", updateIframe);
     }
-  }, [htmlContent, mindmapHtmlContent, selectedFormat, selectedTheme, previewRefreshKey, previewExpanded]);
+  }, [htmlContent, mindmapHtmlContent, selectedFormat, selectedTheme, previewRefreshKey, previewExpanded, isAppDarkMode, isPaperNightMode]);
 
   const getBaseIframeHtml = () => {
-    const config = THEME_CONFIGS[selectedTheme] || THEME_CONFIGS["classic"];
+    const config = THEME_CONFIGS[selectedTheme] || THEME_CONFIGS["editorial-warm"] || THEME_CONFIGS["classic"];
     const isMindMap = selectedFormat === "mindmap";
 
     return `
@@ -1024,10 +1086,10 @@ ${themePrompt}
           <meta charset="UTF-8">
           <link rel="preconnect" href="https://fonts.googleapis.com">
           <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-          <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Fira+Code:wght@300..700&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Outfit:wght@100..900&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
+          <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Fira+Code:wght@300..700&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&family=Outfit:wght@100..900&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
           <style>
             html {
-              background-color: #f1f5f9;
+              background-color: ${isAppDarkMode ? "#121110" : "#F3EFE9"};
               padding: ${previewExpanded && isMindMap ? "12px" : "20px"};
               box-sizing: border-box;
               min-height: 100%;
@@ -1263,6 +1325,34 @@ ${themePrompt}
               }
             `
                 : ""
+            }
+            ${
+              isAppDarkMode
+                ? isPaperNightMode
+                  ? `
+              @media screen {
+                html { background-color: #121110 !important; }
+                body { background-color: #1E1C1A !important; color: #F2EDE6 !important; border-color: rgba(255, 248, 240, 0.12) !important; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45) !important; }
+                h1, h2, h3, h4 { color: #F2EDE6 !important; }
+                p, li, td, span { color: #D6D3D1 !important; }
+                table, th, td { border-color: rgba(255, 248, 240, 0.14) !important; }
+                th { background-color: #292524 !important; color: #F2EDE6 !important; }
+                table tr:nth-child(even) td { background-color: #24211E !important; }
+                .card, .info, .what, .warn, .crit, .mindmap-node { background-color: #262320 !important; color: #F2EDE6 !important; border-color: rgba(255, 248, 240, 0.14) !important; }
+                code, pre, .codewrap { background-color: #171513 !important; color: #F2986B !important; border-color: rgba(255, 248, 240, 0.1) !important; }
+              }
+            `
+                  : `
+              @media screen {
+                html { background-color: #121110 !important; }
+                body { background-color: #EFEAE0 !important; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45) !important; }
+              }
+            `
+                : `
+              @media screen {
+                html { background-color: #F3EFE9 !important; }
+              }
+            `
             }
             #floating-toolbar {
               display: none;
@@ -2129,6 +2219,7 @@ ${themePrompt}
     mindmapHtmlContent,
     setMindmapHtmlContent,
     isDirty,
+    isAutoSaving,
     lastDeletedPdf,
     setLastDeletedPdf,
     deleteConfirmOpen,
@@ -2141,6 +2232,8 @@ ${themePrompt}
     setSelectedTheme,
     isAppDarkMode,
     setIsAppDarkMode,
+    isPaperNightMode,
+    setIsPaperNightMode,
     activeTab,
     setActiveTab,
     sidebarOpen,
@@ -2159,10 +2252,6 @@ ${themePrompt}
     aiNotes,
     setAiNotes,
     isGenerating,
-    termsModalOpen,
-    setTermsModalOpen,
-    privacyPolicyOpen,
-    setPrivacyPolicyOpen,
     notification,
     iframeRef,
     handleEditorDidMount,
