@@ -2,24 +2,25 @@
 // @ts-nocheck
 import React from "react";
 import { motion } from "motion/react";
-import { Sparkles, AlertCircle, Loader2 } from "lucide-react";
+import { Sparkles, AlertCircle, Loader2, PanelLeftClose, Copy } from "lucide-react";
+import { FORMAT_THEMES } from "../../themes";
 
 export const QUICK_TEMPLATES = [
   {
-    label: "📝 Resumo de História",
-    text: "Fazer um resumo didático sobre a Revolução Industrial contendo causas, principais invenções (máquina a vapor, tear mecânico) e consequências sociais e econômicas. Adicionar uma tabela comparativa dos blocos sociais.",
+    label: "+ Resumo de História",
+    text: "Fazer um resumo didático sobre a Revolução Industrial contendo causas, principais invenções (máquina a vapor, tear mecânico) e consequências sociais e econômicas. Adicionar uma tabela comparativa.",
   },
   {
-    label: "🧪 Ficha de Anatomia",
-    text: "Ficha explicativa detalhada sobre o Sistema Cardiovascular. Descrever o trajeto do sangue (pequena e grande circulação), as funções do coração e vasos sanguíneos principais, usando caixas coloridas para termos chaves.",
+    label: "+ Anatomia Cardíaca",
+    text: "Ficha explicativa detalhada sobre o Sistema Cardiovascular. Descrever o trajeto do sangue (pequena e grande circulação), as funções do coração e vasos sanguíneos principais, com tabela comparativa.",
   },
   {
-    label: "📐 Fórmulas de Física",
-    text: "Um guia de fórmulas rápidas para a Cinemática e Dinâmica no ENEM. Incluir explicações breves das variáveis, dicas práticas de resolução de exercícios e blocos de atenção para as armadilhas comuns.",
+    label: "+ Fórmulas de Física",
+    text: "Um guia de fórmulas rápidas para a Cinemática e Dinâmica no ENEM. Incluir explicações breves das variáveis, dicas práticas de resolução e blocos de atenção para armadilhas comuns.",
   },
   {
-    label: "🗺️ Mapa de Programação",
-    text: "Estrutura passo a passo sobre os principais conceitos do JavaScript moderno (Arrow Functions, Promises, Destructuring, ES Modules). Ideal para revisão rápida antes de uma prova prática.",
+    label: "+ JavaScript Moderno",
+    text: "Guia rápido passo a passo sobre os principais conceitos do JavaScript moderno (Arrow Functions, Promises, Destructuring, ES Modules) para revisão rápida.",
   },
 ];
 
@@ -31,8 +32,13 @@ interface AiGeneratorFormProps {
   isGenerating: boolean;
   userVerified: boolean;
   generateWithAI: () => void;
+  copyPromptToClipboard?: () => void;
   showToast: (msg: string, type?: "success" | "error" | "info") => void;
   onGoToProfile: () => void;
+  selectedFormat?: "pdf" | "mindmap";
+  selectedTheme?: string;
+  setSelectedTheme?: (theme: string) => void;
+  onCollapsePanel?: () => void;
 }
 
 export const AiGeneratorForm: React.FC<AiGeneratorFormProps> = ({
@@ -43,190 +49,250 @@ export const AiGeneratorForm: React.FC<AiGeneratorFormProps> = ({
   isGenerating,
   userVerified,
   generateWithAI,
+  copyPromptToClipboard,
   showToast,
   onGoToProfile,
+  selectedFormat = "pdf",
+  selectedTheme = "editorial-warm",
+  setSelectedTheme,
+  onCollapsePanel,
 }) => {
+  const themesForFormat = FORMAT_THEMES[selectedFormat] || FORMAT_THEMES.pdf;
+
+  const modes: Array<{ id: "generate" | "format" | "flashcard" | "quiz"; label: string }> = [
+    { id: "generate", label: "Gerar" },
+    { id: "format", label: "Formatar" },
+    { id: "flashcard", label: "Flashcards" },
+    { id: "quiz", label: "Questões" },
+  ];
+
   return (
     <motion.div
       key="ai-tab"
-      initial={{ opacity: 0, y: 10 }}
+      initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -10 }}
+      exit={{ opacity: 0, y: -8 }}
       transition={{ duration: 0.15 }}
-      className="h-full flex flex-col p-4 sm:p-6 overflow-y-auto space-y-6"
+      className="h-full flex flex-col p-3 sm:p-4 overflow-y-auto"
     >
-      <div className="max-w-2xl mx-auto w-full space-y-6 py-2 sm:py-6">
-        <div className="space-y-3">
+      <div className="bg-[var(--pw-paper)] border border-[var(--pw-border)] rounded-2xl p-4 sm:p-5 shadow-xs space-y-4 relative overflow-hidden">
+        {isGenerating && (
+          <div className="absolute inset-0 bg-[var(--pw-paper)]/92 backdrop-blur-xs z-15 flex flex-col items-center justify-center p-6 space-y-3 text-center">
+            <Loader2 className="w-9 h-9 animate-spin text-[var(--pw-accent)]" />
+            <div className="space-y-1">
+              <p className="text-sm font-semibold text-[var(--pw-ink)]">
+                Estruturando material com IA...
+              </p>
+              <p className="text-xs text-[var(--pw-ink-muted)] max-w-xs">
+                Formatando blocos visuais, tabelas e hierarquia editorial.
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* Cabeçalho compacto */}
+        <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="px-3 py-1 bg-slate-900 text-white border border-slate-200 rounded font-bold text-[10px] uppercase shadow-sm">
-              Inteligência Artificial
+            <Sparkles className="w-4 h-4 text-[var(--pw-accent)]" />
+            <h2 className="text-sm font-bold text-[var(--pw-ink)] tracking-tight">
+              Assistente IA
+            </h2>
+          </div>
+          {onCollapsePanel && (
+            <button
+              type="button"
+              onClick={onCollapsePanel}
+              className="hidden lg:flex p-1.5 rounded-lg text-[var(--pw-ink-muted)] hover:text-[var(--pw-ink)] hover:bg-[var(--pw-surface-hover)] transition-colors cursor-pointer"
+              title="Recolher painel"
+            >
+              <PanelLeftClose className="w-4 h-4" />
+            </button>
+          )}
+        </div>
+
+        {/* Abas Monocromáticas com Indicador Terracota */}
+        <div className="grid grid-cols-4 border-b border-[var(--pw-border)]">
+          {modes.map((m) => {
+            const active = aiMode === m.id;
+            return (
+              <button
+                key={m.id}
+                type="button"
+                onClick={() => setAiMode(m.id)}
+                className={`py-2 text-[11px] font-semibold border-b-2 transition-colors cursor-pointer ${
+                  active
+                    ? "border-[var(--pw-accent)] text-[var(--pw-ink)]"
+                    : "border-transparent text-[var(--pw-ink-muted)] hover:text-[var(--pw-ink)]"
+                }`}
+              >
+                {m.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Campo de Texto */}
+        <div className="space-y-1.5">
+          <label className="block text-[11px] font-semibold text-[var(--pw-ink-muted)]">
+            {aiMode === "generate"
+              ? "Tema ou instruções para a ficha"
+              : aiMode === "flashcard"
+              ? "Texto base para gerar flashcards"
+              : aiMode === "quiz"
+              ? "Assunto ou texto para o simulado"
+              : "Cole suas anotações para diagramar"}
+          </label>
+          <div className="relative">
+            <textarea
+              value={aiNotes}
+              onChange={(e) => setAiNotes(e.target.value)}
+              rows={6}
+              className="w-full bg-[var(--pw-surface)] border border-[var(--pw-border)] focus:border-[var(--pw-accent)] rounded-xl p-3 pb-7 text-xs sm:text-[13px] leading-relaxed text-[var(--pw-ink)] placeholder-[var(--pw-ink-subtle)] focus:outline-none transition-colors resize-y min-h-[130px] max-h-[260px]"
+              placeholder={
+                aiMode === "generate"
+                  ? "Ex: Resumir anatomia cardíaca, circulação pulmonar e sistêmica com tabela comparativa."
+                  : aiMode === "flashcard"
+                  ? "Cole aqui o conteúdo para extrair 10 flashcards de pergunta e resposta..."
+                  : aiMode === "quiz"
+                  ? "Ex: 10 questões de vestibular sobre Segunda Guerra Mundial com gabarito."
+                  : "Cole suas anotações brutas de aula para estruturar em A4..."
+              }
+              id="ai-notes-textarea"
+            />
+            <span className="absolute bottom-2 right-2.5 text-[10px] font-medium text-[var(--pw-ink-subtle)] pointer-events-none">
+              {aiNotes.length} caracteres
             </span>
           </div>
-          <h2 className="text-3xl font-bold text-slate-900 tracking-tighter">
-            Crie Materiais em Segundos
-          </h2>
-          <p className="text-sm text-slate-600 leading-relaxed font-bold">
-            Digite um assunto, conceitos chaves, ou escolha um dos nossos modelos didáticos rápidos abaixo. O assistente formata o material instantaneamente seguindo a identidade visual do tema.
-          </p>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-lg space-y-6 relative overflow-hidden">
-          {isGenerating && (
-            <div className="absolute inset-0 bg-white/90 backdrop-blur-sm z-15 flex flex-col items-center justify-center p-6 space-y-4 text-center">
-              <Loader2 className="w-12 h-12 animate-spin text-slate-900" />
-              <div className="space-y-2">
-                <p className="text-sm font-bold text-slate-900">
-                  Processando com Inteligência Artificial...
-                </p>
-                <p className="text-xs text-slate-700 font-bold max-w-xs animate-pulse">
-                  Organizando dados estruturais e gerando tabelas didáticas. Por favor, aguarde.
-                </p>
-              </div>
-            </div>
-          )}
-
-          <div className="flex flex-wrap gap-2 mb-4">
-            <button
-              onClick={() => setAiMode("generate")}
-              className={`flex-1 py-2 px-3 text-xs font-bold rounded-lg transition-all cursor-pointer border-2 ${
-                aiMode === "generate"
-                  ? "bg-yellow-300 border-slate-200 text-slate-900 shadow-sm"
-                  : "bg-transparent border-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100 hover:border-slate-200 hover:shadow-sm"
-              }`}
-            >
-              Gerar Tema
-            </button>
-            <button
-              onClick={() => setAiMode("format")}
-              className={`flex-1 py-2 px-3 text-xs font-bold rounded-lg transition-all cursor-pointer border-2 ${
-                aiMode === "format"
-                  ? "bg-sky-400 border-slate-200 text-slate-900 shadow-sm"
-                  : "bg-transparent border-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100 hover:border-slate-200 hover:shadow-sm"
-              }`}
-            >
-              Formatar
-            </button>
-            <button
-              onClick={() => setAiMode("flashcard")}
-              className={`flex-1 py-2 px-3 text-xs font-bold rounded-lg transition-all cursor-pointer border-2 ${
-                aiMode === "flashcard"
-                  ? "bg-rose-400 border-slate-200 text-slate-900 shadow-sm"
-                  : "bg-transparent border-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100 hover:border-slate-200 hover:shadow-sm"
-              }`}
-            >
-              Flashcards
-            </button>
-            <button
-              onClick={() => setAiMode("quiz")}
-              className={`flex-1 py-2 px-3 text-xs font-bold rounded-lg transition-all cursor-pointer border-2 ${
-                aiMode === "quiz"
-                  ? "bg-emerald-400 border-slate-200 text-slate-900 shadow-sm"
-                  : "bg-transparent border-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-100 hover:border-slate-200 hover:shadow-sm"
-              }`}
-            >
-              Questões
-            </button>
+        {/* Chips de Modelos Rápidos */}
+        {aiMode === "generate" && (
+          <div className="flex flex-wrap gap-1.5">
+            {QUICK_TEMPLATES.map((tpl, idx) => (
+              <button
+                key={idx}
+                type="button"
+                onClick={() => {
+                  setAiNotes(tpl.text);
+                  showToast(`Modelo "${tpl.label.replace("+ ", "")}" carregado!`, "info");
+                }}
+                className="px-2.5 py-1 bg-[var(--pw-surface)] hover:bg-[var(--pw-surface-hover)] border border-[var(--pw-border)] rounded-full text-[11px] font-medium text-[var(--pw-ink-muted)] hover:text-[var(--pw-ink)] transition-colors cursor-pointer"
+              >
+                {tpl.label}
+              </button>
+            ))}
           </div>
+        )}
 
-          {aiMode === "generate" && (
-            <div className="space-y-3">
-              <label className="block text-xs font-bold font-medium text-slate-900">
-                Modelos Rápidos (Gerador Mágico)
+        {/* Seletor Visual de Tema (Miniaturas) */}
+        {setSelectedTheme && (
+          <div className="space-y-2 pt-1">
+            <div className="flex items-center justify-between">
+              <label className="text-[11px] font-semibold text-[var(--pw-ink-muted)]">
+                Tema Visual
               </label>
-              <div className="flex flex-wrap gap-2 pb-1">
-                {QUICK_TEMPLATES.map((tpl, idx) => (
-                  <button
-                    key={idx}
-                    type="button"
-                    onClick={() => {
-                      setAiNotes(tpl.text);
-                      showToast(
-                        `Modelo "${tpl.label.split(" ")[1]}" carregado!`,
-                        "info"
-                      );
-                    }}
-                    className="px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-900 transition-all cursor-pointer shadow-sm hover:-translate-y-0.5 hover:shadow-none"
-                  >
-                    {tpl.label}
-                  </button>
-                ))}
-              </div>
+              <span className="text-[10px] font-medium text-[var(--pw-ink-subtle)]">
+                {themesForFormat.find((t) => t.value === selectedTheme)?.label || themesForFormat[0]?.label}
+              </span>
             </div>
-          )}
-
-          <div className="space-y-2">
-            <label className="block text-xs font-bold font-medium text-slate-900">
-              {aiMode === "generate"
-                ? "Digite o assunto (ex: Revolução Francesa):"
-                : aiMode === "flashcard"
-                ? "Cole o texto para gerar os flashcards:"
-                : aiMode === "quiz"
-                ? "Cole o texto ou assunto para o simulado:"
-                : "Cole suas anotações bagunçadas de aula:"}
-            </label>
-            <div className="relative">
-              <textarea
-                value={aiNotes}
-                onChange={(e) => setAiNotes(e.target.value)}
-                rows={8}
-                className="w-full bg-[#FAFAFA] border border-slate-200 rounded-xl p-4 text-sm font-bold text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:shadow-md transition-all resize-none shadow-sm"
-                placeholder={
-                  aiMode === "generate"
-                    ? "O que vamos criar hoje? Ex: Fazer um resumo de Física sobre Leis de Newton com dicas e fórmulas."
-                    : aiMode === "flashcard"
-                    ? "Cole aqui seu texto para a IA ler e gerar 10 flashcards de perguntas e respostas..."
-                    : aiMode === "quiz"
-                    ? "Ex: Faça 10 questões difíceis sobre a Segunda Guerra Mundial."
-                    : "Cole aqui seu texto cru para a IA ler, destacar palavras-chave, criar subtítulos e organizar perfeitamente no template PDF..."
-                }
-                id="ai-notes-textarea"
-              />
-              <div className="absolute bottom-3 right-3 text-xs font-bold bg-slate-900 text-yellow-300 px-2 py-1 rounded-md border border-slate-200 shadow-sm">
-                {aiNotes.length} caracteres
-              </div>
+            <div className="grid grid-cols-3 gap-2" id="theme-select-dropdown">
+              {themesForFormat.map((t: any) => {
+                const isSelected = selectedTheme === t.value;
+                const accentColor = t.accent || "#C2592B";
+                const paperBg = t.bg || "#FFFDF9";
+                return (
+                  <button
+                    key={t.value}
+                    type="button"
+                    onClick={() => setSelectedTheme(t.value)}
+                    title={t.label}
+                    className={`p-1.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col gap-1.5 ${
+                      isSelected
+                        ? "border-[var(--pw-accent)] bg-[var(--pw-accent-soft)]/50 ring-1 ring-[var(--pw-accent)]/30"
+                        : "border-[var(--pw-border)] bg-[var(--pw-surface)] hover:border-[var(--pw-border-strong)]"
+                    }`}
+                  >
+                    {/* Miniatura visual da folha */}
+                    <div
+                      className="w-full h-9 rounded-md border border-black/10 p-1.5 flex flex-col justify-between overflow-hidden"
+                      style={{ backgroundColor: paperBg }}
+                    >
+                      <div
+                        className="h-1 w-3/4 rounded-full"
+                        style={{ backgroundColor: accentColor }}
+                      />
+                      <div className="space-y-0.5">
+                        <div className="h-0.5 w-full bg-stone-400/50 rounded-full" />
+                        <div className="h-0.5 w-5/6 bg-stone-400/35 rounded-full" />
+                      </div>
+                    </div>
+                    <span
+                      className={`text-[10px] font-semibold truncate w-full text-center ${
+                        isSelected ? "text-[var(--pw-accent-strong)]" : "text-[var(--pw-ink-muted)]"
+                      }`}
+                    >
+                      {t.label}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
+        )}
 
-          {!userVerified ? (
-            <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl flex items-start gap-3 shadow-sm">
-              <AlertCircle className="w-6 h-6 text-slate-900 shrink-0 mt-0.5" />
-              <div>
-                <h4 className="text-sm font-bold text-slate-900">
-                  Verificação Necessária
-                </h4>
-                <p className="text-xs font-bold text-slate-800 mt-1">
-                  Para utilizar a Inteligência Artificial, você precisa verificar o seu e-mail.
-                </p>
-                <button
-                  onClick={onGoToProfile}
-                  className="mt-2 text-xs font-bold text-sky-600 hover:text-sky-800 underline cursor-pointer"
-                >
-                  Ir para o Perfil
-                </button>
-              </div>
+        {/* Verificação ou CTA Principal (colado abaixo, zero espaço morto) */}
+        {!userVerified ? (
+          <div className="p-3.5 bg-[var(--pw-surface)] border border-[var(--pw-border)] rounded-xl flex items-start gap-2.5">
+            <AlertCircle className="w-4 h-4 text-[var(--pw-accent)] shrink-0 mt-0.5" />
+            <div className="space-y-1">
+              <p className="text-xs font-semibold text-[var(--pw-ink)]">
+                Verificação necessária
+              </p>
+              <p className="text-[11px] text-[var(--pw-ink-muted)] leading-relaxed">
+                Confirme seu e-mail no perfil para liberar a geração com IA.
+              </p>
+              <button
+                type="button"
+                onClick={onGoToProfile}
+                className="text-[11px] font-semibold text-[var(--pw-accent)] hover:underline cursor-pointer"
+              >
+                Ir para o Perfil →
+              </button>
             </div>
-          ) : (
-            <button
-              onClick={generateWithAI}
-              disabled={isGenerating || !aiNotes.trim()}
-              className={`w-full py-4 px-6 rounded-xl flex items-center justify-center gap-2 text-sm font-bold transition-all border border-slate-200 ${
-                isGenerating
-                  ? "bg-slate-200 text-slate-500 cursor-not-allowed shadow-none"
-                  : "bg-slate-900 hover:bg-slate-800 text-white shadow-md hover:-translate-y-0.5 hover:shadow-none cursor-pointer pulsing-effect"
-              }`}
-              id="generate-ai-btn"
-            >
-              <Sparkles className="w-5 h-5 text-yellow-300" />
-              {aiMode === "generate"
-                ? "Criar Ficha do Zero"
-                : aiMode === "flashcard"
-                ? "Gerar 10 Flashcards"
-                : aiMode === "quiz"
-                ? "Gerar Simulado / Questões"
-                : "Diagramar meu Texto"}
-            </button>
-          )}
-        </div>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={generateWithAI}
+            disabled={isGenerating || !aiNotes.trim()}
+            className={`w-full py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 text-xs font-semibold transition-all ${
+              isGenerating || !aiNotes.trim()
+                ? "bg-[var(--pw-surface-hover)] text-[var(--pw-ink-subtle)] cursor-not-allowed"
+                : "bg-[var(--pw-cta)] text-[var(--pw-cta-text)] hover:opacity-90 cursor-pointer shadow-xs"
+            }`}
+            id="generate-ai-btn"
+          >
+            <Sparkles className="w-4 h-4 text-[var(--pw-accent)]" />
+            {aiMode === "generate"
+              ? "Criar com IA"
+              : aiMode === "flashcard"
+              ? "Gerar 10 Flashcards"
+              : aiMode === "quiz"
+              ? "Gerar Simulado"
+              : "Diagramar Texto"}
+          </button>
+        )}
+
+        {copyPromptToClipboard && (
+          <button
+            type="button"
+            onClick={copyPromptToClipboard}
+            className="w-full py-2 px-3 rounded-xl border border-[var(--pw-border)] bg-[var(--pw-surface)] hover:bg-[var(--pw-surface-hover)] text-[11px] font-semibold text-[var(--pw-ink-muted)] hover:text-[var(--pw-ink)] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+          >
+            <Copy className="w-3.5 h-3.5 text-[var(--pw-accent)]" />
+            Copiar Prompt para ChatGPT / Gemini
+          </button>
+        )}
       </div>
     </motion.div>
   );

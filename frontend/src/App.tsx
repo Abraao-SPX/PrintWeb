@@ -1,28 +1,20 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // @ts-nocheck
-import React from "react";
+import React, { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import {
-  Printer,
-  Sparkles,
-  Menu,
-  User,
-  LogIn,
   CheckCircle2,
   AlertTriangle,
   XCircle,
-  Code,
+  Sparkles,
+  FileCode2,
   Eye,
-  Copy,
-  Plus,
-  Share2,
-  Users,
-  BrainCircuit
+  FolderOpen,
+  PanelLeftOpen,
+  PanelLeftClose,
+  LayoutGrid,
+  Code2
 } from "lucide-react";
-
-import CookieConsent from "./components/modals/CookieConsent";
-import TermsOfService from "./components/modals/TermsOfService";
-import PrivacyPolicy from "./components/modals/PrivacyPolicy";
 
 import LandingPage from "./components/landing/LandingPage";
 import Sidebar from "./components/sidebar/Sidebar";
@@ -32,7 +24,6 @@ import UserProfileTab from "./components/editor/UserProfileTab";
 import CodeEditorTab from "./components/editor/CodeEditorTab";
 import PreviewPanel from "./components/preview/PreviewPanel";
 import AuthModal from "./components/modals/AuthModal";
-import ChatTutor from "./components/chat/ChatTutor";
 import FlashcardsTab from "./components/srs/FlashcardsTab";
 import Header from "./components/layout/Header";
 import TutorialModal from "./components/modals/TutorialModal";
@@ -41,7 +32,9 @@ import DeleteConfirmModal from "./components/modals/DeleteConfirmModal";
 import { useAppLogic } from "./hooks/useAppLogic";
 
 export default function App() {
-  const [tutorialModalOpen, setTutorialModalOpen] = React.useState(false);
+  const [tutorialModalOpen, setTutorialModalOpen] = useState(false);
+  const [panelCollapsed, setPanelCollapsed] = useState(false);
+
   const {
     token,
     isAuthenticated,
@@ -57,6 +50,7 @@ export default function App() {
     mindmapHtmlContent,
     setMindmapHtmlContent,
     isDirty,
+    isAutoSaving,
     lastDeletedPdf,
     setLastDeletedPdf,
     deleteConfirmOpen,
@@ -64,11 +58,12 @@ export default function App() {
     pdfIdToDelete,
     setPdfIdToDelete,
     selectedFormat,
-    setSelectedFormat,
     selectedTheme,
     setSelectedTheme,
     isAppDarkMode,
     setIsAppDarkMode,
+    isPaperNightMode,
+    setIsPaperNightMode,
     activeTab,
     setActiveTab,
     sidebarOpen,
@@ -109,10 +104,6 @@ export default function App() {
     setShowPassword,
     showConfirmPassword,
     setShowConfirmPassword,
-    termsModalOpen,
-    setTermsModalOpen,
-    privacyPolicyOpen,
-    setPrivacyPolicyOpen,
     notification,
     verificationInput,
     setVerificationInput,
@@ -123,7 +114,6 @@ export default function App() {
     execIframeCommand,
     triggerImageUpload,
     isPublic,
-    publicToken,
     isReadOnly,
     togglePublic,
     handleFormatChange,
@@ -131,6 +121,8 @@ export default function App() {
     handleVerifyCode,
     handleLogoutLocal,
     handleDeleteAccount,
+    handleExportMyData,
+    handleUpdateUsername,
     handleAuthSubmit,
     loadPdfDocument,
     savePdfDocument,
@@ -146,22 +138,18 @@ export default function App() {
     downloadImage,
     downloadMarkdown,
     formatMindMapHTML,
-    askTutor,
     generatePartial,
     humanizeText,
     pageCount,
     insertPageBreak,
   } = useAppLogic();
 
+  const isFullWidthStageTab = activeTab === "srs" || activeTab === "profile";
+  const isEditorOrBlocks = activeTab === "editor" || activeTab === "components";
 
   return (
-    <div className="h-full w-full bg-slate-100 text-slate-800 flex flex-col font-sans overflow-hidden antialiased select-none">
-      <CookieConsent />
-      <PrivacyPolicy isOpen={privacyPolicyOpen} onClose={() => setPrivacyPolicyOpen(false)} />
+    <div className="h-full w-full bg-[var(--pw-canvas)] text-[var(--pw-ink)] flex font-sans overflow-hidden antialiased">
       <TutorialModal isOpen={tutorialModalOpen} onClose={() => setTutorialModalOpen(false)} />
-      <AnimatePresence>
-        {termsModalOpen && <TermsOfService onClose={() => setTermsModalOpen(false)} />}
-      </AnimatePresence>
 
       {/* Landing Page */}
       <LandingPage
@@ -173,49 +161,22 @@ export default function App() {
         }}
       />
 
-      {/* Header Bar */}
-      <Header
-        sidebarOpen={sidebarOpen}
-        setSidebarOpen={setSidebarOpen}
-        title={title}
-        setTitle={setTitle}
-        isReadOnly={isReadOnly}
-        isDirty={isDirty}
-        isZenMode={isZenMode}
-        setIsZenMode={setIsZenMode}
-        currentPdfId={currentPdfId}
-        togglePublic={togglePublic}
-        isPublic={isPublic}
-        copyPromptToClipboard={copyPromptToClipboard}
-        isAuthenticated={isAuthenticated}
-        username={username}
-        userEmail={userEmail}
-        activeTab={activeTab}
-        setActiveTab={setActiveTab}
-        setAuthMode={setAuthMode}
-        setAuthModalOpen={setAuthModalOpen}
-        setTutorialModalOpen={setTutorialModalOpen}
-      />
+      {/* Mobile Backdrop Overlay for Sidebar */}
+      <AnimatePresence>
+        {sidebarOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="lg:hidden fixed inset-0 bg-stone-950/35 backdrop-blur-xs z-25"
+            onClick={() => setSidebarOpen(false)}
+          />
+        )}
+      </AnimatePresence>
 
-      {/* Main Workspace Frame */}
-      <div className="flex flex-1 min-h-0 relative overflow-hidden">
-        
-        {/* Mobile Backdrop Overlay for Sidebar */}
-        <AnimatePresence>
-          {sidebarOpen && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="lg:hidden fixed inset-0 bg-slate-900/30 backdrop-blur-xs z-25"
-              onClick={() => setSidebarOpen(false)}
-            />
-          )}
-        </AnimatePresence>
-
-        {/* Left Sidebar */}
-        {!isZenMode && (
-          <Sidebar
+      {/* Left Editorial Sidebar */}
+      {!isZenMode && (
+        <Sidebar
           sidebarOpen={sidebarOpen}
           setSidebarOpen={setSidebarOpen}
           startNewDocument={startNewDocument}
@@ -229,252 +190,339 @@ export default function App() {
             setAuthMode("login");
             setAuthModalOpen(true);
           }}
+          activeTab={activeTab}
+          setActiveTab={setActiveTab}
+          isReadOnly={isReadOnly}
+          username={username}
+          isAppDarkMode={isAppDarkMode}
+          setIsAppDarkMode={setIsAppDarkMode}
+          setTutorialModalOpen={setTutorialModalOpen}
+          onSelectWorkspaceTab={() => {
+            setPanelCollapsed(false);
+            setMobileView("edit");
+          }}
+        />
+      )}
+
+      {/* Right Shell: Topbar Única + Workspace */}
+      <div className="flex-1 flex flex-col min-w-0 min-h-0">
+        <Header
+          sidebarOpen={sidebarOpen}
+          setSidebarOpen={setSidebarOpen}
+          title={title}
+          setTitle={setTitle}
+          isReadOnly={isReadOnly}
+          isDirty={isDirty}
+          isAutoSaving={isAutoSaving}
+          isZenMode={isZenMode}
+          setIsZenMode={setIsZenMode}
+          currentPdfId={currentPdfId}
+          togglePublic={togglePublic}
+          isPublic={isPublic}
+          copyPromptToClipboard={copyPromptToClipboard}
+          isAuthenticated={isAuthenticated}
+          username={username}
+          userEmail={userEmail}
+          activeTab={activeTab}
+          setActiveTab={setActiveTab}
+          setAuthMode={setAuthMode}
+          setAuthModalOpen={setAuthModalOpen}
+          setTutorialModalOpen={setTutorialModalOpen}
           selectedFormat={selectedFormat}
           handleFormatChange={handleFormatChange}
-          selectedTheme={selectedTheme}
-          setSelectedTheme={setSelectedTheme}
-        />
-        )}
-
-        {/* Center Section: AI Generator, HTML Code Editor or Guide Tabs */}
-        {!isZenMode && (
-          <section className={`flex-1 lg:flex flex-col min-w-0 min-h-0 bg-slate-50 border-r border-slate-200 overflow-hidden ${mobileView === "edit" ? "flex" : "hidden"} ${previewExpanded ? "lg:hidden" : ""}`}>
-          
-          {/* Header Tab Menu */}
-          <div className="h-14 border-b border-slate-200 bg-white flex items-center justify-between px-4 shrink-0">
-            <div className="flex gap-2">
-              {!isReadOnly && (
-                <button
-                  onClick={() => setActiveTab("ai")}
-                  className={`h-9 px-4 rounded-lg text-xs font-bold flex items-center gap-2 transition-all cursor-pointer border-2 ${
-                    activeTab === "ai"
-                      ? "bg-slate-900 text-white border-slate-200 shadow-sm"
-                      : "bg-transparent text-slate-500 border-transparent hover:bg-slate-100 hover:text-slate-900"
-                  }`}
-                  id="ai-tab-btn"
-                >
-                  <Sparkles className={`w-4 h-4 ${activeTab === "ai" ? "text-indigo-400" : "text-slate-400"}`} />
-                  Gerador com IA
-                </button>
-              )}
-              {!isReadOnly && (
-                <button
-                  onClick={() => setActiveTab("editor")}
-                  className={`h-9 px-4 rounded-lg text-xs font-bold flex items-center gap-2 transition-all cursor-pointer border-2 ${
-                    activeTab === "editor"
-                      ? "bg-slate-900 text-white border-slate-200 shadow-sm"
-                      : "bg-transparent text-slate-500 border-transparent hover:bg-slate-100 hover:text-slate-900"
-                  }`}
-                  id="editor-tab-btn"
-                >
-                  <Code className={`w-4 h-4 ${activeTab === "editor" ? "text-indigo-400" : "text-slate-400"}`} />
-                  Editor HTML
-                </button>
-              )}
-              {!isReadOnly && (
-                <button
-                  onClick={() => setActiveTab("components")}
-                  className={`h-9 px-4 rounded-lg text-xs font-bold flex items-center gap-2 transition-all cursor-pointer border-2 ${
-                    activeTab === "components"
-                      ? "bg-slate-900 text-white border-slate-200 shadow-sm"
-                      : "bg-transparent text-slate-500 border-transparent hover:bg-slate-100 hover:text-slate-900"
-                  }`}
-                  id="components-tab-btn"
-                >
-                  <Plus className={`w-4 h-4 ${activeTab === "components" ? "text-indigo-400" : "text-slate-400"}`} />
-                  Blocos & Design
-                </button>
-              )}
-              <button
-                onClick={() => setActiveTab("srs")}
-                className={`h-9 px-4 rounded-lg text-xs font-bold flex items-center gap-2 transition-all cursor-pointer border-2 ${
-                  activeTab === "srs"
-                    ? "bg-sky-500 text-white border-sky-500 shadow-sm"
-                    : "bg-transparent text-slate-500 border-transparent hover:bg-slate-100 hover:text-slate-900"
-                }`}
-              >
-                <BrainCircuit className={`w-4 h-4 ${activeTab === "srs" ? "text-white" : "text-slate-400"}`} />
-                Flashcards
-              </button>
-            </div>
-          </div>
-
-          {/* Tab Content Panels */}
-          <div className="flex-1 min-h-0 overflow-hidden relative">
-            <AnimatePresence mode="wait">
-              {activeTab === "profile" && (
-                <UserProfileTab
-                  userProfile={userProfile}
-                  username={username}
-                  userEmail={userEmail}
-                  handleRequestVerification={handleRequestVerification}
-                  verificationInput={verificationInput}
-                  setVerificationInput={setVerificationInput}
-                  handleVerifyCode={handleVerifyCode}
-                  isAppDarkMode={isAppDarkMode}
-                  setIsAppDarkMode={setIsAppDarkMode}
-                  handleDeleteAccount={handleDeleteAccount}
-                  handleLogoutLocal={handleLogoutLocal}
-                />
-              )}
-
-              {activeTab === "ai" && (
-                <AiGeneratorForm
-                  aiMode={aiMode}
-                  setAiMode={setAiMode}
-                  aiNotes={aiNotes}
-                  setAiNotes={setAiNotes}
-                  isGenerating={isGenerating}
-                  userVerified={!!userProfile?.emailVerified || userProfile?.role === "admin"}
-                  generateWithAI={generateWithAI}
-                  showToast={showToast}
-                  onGoToProfile={() => setActiveTab("profile")}
-                />
-              )}
-
-              {activeTab === "editor" && !isReadOnly && (
-                <CodeEditorTab
-                  selectedFormat={selectedFormat}
-                  mindmapHtmlContent={mindmapHtmlContent}
-                  formatMindMapHTML={formatMindMapHTML}
-                  htmlContent={htmlContent}
-                  setMindmapHtmlContent={setMindmapHtmlContent}
-                  setHtmlContent={setHtmlContent}
-                  handleEditorDidMount={handleEditorDidMount}
-                  iframeRef={iframeRef}
-                  onMagicFormat={async (text) => {
-                    const result = await humanizeText?.(text);
-                    if (result && result !== "Erro: A chave da API do Gemini não foi configurada.") {
-                      return result;
-                    }
-                  }}
-                  onAprofundar={async (text) => {
-                    const result = await generatePartial?.(text);
-                    if (result && !result.startsWith("Erro")) {
-                      return result;
-                    }
-                  }}
-                />
-              )}
-
-              {activeTab === "components" && !isReadOnly && (
-                <ComponentSnippetsTab
-                  selectedFormat={selectedFormat}
-                  insertSnippet={insertSnippet}
-                  triggerImageUpload={triggerImageUpload}
-                />
-              )}
-
-              {activeTab === "srs" && (
-                <FlashcardsTab
-                  token={token}
-                  isAuthenticated={isAuthenticated}
-                  showToast={showToast}
-                  openLoginModal={() => {
-                    setAuthMode("login");
-                    setAuthModalOpen(true);
-                  }}
-                />
-              )}
-            </AnimatePresence>
-          </div>
-        </section>
-        )}
-
-        {/* Right Section: Real-time Interactive Preview IFrame */}
-        <PreviewPanel
-          isReadOnly={isReadOnly}
-          mobileView={mobileView}
-          previewExpanded={previewExpanded}
-          setPreviewExpanded={setPreviewExpanded}
-          selectedFormat={selectedFormat}
-          triggerPrint={triggerPrint}
           downloadPdf={downloadPdf}
+          triggerPrint={triggerPrint}
           downloadImage={downloadImage}
           downloadMarkdown={downloadMarkdown}
           savePdfDocument={savePdfDocument}
-          execIframeCommand={execIframeCommand}
-          triggerImageUpload={triggerImageUpload}
-          iframeRef={iframeRef}
-          previewRefreshKey={previewRefreshKey}
-          selectedTheme={selectedTheme}
-          getBaseIframeHtml={getBaseIframeHtml}
-          zoomLevel={zoomLevel}
-          setZoomLevel={setZoomLevel}
-          pageCount={pageCount}
-          insertPageBreak={insertPageBreak}
         />
-      </div>
 
-      {/* 
-      <ChatTutor 
-        askTutor={askTutor} 
-        isAuthenticated={isAuthenticated} 
-        openLoginModal={() => {
-          setAuthMode("login");
-          setAuthModalOpen(true);
-        }} 
-      /> 
-      */}
+        {/* Workspace Frame */}
+        <div className="flex flex-1 min-h-0 relative overflow-hidden">
+          {isFullWidthStageTab && !isZenMode ? (
+            <div className="flex-1 min-w-0 min-h-0 overflow-hidden bg-[var(--pw-canvas)]">
+              <AnimatePresence mode="wait">
+                {activeTab === "profile" && (
+                  <UserProfileTab
+                    userProfile={userProfile}
+                    username={username}
+                    userEmail={userEmail}
+                    handleRequestVerification={handleRequestVerification}
+                    verificationInput={verificationInput}
+                    setVerificationInput={setVerificationInput}
+                    handleVerifyCode={handleVerifyCode}
+                    isAppDarkMode={isAppDarkMode}
+                    setIsAppDarkMode={setIsAppDarkMode}
+                    handleDeleteAccount={handleDeleteAccount}
+                    handleExportMyData={handleExportMyData}
+                    handleUpdateUsername={handleUpdateUsername}
+                    handleLogoutLocal={handleLogoutLocal}
+                  />
+                )}
+                {activeTab === "srs" && (
+                  <FlashcardsTab
+                    token={token}
+                    isAuthenticated={isAuthenticated}
+                    showToast={showToast}
+                    openLoginModal={() => {
+                      setAuthMode("login");
+                      setAuthModalOpen(true);
+                    }}
+                  />
+                )}
+              </AnimatePresence>
+            </div>
+          ) : (
+            <>
+              {/* Painel Contextual Esquerdo (Assistente IA ou Editor & Blocos) */}
+              {!isZenMode && !isReadOnly && !previewExpanded && (
+                panelCollapsed ? (
+                  <div className="hidden lg:flex flex-col items-center py-3 px-1.5 border-r border-[var(--pw-border)] bg-[var(--pw-surface)] shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setPanelCollapsed(false)}
+                      className="p-2 rounded-lg bg-[var(--pw-paper)] border border-[var(--pw-border)] text-[var(--pw-ink-muted)] hover:text-[var(--pw-ink)] hover:border-[var(--pw-border-strong)] transition-colors cursor-pointer"
+                      title="Expandir painel de criação"
+                    >
+                      <PanelLeftOpen className="w-4 h-4" />
+                    </button>
+                  </div>
+                ) : (
+                  <section
+                    className={`min-h-0 bg-[var(--pw-canvas)] border-r border-[var(--pw-border)] overflow-hidden flex-col ${
+                      mobileView === "edit" ? "flex flex-1 lg:flex-none" : "hidden lg:flex"
+                    } ${
+                      activeTab === "editor"
+                        ? "lg:w-[460px] xl:w-[520px] shrink-0"
+                        : "lg:w-[340px] xl:w-[360px] shrink-0"
+                    }`}
+                  >
+                    {activeTab === "ai" && (
+                      <AiGeneratorForm
+                        aiMode={aiMode}
+                        setAiMode={setAiMode}
+                        aiNotes={aiNotes}
+                        setAiNotes={setAiNotes}
+                        isGenerating={isGenerating}
+                        userVerified={!!userProfile?.emailVerified || userProfile?.role === "admin"}
+                        generateWithAI={generateWithAI}
+                        copyPromptToClipboard={copyPromptToClipboard}
+                        showToast={showToast}
+                        onGoToProfile={() => setActiveTab("profile")}
+                        selectedFormat={selectedFormat}
+                        selectedTheme={selectedTheme}
+                        setSelectedTheme={setSelectedTheme}
+                        onCollapsePanel={() => setPanelCollapsed(true)}
+                      />
+                    )}
 
-      {/* Mobile Bottom Navigation Bar (Toggle between Edit and Preview tabs) */}
-      <div className="lg:hidden h-14 bg-[#FAFAFA] border-t border-slate-200 flex items-center justify-around px-4 shrink-0 z-10">
-        <button
-          onClick={() => setMobileView("edit")}
-          className={`flex flex-col items-center gap-1 py-1.5 px-6 rounded-lg transition-all cursor-pointer border-2 ${
-            mobileView === "edit"
-              ? "bg-slate-900 text-white border-slate-200 shadow-sm"
-              : "border-transparent text-slate-500 hover:text-slate-900"
-          }`}
-          id="mobile-nav-edit-btn"
-        >
-          <Code className="w-5 h-5" />
-          <span className="text-[10px] font-bold tracking-widest uppercase">Editar</span>
-        </button>
-        <button
-          onClick={() => setMobileView("preview")}
-          className={`flex flex-col items-center gap-1 py-1.5 px-6 rounded-lg transition-all cursor-pointer border-2 ${
-            mobileView === "preview"
-              ? "bg-slate-900 text-white border-slate-200 shadow-sm"
-              : "border-transparent text-slate-500 hover:text-slate-900"
-          }`}
-          id="mobile-nav-preview-btn"
-        >
-          <Eye className="w-5 h-5" />
-          <span className="text-[10px] font-bold tracking-widest uppercase">Ficha</span>
-        </button>
+                    {isEditorOrBlocks && (
+                      <div className="h-full flex flex-col p-3 sm:p-4 overflow-hidden">
+                        <div className="h-full flex flex-col bg-[var(--pw-paper)] border border-[var(--pw-border)] rounded-2xl shadow-xs overflow-hidden">
+                          {/* Header do Card Editor & Blocos */}
+                          <div className="px-4 py-3 border-b border-[var(--pw-border)] flex items-center justify-between gap-2 shrink-0">
+                            <div className="flex items-center p-0.5 bg-[var(--pw-canvas)] border border-[var(--pw-border)] rounded-lg">
+                              <button
+                                type="button"
+                                id="components-tab-btn"
+                                onClick={() => setActiveTab("components")}
+                                className={`px-2.5 py-1 rounded-md text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+                                  activeTab === "components"
+                                    ? "bg-[var(--pw-paper)] text-[var(--pw-ink)] shadow-2xs"
+                                    : "text-[var(--pw-ink-muted)] hover:text-[var(--pw-ink)]"
+                                }`}
+                              >
+                                <LayoutGrid className="w-3.5 h-3.5 text-[var(--pw-accent)]" />
+                                Blocos Visuais
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setActiveTab("editor")}
+                                className={`px-2.5 py-1 rounded-md text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+                                  activeTab === "editor"
+                                    ? "bg-[var(--pw-paper)] text-[var(--pw-ink)] shadow-2xs"
+                                    : "text-[var(--pw-ink-muted)] hover:text-[var(--pw-ink)]"
+                                }`}
+                              >
+                                <Code2 className="w-3.5 h-3.5 text-[var(--pw-accent)]" />
+                                Código HTML
+                              </button>
+                            </div>
+
+                            <button
+                              type="button"
+                              onClick={() => setPanelCollapsed(true)}
+                              className="hidden lg:flex p-1.5 rounded-lg text-[var(--pw-ink-muted)] hover:text-[var(--pw-ink)] hover:bg-[var(--pw-surface-hover)] transition-colors cursor-pointer"
+                              title="Recolher painel"
+                            >
+                              <PanelLeftClose className="w-4 h-4" />
+                            </button>
+                          </div>
+
+                          <div className="flex-1 min-h-0 overflow-hidden">
+                            {activeTab === "components" ? (
+                              <ComponentSnippetsTab
+                                selectedFormat={selectedFormat}
+                                insertSnippet={insertSnippet}
+                                triggerImageUpload={triggerImageUpload}
+                                execIframeCommand={execIframeCommand}
+                              />
+                            ) : (
+                              <CodeEditorTab
+                                selectedFormat={selectedFormat}
+                                mindmapHtmlContent={mindmapHtmlContent}
+                                formatMindMapHTML={formatMindMapHTML}
+                                htmlContent={htmlContent}
+                                setMindmapHtmlContent={setMindmapHtmlContent}
+                                setHtmlContent={setHtmlContent}
+                                handleEditorDidMount={handleEditorDidMount}
+                                iframeRef={iframeRef}
+                                onMagicFormat={async (text) => {
+                                  const result = await humanizeText?.(text);
+                                  if (result && result !== "Erro: A chave da API do Gemini não foi configurada.") {
+                                    return result;
+                                  }
+                                }}
+                                onAprofundar={async (text) => {
+                                  const result = await generatePartial?.(text);
+                                  if (result && !result.startsWith("Erro")) {
+                                    return result;
+                                  }
+                                }}
+                              />
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </section>
+                )
+              )}
+
+              {/* Palco Direito: Preview A4 / Mapa Mental */}
+              <PreviewPanel
+                isReadOnly={isReadOnly}
+                mobileView={mobileView}
+                previewExpanded={previewExpanded}
+                setPreviewExpanded={setPreviewExpanded}
+                selectedFormat={selectedFormat}
+                triggerPrint={triggerPrint}
+                downloadPdf={downloadPdf}
+                downloadImage={downloadImage}
+                downloadMarkdown={downloadMarkdown}
+                savePdfDocument={savePdfDocument}
+                execIframeCommand={execIframeCommand}
+                triggerImageUpload={triggerImageUpload}
+                iframeRef={iframeRef}
+                previewRefreshKey={previewRefreshKey}
+                selectedTheme={selectedTheme}
+                getBaseIframeHtml={getBaseIframeHtml}
+                zoomLevel={zoomLevel}
+                setZoomLevel={setZoomLevel}
+                pageCount={pageCount}
+                insertPageBreak={insertPageBreak}
+                isAppDarkMode={isAppDarkMode}
+                isPaperNightMode={isPaperNightMode}
+                setIsPaperNightMode={setIsPaperNightMode}
+                isZenMode={isZenMode}
+                setIsZenMode={setIsZenMode}
+              />
+            </>
+          )}
+        </div>
+
+        {/* Mobile Bottom Navigation Bar (4 itens limpos: IA, Editor, Ficha, Docs) */}
+        {!isZenMode && (
+          <div className="lg:hidden h-14 bg-[var(--pw-surface)] border-t border-[var(--pw-border)] grid grid-cols-4 px-2 shrink-0 z-10">
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab("ai");
+                setMobileView("edit");
+              }}
+              className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-colors cursor-pointer ${
+                mobileView === "edit" && activeTab === "ai"
+                  ? "text-[var(--pw-accent)]"
+                  : "text-[var(--pw-ink-muted)]"
+              }`}
+              id="mobile-nav-edit-btn"
+            >
+              <Sparkles className="w-4 h-4" />
+              <span>IA</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab("components");
+                setMobileView("edit");
+              }}
+              className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-colors cursor-pointer ${
+                mobileView === "edit" && isEditorOrBlocks
+                  ? "text-[var(--pw-accent)]"
+                  : "text-[var(--pw-ink-muted)]"
+              }`}
+            >
+              <FileCode2 className="w-4 h-4" />
+              <span>Editor</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                if (isFullWidthStageTab) setActiveTab("ai");
+                setMobileView("preview");
+              }}
+              className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-colors cursor-pointer ${
+                mobileView === "preview" && !isFullWidthStageTab
+                  ? "text-[var(--pw-accent)]"
+                  : "text-[var(--pw-ink-muted)]"
+              }`}
+              id="mobile-nav-preview-btn"
+            >
+              <Eye className="w-4 h-4" />
+              <span>Ficha</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setSidebarOpen(true)}
+              className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-colors cursor-pointer ${
+                sidebarOpen ? "text-[var(--pw-accent)]" : "text-[var(--pw-ink-muted)]"
+              }`}
+            >
+              <FolderOpen className="w-4 h-4" />
+              <span>Docs</span>
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Floating System Notification Toast */}
       <AnimatePresence>
         {notification && (
           <motion.div
-            initial={{ opacity: 0, y: -20, scale: 0.95 }}
+            initial={{ opacity: 0, y: -16, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -20, scale: 0.95 }}
-            className={`fixed top-6 right-6 z-[999] p-4 rounded-xl border border-slate-200 shadow-md flex items-start gap-3 max-w-sm ${
-              notification.type === "success"
-                ? "bg-emerald-300 text-slate-900"
-                : notification.type === "error"
-                ? "bg-rose-300 text-slate-900"
-                : "bg-sky-300 text-slate-900"
-            }`}
+            exit={{ opacity: 0, y: -16, scale: 0.96 }}
+            className="fixed top-5 right-5 z-[999] px-4 py-3 rounded-xl bg-[var(--pw-paper)] border border-[var(--pw-border-strong)] shadow-lg flex items-center gap-3 max-w-sm"
             id="notification-toast"
           >
-            {notification.type === "success" && <CheckCircle2 className="w-5 h-5 shrink-0 text-slate-900" />}
-            {notification.type === "error" && <XCircle className="w-5 h-5 shrink-0 text-slate-900" />}
-            {notification.type === "info" && <AlertTriangle className="w-5 h-5 shrink-0 text-slate-900" />}
-
-            <div className="space-y-1">
-              <p className="text-sm font-bold tracking-tight text-slate-900">
-                {notification.message}
-              </p>
-            </div>
+            {notification.type === "success" && (
+              <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+            )}
+            {notification.type === "error" && (
+              <XCircle className="w-4 h-4 shrink-0 text-rose-600 dark:text-rose-400" />
+            )}
+            {notification.type === "info" && (
+              <AlertTriangle className="w-4 h-4 shrink-0 text-[var(--pw-accent)]" />
+            )}
+            <p className="text-xs font-semibold text-[var(--pw-ink)]">{notification.message}</p>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Authentication Modal Backdrop */}
+      {/* Authentication Modal */}
       <AuthModal
         authModalOpen={authModalOpen}
         setAuthModalOpen={setAuthModalOpen}
@@ -504,7 +552,10 @@ export default function App() {
       <DeleteConfirmModal
         isOpen={deleteConfirmOpen}
         title="Excluir Ficha de Estudos?"
-        documentTitle={pdfsList?.find((p: any) => p.id === pdfIdToDelete)?.title || (pdfIdToDelete === currentPdfId ? title : "")}
+        documentTitle={
+          pdfsList?.find((p: any) => p.id === pdfIdToDelete)?.title ||
+          (pdfIdToDelete === currentPdfId ? title : "")
+        }
         onConfirm={confirmDeletePdf}
         onCancel={() => {
           setDeleteConfirmOpen(false);
@@ -516,26 +567,26 @@ export default function App() {
       <AnimatePresence>
         {lastDeletedPdf && (
           <motion.div
-            initial={{ opacity: 0, y: 50, scale: 0.95 }}
+            initial={{ opacity: 0, y: 40, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 30, scale: 0.95 }}
-            className="fixed bottom-6 right-6 z-45 bg-slate-900 text-white rounded-xl py-3.5 px-5 shadow-xl flex items-center gap-4 border border-slate-800 max-w-sm"
+            exit={{ opacity: 0, y: 24, scale: 0.96 }}
+            className="fixed bottom-16 lg:bottom-6 right-5 z-45 bg-[var(--pw-cta)] text-[var(--pw-cta-text)] rounded-xl py-3 px-4 shadow-xl flex items-center gap-4 border border-[var(--pw-border)] max-w-sm"
             id="undo-history-toast"
           >
-            <div className="space-y-0.5">
-              <p className="text-xs font-bold flex items-center gap-1 text-sky-400">
-                <CheckCircle2 className="w-3.5 h-3.5 text-sky-400" />
+            <div className="space-y-0.5 min-w-0">
+              <p className="text-xs font-semibold flex items-center gap-1.5">
+                <CheckCircle2 className="w-3.5 h-3.5 text-[var(--pw-accent)]" />
                 Ficha Excluída
               </p>
-              <p className="text-[10px] text-slate-300 font-medium truncate max-w-[200px]">
+              <p className="text-[11px] opacity-80 truncate max-w-[190px]">
                 "{lastDeletedPdf.title}"
               </p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
                 onClick={restoreDeletedDocument}
-                className="px-2.5 py-1 bg-sky-500 hover:bg-sky-400 active:bg-sky-600 text-[10px] font-bold text-slate-900 rounded-md transition-colors cursor-pointer"
+                className="px-2.5 py-1 bg-[var(--pw-accent)] hover:opacity-90 text-[11px] font-semibold text-[#FFFDF9] rounded-md transition-opacity cursor-pointer"
                 id="undo-deleted-pdf-btn"
               >
                 Desfazer
@@ -543,7 +594,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setLastDeletedPdf(null)}
-                className="p-1 hover:bg-slate-800 text-slate-400 hover:text-white rounded transition-colors cursor-pointer"
+                className="p-1 opacity-70 hover:opacity-100 rounded transition-opacity cursor-pointer"
                 title="Fechar aviso"
               >
                 <XCircle className="w-4 h-4" />
@@ -552,7 +603,6 @@ export default function App() {
           </motion.div>
         )}
       </AnimatePresence>
-
     </div>
   );
 }

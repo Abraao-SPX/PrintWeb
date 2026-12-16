@@ -2,14 +2,17 @@
 // @ts-nocheck
 import React from "react";
 import { motion, AnimatePresence } from "motion/react";
+import { Link } from "react-router-dom";
 import {
   Printer,
-  FileText,
-  GitFork,
+  Sparkles,
   BookOpenText,
+  Layers,
+  ArrowRight,
+  CheckCircle2,
   User,
   Code,
-  ChevronRight
+  GraduationCap
 } from "lucide-react";
 
 interface LandingPageProps {
@@ -28,361 +31,285 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[100] bg-[#FAFAFA] text-slate-900 overflow-y-auto selection:bg-slate-50"
+          className="fixed inset-0 z-[100] bg-[var(--pw-surface)] text-[var(--pw-ink)] overflow-y-auto"
         >
-          {/* DOT GRID BACKGROUND */}
-          <div
-            className="fixed inset-0 z-0 pointer-events-none opacity-[0.4]"
-            style={{
-              backgroundImage: "radial-gradient(#94a3b8 1px, transparent 1px)",
-              backgroundSize: "24px 24px",
-            }}
-          ></div>
-
-          <div className="relative z-10">
-            {/* HERO SECTION */}
-            <div className="max-w-6xl mx-auto px-6 pt-32 pb-24 text-center flex flex-col items-center min-h-[90vh] justify-center">
-              <motion.div
-                initial={{ y: 20, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-full text-sm font-bold shadow-md mb-10 transform -rotate-2"
-              >
-                <FileText className="w-4 h-4" /> Inteligência Acadêmica
-              </motion.div>
-
-              <motion.h1
-                initial={{ y: 30, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ delay: 0.1 }}
-                className="text-6xl md:text-8xl font-bold tracking-tighter leading-[1.05] mb-8"
-              >
-                Do rascunho ao <br className="hidden md:block" />
-                <span className="relative inline-block mt-2">
-                  <span className="relative z-10 px-2">PDF perfeito.</span>
-                  <motion.span
-                    initial={{ scaleX: 0 }}
-                    animate={{ scaleX: 1 }}
-                    transition={{ duration: 0.8, delay: 0.5, ease: "circOut" }}
-                    className="absolute bottom-2 left-0 w-full h-8 bg-yellow-300 -z-10 origin-left -rotate-1"
-                  ></motion.span>
+          {/* Navbar Minimalista */}
+          <header className="sticky top-0 z-20 bg-[var(--pw-surface)]/95 backdrop-blur-sm border-b border-[var(--pw-border)]">
+            <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-[var(--pw-paper)] border border-[var(--pw-border-strong)] flex items-center justify-center shadow-2xs">
+                  <Printer className="w-4 h-4 text-[var(--pw-accent)]" />
+                </div>
+                <span className="font-[family-name:var(--font-editorial)] font-bold text-xl tracking-tight">
+                  PrintWeb
                 </span>
-              </motion.h1>
-
-              <motion.p
-                initial={{ y: 30, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ delay: 0.2 }}
-                className="text-xl md:text-2xl text-slate-600 font-medium max-w-2xl mx-auto mb-12 leading-relaxed"
-              >
-                O PrintWeb estrutura as suas anotações caóticas. <br className="hidden md:block" />
-                Gere resumos, mapas mentais e fichas de estudo em segundos.
-              </motion.p>
-
-              <motion.div
-                initial={{ y: 30, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ delay: 0.3 }}
-                className="flex flex-col sm:flex-row items-center justify-center gap-6"
-              >
-                <button
-                  onClick={onStartWriting}
-                  className="px-10 py-5 bg-slate-900 text-white rounded-xl font-bold text-lg shadow-[6px_6px_0px_#cbd5e1] hover:shadow-[2px_2px_0px_#cbd5e1] hover:-translate-y-0.5 transition-all flex items-center gap-3 w-full sm:w-auto justify-center cursor-pointer"
-                >
-                  Começar a escrever <ChevronRight className="w-5 h-5" />
-                </button>
-                <a
-                  href="#demo"
-                  className="px-10 py-5 bg-white border-2 border-slate-200 text-slate-800 rounded-xl font-bold text-lg shadow-[6px_6px_0px_rgba(0,0,0,0.05)] hover:shadow-[2px_2px_0px_rgba(0,0,0,0.05)] hover:-translate-y-0.5 transition-all flex items-center gap-3 w-full sm:w-auto justify-center"
-                >
-                  Ver como funciona
-                </a>
-              </motion.div>
-            </div>
-
-            {/* A MESA DE ESTUDOS (DEMO) */}
-            <div id="demo" className="max-w-6xl mx-auto px-6 py-24">
-              <div className="flex flex-col items-center mb-16">
-                <h2 className="text-4xl md:text-5xl font-bold tracking-tight mb-4 text-center">
-                  Como mágica (ou quase isso).
-                </h2>
-                <p className="text-xl text-slate-500 font-medium text-center">
-                  Nossa IA lê sua bagunça e devolve diagramação editorial.
-                </p>
               </div>
 
-              <div className="flex flex-col lg:flex-row gap-8 items-stretch justify-center relative">
-                <div className="hidden lg:flex absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 bg-white p-4 rounded-full border border-slate-200 shadow-md">
-                  <ChevronRight className="w-8 h-8 text-slate-900" />
+              <nav className="hidden md:flex items-center gap-7 text-xs font-semibold text-[var(--pw-ink-muted)]">
+                <a href="#como-funciona" className="hover:text-[var(--pw-ink)] transition-colors">
+                  Recursos
+                </a>
+                <a href="#perfis" className="hover:text-[var(--pw-ink)] transition-colors">
+                  Para quem é
+                </a>
+                <Link to="/planos" className="hover:text-[var(--pw-ink)] transition-colors">
+                  Planos
+                </Link>
+              </nav>
+
+              <div className="flex items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={onStartWriting}
+                  className="px-3.5 py-2 text-xs font-semibold text-[var(--pw-ink-muted)] hover:text-[var(--pw-ink)] transition-colors cursor-pointer"
+                >
+                  Entrar
+                </button>
+                <button
+                  type="button"
+                  onClick={onStartWriting}
+                  className="px-4 py-2 bg-[var(--pw-cta)] text-[var(--pw-cta-text)] hover:opacity-90 rounded-xl text-xs font-semibold transition-opacity cursor-pointer shadow-xs"
+                >
+                  Começar Grátis
+                </button>
+              </div>
+            </div>
+          </header>
+
+          {/* Hero Assimétrico */}
+          <main>
+            <section className="max-w-6xl mx-auto px-6 pt-12 pb-16 lg:pt-20 lg:pb-20 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+              <div className="lg:col-span-6 space-y-6">
+                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[var(--pw-accent-soft)] border border-[var(--pw-accent)]/20 text-[var(--pw-accent-strong)] text-xs font-semibold">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  IA para Estudos • PDF A4, Mapa Mental &amp; Flashcards
                 </div>
 
-                {/* ANTES: Rascunho */}
-                <motion.div
-                  initial={{ rotate: -3, x: -20, opacity: 0 }}
-                  whileInView={{ rotate: -2, x: 0, opacity: 1 }}
-                  viewport={{ once: true }}
-                  className="w-full lg:w-1/2 bg-[#FEF9C3] p-8 rounded-lg shadow-md border border-[#FDE047] relative"
-                >
-                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-32 h-8 bg-white/40 backdrop-blur-sm shadow-sm rotate-2"></div>
+                <h1 className="font-[family-name:var(--font-editorial)] text-4xl sm:text-5xl lg:text-[54px] font-bold tracking-tight leading-[1.08] text-[var(--pw-ink)]">
+                  Transforme anotações em fichas de estudo prontas para imprimir.
+                </h1>
 
-                  <div className="font-mono text-slate-500 mb-6 text-sm flex items-center gap-2">
-                    <FileText className="w-4 h-4" /> rascunho_rapido.txt
-                  </div>
-                  <div className="font-mono text-slate-700 text-lg space-y-3 leading-relaxed">
-                    <p className="line-through decoration-red-400 decoration-2">
-                      revolucao industrial seculo 18
-                    </p>
-                    <p>- maquina a vapor james watt</p>
-                    <p>- pessoas indo pra cidade exodo rural</p>
-                    <p className="bg-slate-50 inline-block">
-                      - condicoes mt ruins 16h/dia
-                    </p>
-                  </div>
-                </motion.div>
+                <p className="text-base sm:text-lg text-[var(--pw-ink-muted)] leading-relaxed max-w-xl">
+                  Crie resumos didáticos, mapas mentais e flashcards com repetição espaçada em segundos, com diagramação editorial limpa em papel A4.
+                </p>
 
-                {/* DEPOIS: A4 PDF */}
-                <motion.div
-                  initial={{ rotate: 3, x: 20, opacity: 0 }}
-                  whileInView={{ rotate: 1, x: 0, opacity: 1 }}
-                  viewport={{ once: true }}
-                  className="w-full lg:w-1/2 bg-white p-8 rounded-sm shadow-2xl border border-slate-200 relative aspect-[1/1.2] flex flex-col"
-                >
-                  <div className="border-b border-slate-200 pb-4 mb-6">
-                    <div className="text-3xl font-bold font-serif text-slate-900">
-                      A Revolução Industrial
-                    </div>
-                    <p className="text-sm font-bold text-slate-400 font-medium mt-2">
-                      Síntese Histórica
-                    </p>
-                  </div>
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
+                  <button
+                    type="button"
+                    onClick={onStartWriting}
+                    className="px-6 py-3.5 bg-[var(--pw-cta)] text-[var(--pw-cta-text)] hover:opacity-90 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-opacity cursor-pointer shadow-sm"
+                  >
+                    Criar minha primeira ficha
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                  <a
+                    href="#como-funciona"
+                    className="px-6 py-3.5 bg-[var(--pw-paper)] border border-[var(--pw-border-strong)] hover:bg-[var(--pw-surface-hover)] text-[var(--pw-ink)] rounded-xl font-semibold text-sm flex items-center justify-center transition-colors"
+                  >
+                    Ver como funciona
+                  </a>
+                </div>
 
-                  <div className="flex-1 space-y-6">
-                    <div className="flex gap-4">
-                      <div className="w-1 bg-slate-900 rounded"></div>
-                      <p className="text-slate-800 font-medium">
-                        Período de transição tecnológica no século XVIII, caracterizado pela mudança de processos artesanais para manufatura mecanizada.
-                      </p>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="p-4 bg-slate-50 border border-slate-100 rounded">
-                        <div className="font-bold text-slate-900 mb-1 text-sm">
-                          Inovação
-                        </div>
-                        <p className="text-sm text-slate-600">
-                          Aperfeiçoamento da Máquina a Vapor por James Watt.
-                        </p>
-                      </div>
-                      <div className="p-4 bg-slate-50 border border-slate-100 rounded">
-                        <div className="font-bold text-slate-900 mb-1 text-sm">
-                          Demografia
-                        </div>
-                        <p className="text-sm text-slate-600">
-                          Êxodo rural em massa em direção aos centros urbanos.
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="absolute top-4 right-4 flex gap-1">
-                    <div className="w-3 h-3 rounded-full bg-slate-200"></div>
-                    <div className="w-3 h-3 rounded-full bg-slate-300"></div>
-                  </div>
-                </motion.div>
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-2 text-xs font-medium text-[var(--pw-ink-subtle)]">
+                  <span className="flex items-center gap-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[var(--pw-accent)]" />
+                    Exportação PDF A4 real
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[var(--pw-accent)]" />
+                    Revisão ativa com SRS
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[var(--pw-accent)]" />
+                    Modo Leitura Noturna
+                  </span>
+                </div>
               </div>
-            </div>
 
-            {/* OS FORMATOS */}
-            <div className="py-24 border-y-2 border-slate-200 bg-white relative overflow-hidden">
-              <div
-                className="absolute inset-0 z-0 opacity-20 pointer-events-none"
-                style={{
-                  backgroundImage: "radial-gradient(#475569 1px, transparent 1px)",
-                  backgroundSize: "24px 24px",
-                }}
-              ></div>
-              <div className="max-w-6xl mx-auto px-6 relative z-10">
-                <div className="flex flex-col items-center mb-20 text-center">
-                  <h2 className="text-4xl md:text-5xl font-bold tracking-tight mb-4">
-                    Escolha a sua arquitetura.
+              {/* Prévia Viva da Ficha A4 + Mini-Flashcard */}
+              <div className="lg:col-span-6 relative">
+                <div className="relative mx-auto max-w-md bg-[var(--pw-paper)] border border-[var(--pw-border-strong)] rounded-2xl p-6 sm:p-7 shadow-xl">
+                  <div className="flex items-center justify-between mb-4">
+                    <span className="text-[10px] font-bold uppercase tracking-widest text-[var(--pw-accent)]">
+                      Biologia • Fisiologia
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--pw-accent-soft)] text-[var(--pw-accent-strong)] text-[10px] font-semibold">
+                      <CheckCircle2 className="w-3 h-3" />
+                      PDF A4 Pronto
+                    </span>
+                  </div>
+
+                  <h2 className="font-[family-name:var(--font-editorial)] text-2xl font-bold text-[var(--pw-ink)] pb-2 border-b-2 border-[var(--pw-accent)] mb-4">
+                    Sistema Cardiovascular
                   </h2>
-                  <p className="text-xl text-slate-500 font-medium max-w-2xl">
-                    O mesmo rascunho pode ser transformado em diferentes estruturas visuais com um clique.
+
+                  <p className="text-xs text-[var(--pw-ink-muted)] leading-relaxed mb-4">
+                    Responsável pelo transporte de oxigênio, nutrientes e hormônios por todo o organismo através do coração e vasos sanguíneos.
+                  </p>
+
+                  <div className="p-3 rounded-r-xl border-l-4 border-[var(--pw-accent)] bg-[var(--pw-surface)] mb-4">
+                    <p className="text-[11px] font-bold text-[var(--pw-accent-strong)] uppercase tracking-wide mb-1">
+                      Ponto-Chave
+                    </p>
+                    <p className="text-xs text-[var(--pw-ink)] leading-relaxed">
+                      Circulação dupla e completa: o sangue venoso não se mistura ao sangue arterial.
+                    </p>
+                  </div>
+
+                  <div className="border border-[var(--pw-border)] rounded-lg overflow-hidden text-[11px]">
+                    <div className="grid grid-cols-2 bg-[var(--pw-surface)] font-bold text-[var(--pw-ink)] border-b border-[var(--pw-border)]">
+                      <div className="p-2 border-r border-[var(--pw-border)]">Circuito</div>
+                      <div className="p-2">Função</div>
+                    </div>
+                    <div className="grid grid-cols-2 text-[var(--pw-ink-muted)] border-b border-[var(--pw-border)]">
+                      <div className="p-2 border-r border-[var(--pw-border)] font-medium text-[var(--pw-ink)]">Pulmonar</div>
+                      <div className="p-2">Hematose nos pulmões</div>
+                    </div>
+                    <div className="grid grid-cols-2 text-[var(--pw-ink-muted)]">
+                      <div className="p-2 border-r border-[var(--pw-border)] font-medium text-[var(--pw-ink)]">Sistêmica</div>
+                      <div className="p-2">Irrigação dos tecidos</div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Mini-flashcard flutuante discreto */}
+                <div className="hidden sm:block absolute -bottom-5 -right-2 w-56 bg-[var(--pw-paper)] border border-[var(--pw-border-strong)] border-t-4 border-t-[var(--pw-accent)] rounded-xl p-3.5 shadow-lg">
+                  <span className="block text-[9px] font-bold uppercase tracking-wider text-[var(--pw-accent)] mb-1">
+                    Flashcard • Revisão
+                  </span>
+                  <p className="font-[family-name:var(--font-editorial)] text-sm font-semibold text-[var(--pw-ink)] leading-snug">
+                    Qual a função das artérias na circulação?
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            {/* Faixa de 3 Passos */}
+            <section id="como-funciona" className="border-t border-[var(--pw-border)] bg-[var(--pw-canvas)]/60 py-14">
+              <div className="max-w-6xl mx-auto px-6 grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className="bg-[var(--pw-paper)] border border-[var(--pw-border)] rounded-2xl p-6 space-y-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-[var(--pw-accent-soft)] text-[var(--pw-accent)] flex items-center justify-center">
+                    <Sparkles className="w-4 h-4" />
+                  </div>
+                  <h3 className="text-sm font-bold text-[var(--pw-ink)]">1. Gere com IA</h3>
+                  <p className="text-xs text-[var(--pw-ink-muted)] leading-relaxed">
+                    Cole suas anotações de aula ou digite o assunto para estruturar o resumo completo.
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-                  {/* PDF View */}
-                  <div className="flex flex-col gap-6">
-                    <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 bg-sky-500 border border-slate-200 rounded-full flex items-center justify-center shadow-sm">
-                        <FileText className="text-white w-6 h-6" />
-                      </div>
-                      <div>
-                        <h3 className="text-2xl font-bold">Ficha Estendida (PDF)</h3>
-                        <p className="text-slate-500 font-medium">
-                          Para leitura linear e aprofundada.
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="bg-white text-slate-900 p-6 rounded shadow-xl aspect-[1/1.2] flex flex-col transform hover:scale-[1.02] transition-transform origin-top-left cursor-default border-2 border-slate-200">
-                      <div className="border-b border-slate-200 pb-3 mb-4">
-                        <div className="text-2xl font-bold font-serif">
-                          Neurociência Básica
-                        </div>
-                        <p className="text-xs font-bold text-slate-400 font-medium mt-1">
-                          Resumo Executivo
-                        </p>
-                      </div>
-                      <div className="flex gap-3 mb-4">
-                        <div className="w-1 bg-sky-500 rounded"></div>
-                        <p className="text-slate-700 font-medium text-sm">
-                          O sistema nervoso é responsável por coordenar as ações voluntárias e involuntárias do corpo.
-                        </p>
-                      </div>
-                      <ul className="space-y-3 pl-4 list-disc text-sm text-slate-600 marker:text-sky-500">
-                        <li>
-                          <strong className="text-slate-900">Neurônios:</strong> Células primárias transmissoras de impulsos.
-                        </li>
-                        <li>
-                          <strong className="text-slate-900">Sinapses:</strong> Conexões de transferência de informação.
-                        </li>
-                      </ul>
-                    </div>
+                <div className="bg-[var(--pw-paper)] border border-[var(--pw-border)] rounded-2xl p-6 space-y-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-[var(--pw-accent-soft)] text-[var(--pw-accent)] flex items-center justify-center">
+                    <BookOpenText className="w-4 h-4" />
                   </div>
-
-                  {/* Mindmap View */}
-                  <div className="flex flex-col gap-6">
-                    <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 bg-fuchsia-500 border border-slate-200 rounded-full flex items-center justify-center shadow-sm">
-                        <GitFork className="text-white w-6 h-6" />
-                      </div>
-                      <div>
-                        <h3 className="text-2xl font-bold">Mapa Mental</h3>
-                        <p className="text-slate-500 font-medium">
-                          Para memorização espacial e visual.
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="bg-[#f8fafc] text-slate-900 p-6 rounded shadow-xl aspect-[1/1.2] flex flex-col transform hover:scale-[1.02] transition-transform origin-top-left cursor-default overflow-hidden border-2 border-slate-200 relative">
-                      <div className="flex-1 flex items-center justify-center relative w-full h-full">
-                        <svg className="absolute inset-0 w-full h-full pointer-events-none" style={{ zIndex: 0 }}>
-                          <path d="M 50% 50% L 25% 30%" stroke="#cbd5e1" strokeWidth="2" fill="none" />
-                          <path d="M 50% 50% L 75% 30%" stroke="#cbd5e1" strokeWidth="2" fill="none" />
-                          <path d="M 50% 50% L 50% 80%" stroke="#cbd5e1" strokeWidth="2" fill="none" />
-                        </svg>
-
-                        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white border border-slate-200 px-4 py-3 rounded-xl shadow-md z-10 whitespace-nowrap">
-                          <span className="font-bold text-lg">💡 Neurociência</span>
-                        </div>
-
-                        <div className="absolute top-[20%] left-[10%] bg-pink-100 border-2 border-pink-500 px-3 py-2 rounded-lg shadow-[3px_3px_0px_#ec4899] z-10 w-32">
-                          <span className="font-bold text-xs text-pink-900">Neurônios</span>
-                          <div className="w-full h-1 bg-pink-200 mt-1"></div>
-                        </div>
-
-                        <div className="absolute top-[20%] right-[10%] bg-emerald-100 border-2 border-emerald-500 px-3 py-2 rounded-lg shadow-[3px_3px_0px_#10b981] z-10 w-32">
-                          <span className="font-bold text-xs text-emerald-900">Sinapses</span>
-                          <div className="w-full h-1 bg-emerald-200 mt-1"></div>
-                        </div>
-
-                        <div className="absolute bottom-[10%] left-1/2 -translate-x-1/2 bg-sky-100 border-2 border-sky-500 px-3 py-2 rounded-lg shadow-[3px_3px_0px_#0ea5e9] z-10 w-32 text-center">
-                          <span className="font-bold text-xs text-sky-900">Córtex</span>
-                          <div className="w-full h-1 bg-sky-200 mt-1"></div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <h3 className="text-sm font-bold text-[var(--pw-ink)]">2. Personalize em A4</h3>
+                  <p className="text-xs text-[var(--pw-ink-muted)] leading-relaxed">
+                    Alterne entre temas editoriais, adicione caixas de destaque, tabelas e ajuste no editor visual.
+                  </p>
                 </div>
+
+                <div className="bg-[var(--pw-paper)] border border-[var(--pw-border)] rounded-2xl p-6 space-y-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-[var(--pw-accent-soft)] text-[var(--pw-accent)] flex items-center justify-center">
+                    <Layers className="w-4 h-4" />
+                  </div>
+                  <h3 className="text-sm font-bold text-[var(--pw-ink)]">3. Imprima ou Revise</h3>
+                  <p className="text-xs text-[var(--pw-ink-muted)] leading-relaxed">
+                    Baixe o PDF pronto para impressão ou transforme seus tópicos em flashcards com SRS.
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            {/* Perfis de Uso */}
+            <section id="perfis" className="max-w-6xl mx-auto px-6 py-16">
+              <div className="text-center max-w-2xl mx-auto mb-12 space-y-2">
+                <h2 className="font-[family-name:var(--font-editorial)] text-3xl sm:text-4xl font-bold text-[var(--pw-ink)]">
+                  Feito para quem estuda de verdade
+                </h2>
+                <p className="text-sm text-[var(--pw-ink-muted)]">
+                  Sem poluição visual, pensado para foco prolongado e materiais que dão gosto de revisar.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className="bg-[var(--pw-paper)] border border-[var(--pw-border)] rounded-2xl p-6 space-y-3">
+                  <div className="w-10 h-10 rounded-xl bg-[var(--pw-surface)] border border-[var(--pw-border)] flex items-center justify-center text-[var(--pw-accent)]">
+                    <User className="w-5 h-5" />
+                  </div>
+                  <h3 className="text-base font-bold text-[var(--pw-ink)]">Para Estudantes</h3>
+                  <p className="text-xs text-[var(--pw-ink-muted)] leading-relaxed">
+                    Fichas de revisão e mapas mentais gerados a partir das suas anotações de aula para ENEM, faculdade e concursos.
+                  </p>
+                </div>
+
+                <div className="bg-[var(--pw-paper)] border border-[var(--pw-border)] rounded-2xl p-6 space-y-3">
+                  <div className="w-10 h-10 rounded-xl bg-[var(--pw-surface)] border border-[var(--pw-border)] flex items-center justify-center text-[var(--pw-accent)]">
+                    <Code className="w-5 h-5" />
+                  </div>
+                  <h3 className="text-base font-bold text-[var(--pw-ink)]">Para Desenvolvedores</h3>
+                  <p className="text-xs text-[var(--pw-ink-muted)] leading-relaxed">
+                    Cheatsheets, resumos técnicos e documentação limpa com blocos de código e edição direta em HTML.
+                  </p>
+                </div>
+
+                <div className="bg-[var(--pw-paper)] border border-[var(--pw-border)] rounded-2xl p-6 space-y-3">
+                  <div className="w-10 h-10 rounded-xl bg-[var(--pw-surface)] border border-[var(--pw-border)] flex items-center justify-center text-[var(--pw-accent)]">
+                    <GraduationCap className="w-5 h-5" />
+                  </div>
+                  <h3 className="text-base font-bold text-[var(--pw-ink)]">Para Professores</h3>
+                  <p className="text-xs text-[var(--pw-ink-muted)] leading-relaxed">
+                    Produza apostilas, roteiros de aula e listas organizadas com paginação A4 confiável e link público.
+                  </p>
+                </div>
+              </div>
+            </section>
+          </main>
+
+          {/* Footer */}
+          <footer className="border-t border-[var(--pw-border)] bg-[var(--pw-paper)]">
+            <div className="max-w-6xl mx-auto px-6 py-8 flex flex-col md:flex-row justify-between items-center gap-4">
+              <div className="flex items-center gap-2.5">
+                <Printer className="w-4 h-4 text-[var(--pw-accent)]" />
+                <span className="font-[family-name:var(--font-editorial)] font-bold text-lg text-[var(--pw-ink)]">
+                  PrintWeb
+                </span>
+                <span className="text-xs text-[var(--pw-ink-subtle)] ml-2">
+                  Anotações transformadas com clareza.
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-center gap-5 text-xs font-medium text-[var(--pw-ink-muted)]">
+                <button
+                  type="button"
+                  onClick={() => window.dispatchEvent(new CustomEvent("open-terms"))}
+                  className="hover:text-[var(--pw-ink)] transition-colors cursor-pointer"
+                >
+                  Termos de Uso
+                </button>
+                <button
+                  type="button"
+                  onClick={() => window.dispatchEvent(new CustomEvent("open-privacy-policy"))}
+                  className="hover:text-[var(--pw-ink)] transition-colors cursor-pointer"
+                >
+                  Política de Privacidade
+                </button>
+                <button
+                  type="button"
+                  onClick={() => window.dispatchEvent(new CustomEvent("open-cookie-preferences"))}
+                  className="hover:text-[var(--pw-ink)] transition-colors cursor-pointer"
+                >
+                  Preferências de Cookies
+                </button>
+                <a
+                  href="https://github.com/abraao-spx"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="hover:text-[var(--pw-ink)] transition-colors"
+                >
+                  GitHub
+                </a>
               </div>
             </div>
-
-            {/* FLASHCARDS DE FUNCIONALIDADES */}
-            <div className="py-24">
-              <div className="max-w-6xl mx-auto px-6">
-                <div className="text-center mb-16">
-                  <h2 className="text-4xl font-bold mb-4">Feito para mentes brilhantes.</h2>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                  <div className="bg-white border-2 border-slate-200 rounded-2xl p-8 shadow-[8px_8px_0px_#f8fafc] hover:shadow-[4px_4px_0px_#f8fafc] hover:-translate-y-0.5 transition-all">
-                    <div className="w-12 h-12 bg-sky-100 text-sky-600 rounded-xl flex items-center justify-center mb-6">
-                      <User className="w-6 h-6" />
-                    </div>
-                    <h3 className="text-2xl font-bold mb-3">Para Estudantes</h3>
-                    <p className="text-slate-600 font-medium">
-                      Fichas de revisão e mapas mentais gerados a partir da anotação de aula. Estude menos, absorva mais.
-                    </p>
-                  </div>
-                  <div className="bg-slate-900 text-white border border-slate-200 rounded-2xl p-8 shadow-[8px_8px_0px_#cbd5e1] hover:shadow-[4px_4px_0px_#cbd5e1] hover:-translate-y-0.5 transition-all">
-                    <div className="w-12 h-12 bg-slate-800 text-yellow-400 rounded-xl flex items-center justify-center mb-6">
-                      <Code className="w-6 h-6" />
-                    </div>
-                    <h3 className="text-2xl font-bold mb-3">Para Desenvolvedores</h3>
-                    <p className="text-slate-300 font-medium">
-                      Gere documentações, cheatsheets e estruturas neo-brutalistas com blocos de código formatados nativamente.
-                    </p>
-                  </div>
-                  <div className="bg-white border-2 border-slate-200 rounded-2xl p-8 shadow-[8px_8px_0px_#f8fafc] hover:shadow-[4px_4px_0px_#f8fafc] hover:-translate-y-0.5 transition-all">
-                    <div className="w-12 h-12 bg-fuchsia-100 text-fuchsia-600 rounded-xl flex items-center justify-center mb-6">
-                      <BookOpenText className="w-6 h-6" />
-                    </div>
-                    <h3 className="text-2xl font-bold mb-3">Para Professores</h3>
-                    <p className="text-slate-600 font-medium">
-                      Produza listas de exercícios e apostilas com layout executivo prontas para a sala de aula.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* FOOTER */}
-            <footer className="mt-20 border-t border-slate-200 bg-white relative z-20">
-              <div className="max-w-6xl mx-auto px-6 py-12 flex flex-col md:flex-row justify-between items-center gap-6">
-                <div className="flex items-center gap-3">
-                  <div className="bg-slate-900 p-2.5 rounded-lg text-white">
-                    <Printer className="w-5 h-5" />
-                  </div>
-                  <span className="font-bold text-2xl text-slate-900 tracking-tight">PrintWeb</span>
-                </div>
-                <div className="text-slate-500 font-medium">
-                  Anotações transformadas com maestria.
-                </div>
-                <div className="flex flex-wrap items-center justify-center md:justify-end gap-6 font-bold text-sm">
-                  <button
-                    type="button"
-                    onClick={() => window.dispatchEvent(new CustomEvent('open-terms'))}
-                    className="text-slate-500 hover:text-slate-900 transition-colors cursor-pointer"
-                  >
-                    Termos de Uso
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => window.dispatchEvent(new CustomEvent('open-privacy-policy'))}
-                    className="text-slate-500 hover:text-slate-900 transition-colors cursor-pointer"
-                  >
-                    Política de Privacidade
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => window.dispatchEvent(new CustomEvent('open-cookie-preferences'))}
-                    className="text-slate-500 hover:text-slate-900 transition-colors cursor-pointer"
-                  >
-                    Preferências de Cookies
-                  </button>
-                  <a
-                    href="https://github.com/abraao-spx"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-slate-400 hover:text-slate-900 transition-colors"
-                  >
-                    GITHUB
-                  </a>
-                </div>
-              </div>
-            </footer>
-          </div>
+          </footer>
         </motion.div>
       )}
     </AnimatePresence>

@@ -1,15 +1,26 @@
-import React from "react";
+/* eslint-disable @typescript-eslint/no-explicit-any */
+// @ts-nocheck
+import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   Menu,
-  Printer,
   Eye,
   Share2,
   Users,
   Copy,
-  User,
   LogIn,
-  HelpCircle
+  HelpCircle,
+  Download,
+  ChevronDown,
+  Printer,
+  Save,
+  Image as ImageIcon,
+  FileText,
+  MoreHorizontal,
+  BookOpenText,
+  GitFork,
+  LoaderCircle,
+  CreditCard
 } from "lucide-react";
 
 interface HeaderProps {
@@ -19,6 +30,7 @@ interface HeaderProps {
   setTitle: (val: string) => void;
   isReadOnly: boolean;
   isDirty: boolean;
+  isAutoSaving?: boolean;
   isZenMode: boolean;
   setIsZenMode: (val: boolean) => void;
   currentPdfId: number | null;
@@ -29,10 +41,17 @@ interface HeaderProps {
   username: string | null;
   userEmail: string | null;
   activeTab: string;
-  setActiveTab: (val: string) => void;
+  setActiveTab: (val: any) => void;
   setAuthMode: (val: any) => void;
   setAuthModalOpen: (val: boolean) => void;
   setTutorialModalOpen: (val: boolean) => void;
+  selectedFormat: "pdf" | "mindmap";
+  handleFormatChange: (format: "pdf" | "mindmap") => void;
+  downloadPdf: () => void | Promise<void>;
+  triggerPrint: () => void;
+  downloadImage: () => void;
+  downloadMarkdown: () => void;
+  savePdfDocument: () => void;
 }
 
 const Header: React.FC<HeaderProps> = ({
@@ -42,6 +61,7 @@ const Header: React.FC<HeaderProps> = ({
   setTitle,
   isReadOnly,
   isDirty,
+  isAutoSaving,
   isZenMode,
   setIsZenMode,
   currentPdfId,
@@ -49,182 +69,379 @@ const Header: React.FC<HeaderProps> = ({
   isPublic,
   copyPromptToClipboard,
   isAuthenticated,
-  username,
-  userEmail,
-  activeTab,
-  setActiveTab,
   setAuthMode,
   setAuthModalOpen,
-  setTutorialModalOpen
+  setTutorialModalOpen,
+  selectedFormat,
+  handleFormatChange,
+  downloadPdf,
+  triggerPrint,
+  downloadImage,
+  downloadMarkdown,
+  savePdfDocument,
 }) => {
-  const startTour = () => {
-    // @ts-ignore
-    if (typeof window.driver !== "undefined") {
-      // @ts-ignore
-      const driverObj = window.driver.js.driver({
-        showProgress: true,
-        allowClose: true,
-        nextBtnText: 'Próximo',
-        prevBtnText: 'Anterior',
-        doneBtnText: 'Pronto!',
-        steps: [
-          { popover: { title: 'Bem-vindo ao PrintWeb!', description: 'Vamos conhecer as funcionalidades da plataforma.', align: 'center' } },
-          { element: '#ai-tab-btn', popover: { title: 'Gerador com IA', description: 'Crie fichas, resumos e flashcards automaticamente.', side: "bottom" } },
-          { element: '#editor-tab-btn', popover: { title: 'Editor HTML', description: 'Ajuste os detalhes finos do código gerado se precisar.', side: "bottom" } },
-          { element: '#components-tab-btn', popover: { title: 'Blocos & Design', description: 'Insira rapidamente títulos, avisos, tabelas e imagens.', side: "bottom" } },
-          { element: '#document-title-input', popover: { title: 'Título', description: 'Altere o título do seu material aqui.', side: "bottom" } },
-          { element: '#download-pdf-btn', popover: { title: 'Exportar PDF', description: 'Quando terminar, baixe seu material com qualidade profissional.', side: "left" } },
-        ]
-      });
-      driverObj.drive();
+  const [exportMenuOpen, setExportMenuOpen] = useState(false);
+  const [moreMenuOpen, setMoreMenuOpen] = useState(false);
+  const [downloading, setDownloading] = useState(false);
+  const exportMenuRef = useRef<HTMLDivElement>(null);
+  const moreMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleOutside = (e: PointerEvent) => {
+      if (!exportMenuRef.current?.contains(e.target as Node)) setExportMenuOpen(false);
+      if (!moreMenuRef.current?.contains(e.target as Node)) setMoreMenuOpen(false);
+    };
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setExportMenuOpen(false);
+        setMoreMenuOpen(false);
+      }
+    };
+    document.addEventListener("pointerdown", handleOutside);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("pointerdown", handleOutside);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, []);
+
+  const handlePrimaryExport = async () => {
+    if (downloading) return;
+    setDownloading(true);
+    try {
+      await downloadPdf();
+    } finally {
+      setDownloading(false);
     }
   };
 
   return (
-    <header className="h-14 sm:h-20 border-b border-slate-200 bg-[#FAFAFA] flex items-center justify-between px-3 sm:px-6 z-20 shrink-0 gap-2">
-      <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+    <header className="h-14 border-b border-[var(--pw-border)] bg-[var(--pw-surface)] flex items-center justify-between px-3 sm:px-5 z-20 shrink-0 gap-2 sm:gap-4 transition-colors">
+      {/* Esquerda: Menu Mobile + Breadcrumb + Título Inline + Status */}
+      <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
         <button
           onClick={() => setSidebarOpen(!sidebarOpen)}
-          className="p-1.5 hover:bg-slate-200 rounded-md text-slate-900 transition-colors cursor-pointer shrink-0"
-          title="Toggle Sidebar"
+          className="lg:hidden p-1.5 hover:bg-[var(--pw-surface-hover)] rounded-lg text-[var(--pw-ink)] transition-colors cursor-pointer shrink-0"
+          title="Abrir menu"
           id="toggle-sidebar-btn"
+          type="button"
         >
-          <Menu className="w-5 h-5 sm:w-6 sm:h-6" />
+          <Menu className="w-5 h-5" />
         </button>
 
-        <Link to="/" className="flex items-center gap-2 sm:gap-3 hover:opacity-85 transition-opacity shrink-0" title="Voltar ao início">
-          <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-sky-400 border border-slate-200 flex items-center justify-center shadow-sm">
-            <Printer className="w-4 h-4 sm:w-6 sm:h-6 text-slate-900" />
-          </div>
-          <div>
-            <span className="font-bold text-base sm:text-2xl tracking-tighter text-slate-900">
-              PrintWeb
+        <div className="flex items-center gap-2 min-w-0 flex-1 max-w-md">
+          <span className="hidden md:inline text-xs font-medium text-[var(--pw-ink-subtle)] shrink-0">
+            Minhas Fichas
+          </span>
+          <span className="hidden md:inline text-xs text-[var(--pw-ink-subtle)] opacity-60 shrink-0">/</span>
+
+          <input
+            type="text"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            className="bg-transparent hover:bg-[var(--pw-paper)] focus:bg-[var(--pw-paper)] border border-transparent hover:border-[var(--pw-border)] focus:border-[var(--pw-border-strong)] text-xs sm:text-sm font-semibold text-[var(--pw-ink)] focus:outline-none px-2 py-1 w-full min-w-0 rounded-lg transition-all truncate"
+            placeholder="Título do documento..."
+            id="document-title-input"
+            disabled={isReadOnly}
+          />
+
+          {isAutoSaving ? (
+            <span
+              className="text-[10px] font-semibold px-2 py-0.5 bg-[var(--pw-accent-soft)] text-[var(--pw-accent-strong)] rounded-full flex items-center gap-1.5 shrink-0"
+              title="Salvando alterações automaticamente"
+            >
+              <LoaderCircle className="w-3 h-3 animate-spin" />
+              <span>Salvando...</span>
             </span>
-          </div>
-        </Link>
-
-        <div className="hidden sm:block w-0.5 h-8 bg-slate-900 mx-2 opacity-20 shrink-0"></div>
-
-        {/* Title display & Save State badge */}
-        <div className="flex items-center gap-1.5 sm:gap-3 min-w-0 max-w-[130px] xs:max-w-[180px] sm:max-w-xs md:max-w-md">
-          <span className="hidden sm:inline text-[10px] font-bold tracking-widest text-slate-500 uppercase shrink-0">Título</span>
-          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1">
-            <input
-              type="text"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              className="bg-white border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:shadow-sm px-2 py-1.5 w-full min-w-0 rounded-md transition-all truncate"
-              placeholder="Título do Documento..."
-              id="document-title-input"
-              disabled={isReadOnly}
-            />
-            {isReadOnly ? (
-              <span className="text-[9px] font-bold uppercase px-2 py-1 bg-amber-100 text-slate-900 border border-slate-200 rounded-md flex items-center gap-1 shrink-0 shadow-[1px_1px_0px_#0f172a]" title="Somente Leitura">
-                <span className="w-1.5 h-1.5 bg-slate-900 rounded-full" />
-                Visualização
-              </span>
-            ) : isDirty ? (
-              <span className="text-[9px] font-bold uppercase px-2 py-1 bg-slate-50 text-slate-900 border border-slate-200 rounded-md flex items-center gap-1 shrink-0 shadow-[1px_1px_0px_#0f172a]" title="Alterações não salvas">
-                <span className="w-1.5 h-1.5 bg-slate-900 rounded-full animate-pulse" />
-                Alterado
-              </span>
-            ) : currentPdfId !== null ? (
-              <span className="text-[9px] font-bold uppercase px-2 py-1 bg-emerald-200 text-slate-900 border border-slate-200 rounded-md flex items-center gap-1 shrink-0 shadow-[1px_1px_0px_#0f172a]" title="Todas as alterações foram salvas">
-                <span className="w-1.5 h-1.5 bg-slate-900 rounded-full" />
-                Salvo
-              </span>
-            ) : (
-              <span className="text-[9px] font-bold uppercase px-2 py-1 bg-slate-100 text-slate-600 border border-slate-200 rounded-md flex items-center gap-1 shrink-0 shadow-[1px_1px_0px_#0f172a]" title="Rascunho ainda não salvo na nuvem">
-                <span className="w-1.5 h-1.5 bg-slate-400 rounded-full" />
-                Rascunho
-              </span>
-            )}
-          </div>
+          ) : isReadOnly ? (
+            <span
+              className="text-[10px] font-semibold px-2 py-0.5 bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/25 rounded-full flex items-center gap-1.5 shrink-0"
+              title="Somente Leitura"
+            >
+              <span className="w-1.5 h-1.5 bg-amber-500 rounded-full" />
+              Visualização
+            </span>
+          ) : isDirty ? (
+            <span
+              className="text-[10px] font-semibold px-2 py-0.5 bg-[var(--pw-accent-soft)] text-[var(--pw-accent-strong)] rounded-full flex items-center gap-1.5 shrink-0"
+              title="Alterações não salvas"
+            >
+              <span className="w-1.5 h-1.5 bg-[var(--pw-accent)] rounded-full animate-pulse" />
+              <span className="hidden sm:inline">Alterado</span>
+            </span>
+          ) : currentPdfId !== null ? (
+            <span
+              className="text-[10px] font-semibold px-2 py-0.5 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 rounded-full flex items-center gap-1.5 shrink-0"
+              title="Todas as alterações foram salvas"
+            >
+              <span className="w-1.5 h-1.5 bg-emerald-600 dark:bg-emerald-400 rounded-full" />
+              <span className="hidden sm:inline">Salvo</span>
+            </span>
+          ) : (
+            <span
+              className="text-[10px] font-medium px-2 py-0.5 bg-[var(--pw-surface-hover)] text-[var(--pw-ink-muted)] rounded-full flex items-center gap-1.5 shrink-0"
+              title="Rascunho ainda não salvo na nuvem"
+            >
+              <span className="w-1.5 h-1.5 bg-[var(--pw-ink-subtle)] rounded-full" />
+              <span className="hidden sm:inline">Rascunho</span>
+            </span>
+          )}
         </div>
       </div>
 
-      {/* User profile controls / Authentication */}
-      <div className="flex items-center gap-4">
-        <button
-          onClick={() => setIsZenMode(!isZenMode)}
-          className={`hidden sm:flex items-center gap-2 px-3 py-2 border text-xs font-bold rounded-lg shadow-sm hover:-translate-y-0.5 hover:shadow-none transition-all cursor-pointer ${
-            isZenMode 
-              ? "bg-slate-900 text-white border-slate-900" 
-              : "bg-white text-slate-900 border-slate-200 hover:bg-slate-100"
-          }`}
-          title="Alternar Modo Foco (Zen Mode)"
+      {/* Centro: Seletor de Formato Global (Ficha A4 | Mapa Mental) */}
+      {!isReadOnly && (
+        <div
+          className="hidden md:flex items-center p-1 bg-[var(--pw-canvas)] border border-[var(--pw-border)] rounded-xl shrink-0"
+          role="group"
+          aria-label="Formato do documento"
         >
-          <Eye className="w-4 h-4" />
-          <span className="hidden sm:inline">Modo Foco</span>
-        </button>
+          <button
+            type="button"
+            onClick={() => handleFormatChange("pdf")}
+            className={`px-3 py-1 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+              selectedFormat === "pdf"
+                ? "bg-[var(--pw-paper)] text-[var(--pw-ink)] shadow-xs border border-[var(--pw-border)]"
+                : "text-[var(--pw-ink-muted)] hover:text-[var(--pw-ink)] border border-transparent"
+            }`}
+          >
+            <BookOpenText className="w-3.5 h-3.5 text-[var(--pw-accent)]" />
+            Ficha A4
+          </button>
+          <button
+            type="button"
+            onClick={() => handleFormatChange("mindmap")}
+            className={`px-3 py-1 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+              selectedFormat === "mindmap"
+                ? "bg-[var(--pw-paper)] text-[var(--pw-ink)] shadow-xs border border-[var(--pw-border)]"
+                : "text-[var(--pw-ink-muted)] hover:text-[var(--pw-ink)] border border-transparent"
+            }`}
+          >
+            <GitFork className="w-3.5 h-3.5 text-[var(--pw-accent)]" />
+            Mapa Mental
+          </button>
+        </div>
+      )}
 
+      {/* Direita: Copiar Prompt, Compartilhar, Split-Button Exportar PDF, Menu ••• e Entrar */}
+      <div className="flex items-center gap-2 shrink-0">
         <button
-          onClick={() => setTutorialModalOpen(true)}
-          className="hidden sm:flex items-center gap-2 px-3 py-2 bg-indigo-100 text-indigo-700 border border-indigo-200 hover:bg-indigo-200 text-xs font-bold rounded-lg shadow-sm hover:-translate-y-0.5 hover:shadow-none transition-all cursor-pointer"
-          title="Ver tutorial passo a passo"
+          type="button"
+          onClick={copyPromptToClipboard}
+          className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 bg-[var(--pw-paper)] hover:bg-[var(--pw-accent-soft)]/60 border border-[var(--pw-border-strong)] text-xs font-semibold text-[var(--pw-ink)] rounded-lg transition-colors cursor-pointer"
+          title="Copiar prompt pronto para colar no ChatGPT ou Gemini"
         >
-          <HelpCircle className="w-4 h-4" />
-          <span className="hidden sm:inline">Como Usar</span>
+          <Copy className="w-3.5 h-3.5 text-[var(--pw-accent)]" />
+          <span className="hidden sm:inline">Copiar Prompt</span>
         </button>
 
         {!isReadOnly && currentPdfId && (
           <button
+            type="button"
             onClick={togglePublic}
-            className={`flex items-center gap-2 px-3 py-2 border text-xs font-bold rounded-lg shadow-sm hover:-translate-y-0.5 hover:shadow-none transition-all cursor-pointer ${
-              isPublic 
-                ? "bg-emerald-100 text-emerald-900 border-emerald-300 hover:bg-emerald-200" 
-                : "bg-white text-slate-900 border-slate-200 hover:bg-slate-100"
+            className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 border text-xs font-semibold rounded-lg transition-all cursor-pointer ${
+              isPublic
+                ? "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/20"
+                : "bg-[var(--pw-paper)] text-[var(--pw-ink)] border-[var(--pw-border)] hover:bg-[var(--pw-surface-hover)]"
             }`}
-            title={isPublic ? "Documento Público. Clique para desativar." : "Tornar Público (Compartilhar Link)"}
+            title={isPublic ? "Documento Público. Clique para desativar." : "Compartilhar link público"}
           >
-            {isPublic ? <Users className="w-4 h-4" /> : <Share2 className="w-4 h-4" />}
+            {isPublic ? <Users className="w-3.5 h-3.5" /> : <Share2 className="w-3.5 h-3.5" />}
             <span className="hidden sm:inline">{isPublic ? "Público" : "Compartilhar"}</span>
           </button>
         )}
 
-        <button
-          onClick={copyPromptToClipboard}
-          className="flex items-center gap-2 px-3 py-2 bg-white text-slate-900 border border-slate-200 hover:bg-yellow-300 text-xs font-bold rounded-lg shadow-sm hover:-translate-y-0.5 hover:shadow-none transition-all cursor-pointer"
-          title="Copie o prompt e cole no ChatGPT se a geração interna estiver fora do ar."
-        >
-          <Copy className="w-4 h-4" />
-          <span className="hidden sm:inline">Copiar Prompt</span>
-        </button>
-
-        {isAuthenticated ? (
-          <div className="flex items-center gap-2.5 bg-white pl-3 pr-1 py-1 rounded-full border border-slate-200 shadow-sm">
-            <div className="hidden sm:flex flex-col text-right">
-              <span className="text-xs font-bold text-slate-900">{username}</span>
-              <span className="text-[9px] text-slate-500 font-bold">{userEmail}</span>
-            </div>
-            <div className="w-7 h-7 rounded-full bg-sky-400 border border-slate-200 flex items-center justify-center text-xs font-bold text-slate-900 uppercase">
-              {username ? username[0] : "U"}
-            </div>
-            <button
-              onClick={() => setActiveTab("profile")}
-              className={`p-1.5 rounded-full transition-colors cursor-pointer ${
-                activeTab === "profile" 
-                  ? "bg-slate-900 text-white" 
-                  : "hover:bg-slate-200 text-slate-500 hover:text-slate-900"
-              }`}
-              title="Perfil"
-              id="profile-header-btn"
-            >
-              <User className="w-4 h-4" />
-            </button>
-          </div>
-        ) : (
+        {/* Split-button Exportar PDF */}
+        <div className="relative flex items-center" ref={exportMenuRef}>
           <button
+            type="button"
+            onClick={handlePrimaryExport}
+            disabled={downloading}
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-[var(--pw-cta)] text-[var(--pw-cta-text)] hover:opacity-90 text-xs font-semibold rounded-l-lg transition-all cursor-pointer disabled:opacity-60"
+            title="Baixar arquivo PDF"
+          >
+            {downloading ? (
+              <LoaderCircle className="w-3.5 h-3.5 animate-spin" />
+            ) : (
+              <Download className="w-3.5 h-3.5" />
+            )}
+            <span className="hidden sm:inline">{downloading ? "Gerando…" : "Exportar PDF"}</span>
+            <span className="sm:hidden">PDF</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setExportMenuOpen((prev) => !prev)}
+            aria-label="Mais opções de exportação"
+            aria-expanded={exportMenuOpen}
+            className="px-2 py-1.5 bg-[var(--pw-cta)] text-[var(--pw-cta-text)] hover:opacity-90 border-l border-white/15 dark:border-black/15 rounded-r-lg transition-all cursor-pointer"
+          >
+            <ChevronDown className="w-3.5 h-3.5" />
+          </button>
+
+          {exportMenuOpen && (
+            <div className="absolute right-0 top-full mt-2 w-52 rounded-xl border border-[var(--pw-border)] bg-[var(--pw-paper)] shadow-xl p-1.5 text-xs text-[var(--pw-ink)] z-50">
+              <button
+                type="button"
+                onClick={() => {
+                  setExportMenuOpen(false);
+                  triggerPrint();
+                }}
+                className="w-full flex items-center gap-2.5 px-3 py-2 hover:bg-[var(--pw-surface-hover)] rounded-lg text-left cursor-pointer font-medium"
+              >
+                <Printer className="w-4 h-4 text-[var(--pw-ink-muted)]" />
+                Imprimir (A4)
+              </button>
+              {!isReadOnly && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setExportMenuOpen(false);
+                    savePdfDocument();
+                  }}
+                  className="w-full flex items-center gap-2.5 px-3 py-2 hover:bg-[var(--pw-surface-hover)] rounded-lg text-left cursor-pointer font-medium"
+                >
+                  <Save className="w-4 h-4 text-[var(--pw-ink-muted)]" />
+                  Salvar na nuvem
+                </button>
+              )}
+              <div className="border-t border-[var(--pw-border)] my-1" />
+              <button
+                type="button"
+                onClick={() => {
+                  setExportMenuOpen(false);
+                  downloadImage();
+                }}
+                className="w-full flex items-center gap-2.5 px-3 py-2 hover:bg-[var(--pw-surface-hover)] rounded-lg text-left cursor-pointer font-medium"
+              >
+                <ImageIcon className="w-4 h-4 text-[var(--pw-ink-muted)]" />
+                Baixar imagem PNG
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setExportMenuOpen(false);
+                  downloadMarkdown();
+                }}
+                className="w-full flex items-center gap-2.5 px-3 py-2 hover:bg-[var(--pw-surface-hover)] rounded-lg text-left cursor-pointer font-medium"
+              >
+                <FileText className="w-4 h-4 text-[var(--pw-ink-muted)]" />
+                Baixar Markdown (.md)
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* Menu Secundário ••• */}
+        <div className="relative" ref={moreMenuRef}>
+          <button
+            type="button"
+            onClick={() => setMoreMenuOpen((prev) => !prev)}
+            className="p-1.5 rounded-lg border border-[var(--pw-border)] bg-[var(--pw-paper)] text-[var(--pw-ink-muted)] hover:text-[var(--pw-ink)] hover:bg-[var(--pw-surface-hover)] transition-colors cursor-pointer"
+            title="Mais opções"
+            aria-label="Mais opções do aplicativo"
+          >
+            <MoreHorizontal className="w-4 h-4" />
+          </button>
+
+          {moreMenuOpen && (
+            <div className="absolute right-0 top-full mt-2 w-56 rounded-xl border border-[var(--pw-border)] bg-[var(--pw-paper)] shadow-xl p-1.5 text-xs text-[var(--pw-ink)] z-50">
+              {!isReadOnly && (
+                <div className="md:hidden px-2 py-1.5 space-y-1">
+                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-[var(--pw-ink-subtle)] px-1">
+                    Formato
+                  </span>
+                  <div className="grid grid-cols-2 gap-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        handleFormatChange("pdf");
+                        setMoreMenuOpen(false);
+                      }}
+                      className={`py-1.5 px-2 rounded-lg text-[11px] font-semibold cursor-pointer ${
+                        selectedFormat === "pdf"
+                          ? "bg-[var(--pw-accent-soft)] text-[var(--pw-accent-strong)]"
+                          : "bg-[var(--pw-surface)] text-[var(--pw-ink-muted)]"
+                      }`}
+                    >
+                      Ficha A4
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        handleFormatChange("mindmap");
+                        setMoreMenuOpen(false);
+                      }}
+                      className={`py-1.5 px-2 rounded-lg text-[11px] font-semibold cursor-pointer ${
+                        selectedFormat === "mindmap"
+                          ? "bg-[var(--pw-accent-soft)] text-[var(--pw-accent-strong)]"
+                          : "bg-[var(--pw-surface)] text-[var(--pw-ink-muted)]"
+                      }`}
+                    >
+                      Mapa Mental
+                    </button>
+                  </div>
+                  <div className="border-t border-[var(--pw-border)] my-1" />
+                </div>
+              )}
+
+              <button
+                type="button"
+                onClick={() => {
+                  setIsZenMode(!isZenMode);
+                  setMoreMenuOpen(false);
+                }}
+                className="w-full flex items-center gap-2.5 px-3 py-2 hover:bg-[var(--pw-surface-hover)] rounded-lg text-left cursor-pointer font-medium"
+              >
+                <Eye className="w-4 h-4 text-[var(--pw-ink-muted)]" />
+                {isZenMode ? "Sair do Modo Foco" : "Modo Foco (Zen)"}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  copyPromptToClipboard();
+                  setMoreMenuOpen(false);
+                }}
+                className="w-full flex items-center gap-2.5 px-3 py-2 hover:bg-[var(--pw-surface-hover)] rounded-lg text-left cursor-pointer font-medium"
+              >
+                <Copy className="w-4 h-4 text-[var(--pw-ink-muted)]" />
+                Copiar Prompt de IA
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setTutorialModalOpen(true);
+                  setMoreMenuOpen(false);
+                }}
+                className="w-full flex items-center gap-2.5 px-3 py-2 hover:bg-[var(--pw-surface-hover)] rounded-lg text-left cursor-pointer font-medium"
+              >
+                <HelpCircle className="w-4 h-4 text-[var(--pw-ink-muted)]" />
+                Como Usar (Tutorial)
+              </button>
+              <div className="border-t border-[var(--pw-border)] my-1" />
+              <Link
+                to="/planos"
+                onClick={() => setMoreMenuOpen(false)}
+                className="w-full flex items-center gap-2.5 px-3 py-2 hover:bg-[var(--pw-surface-hover)] rounded-lg text-left font-medium text-[var(--pw-accent-strong)]"
+              >
+                <CreditCard className="w-4 h-4" />
+                Planos &amp; Assinatura
+              </Link>
+            </div>
+          )}
+        </div>
+
+        {!isAuthenticated && (
+          <button
+            type="button"
             onClick={() => {
               setAuthMode("login");
               setAuthModalOpen(true);
             }}
-            className="flex items-center gap-2 px-4 py-2 bg-slate-900 text-white hover:bg-slate-800 text-xs font-bold rounded-lg border border-slate-200 shadow-[2px_2px_0px_#cbd5e1] hover:-translate-y-0.5 hover:shadow-[0px_0px_0px_#cbd5e1] transition-all cursor-pointer"
+            className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 bg-[var(--pw-paper)] text-[var(--pw-ink)] hover:bg-[var(--pw-surface-hover)] border border-[var(--pw-border)] text-xs font-semibold rounded-lg transition-all cursor-pointer"
             id="open-login-btn"
           >
-            <LogIn className="w-4 h-4" />
-            <span className="hidden sm:inline">Acessar Plataforma</span>
-            <span className="sm:hidden">Entrar</span>
+            <LogIn className="w-3.5 h-3.5" />
+            Entrar
           </button>
         )}
       </div>
